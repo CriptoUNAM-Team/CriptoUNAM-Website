@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rifa · Taller CriptoUNAM × Bitget</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0B1220;--ink2:#15213B;--line:#2B3D63;--text:#F2F5FA;--soft:#B4C1D6;--cyan:#00F0FF;--gold:#F2B33D;--coral:#E58A6C;--lav:#C6D2FF;--ok:#7CF0B0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Archivo,Arial,sans-serif;background:var(--ink);color:var(--text);overflow:hidden}
+.t{font-stretch:125%;font-weight:800;text-transform:uppercase;letter-spacing:-.005em;line-height:.98}
+button{font:inherit;cursor:pointer;border:0}
+.app{height:100vh;display:grid;grid-template-columns:1fr 34vw;grid-template-rows:auto 1fr;gap:2vh 2.4vw;padding:3.4vh 3.4vw}
+header{grid-column:1/3;display:flex;align-items:center;gap:2vw}
+header img{height:5.4vh}
+header .x{font-size:3.4vh;color:rgba(255,255,255,.5);font-weight:300}
+header .sp{flex:1}
+header .tag{font-size:2vh;color:var(--soft)}
+.ghost{background:transparent;color:var(--soft);border:2px solid var(--line);border-radius:999px;padding:.9vh 1.6vw;font-size:1.7vh;font-weight:600}
+.ghost:hover{color:var(--text);border-color:var(--soft)}
+
+/* escenario */
+.stage{display:flex;flex-direction:column;gap:2.6vh;min-height:0}
+.tabs{display:flex;gap:1.2vw}
+.tab{flex:1;text-align:left;border-radius:2.2vh;padding:2vh 1.8vw;background:var(--ink2);color:var(--text);border:3px solid transparent;display:flex;flex-direction:column;gap:.6vh}
+.tab .k{font-size:1.7vh;color:var(--soft);font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+.tab .p{font-size:3.4vh}
+.tab .c{font-size:1.9vh;color:var(--soft)}
+.tab.on[data-p="bitget"]{border-color:var(--cyan)} .tab.on[data-p="claude"]{border-color:var(--coral)}
+.tab.done{opacity:.55}
+.drum{flex:1;min-height:0;border-radius:3vh;background:radial-gradient(120% 90% at 50% 0%,#1B2B4B 0%,#0E1830 60%,#0A1222 100%);border:2px solid var(--line);position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4vh;padding:4vh 3vw;text-align:center}
+.drum .lbl{font-size:2.2vh;letter-spacing:.2em;color:var(--soft);font-weight:700;text-transform:uppercase}
+.drum .name{font-size:9vh;min-height:10vh;max-width:100%;overflow-wrap:anywhere}
+.drum .name.rolling{color:var(--soft);filter:blur(.4px)}
+.drum .name.win{animation:pop .6s cubic-bezier(.2,1.6,.4,1) both}
+.drum .prize{font-size:3vh;font-weight:700}
+.acc-bitget{color:var(--cyan)} .acc-claude{color:var(--coral)}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.go{border-radius:999px;padding:2.2vh 4vw;font-size:3vh;background:var(--cyan);color:var(--ink);box-shadow:0 1vh 4vh rgba(0,240,255,.25)}
+.go.claude{background:var(--coral);box-shadow:0 1vh 4vh rgba(229,138,108,.25)}
+.go:disabled{opacity:.35;cursor:default;box-shadow:none}
+.hint{font-size:1.7vh;color:var(--soft)}
+.pool{position:absolute;left:2vw;bottom:2vh;font-size:1.8vh;color:var(--soft)}
+canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:5}
+
+/* ganadores */
+.side{display:flex;flex-direction:column;gap:2vh;min-height:0}
+.box{background:var(--ink2);border-radius:2.4vh;padding:2.2vh 1.6vw;display:flex;flex-direction:column;gap:1.2vh;flex:1;min-height:0}
+.box h3{font-size:2.3vh;display:flex;align-items:center;gap:.8vw}
+.box h3 .dot{width:1.4vh;height:1.4vh;border-radius:50%}
+.slot{display:grid;grid-template-columns:3.6vh 1fr auto;align-items:center;gap:.8vw;padding:1vh .8vw;border-radius:1.4vh;background:rgba(255,255,255,.03);min-height:5.6vh}
+.slot .n{font-family:'JetBrains Mono',monospace;font-size:1.9vh;color:var(--soft)}
+.slot .who{font-size:2.3vh;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot .who.empty{color:#4A5A7A;font-weight:500}
+.slot .who small{display:block;font-size:1.5vh;color:var(--soft);font-weight:500}
+.slot input{width:9vw;background:#0B1220;border:2px solid var(--line);border-radius:1vh;color:var(--text);font:600 1.6vh 'JetBrains Mono',monospace;padding:.6vh .6vw}
+.slot .tools{display:flex;gap:.4vw;align-items:center}
+.mini{background:transparent;color:var(--soft);font-size:1.5vh;border:1.5px solid var(--line);border-radius:999px;padding:.4vh .7vw;white-space:nowrap}
+.mini:hover{color:var(--coral);border-color:var(--coral)}
+.foot{display:flex;gap:.8vw;flex-wrap:wrap}
+
+/* panel de participantes */
+.panel{position:fixed;inset:0;background:rgba(5,9,18,.86);z-index:10;display:none;align-items:center;justify-content:center}
+.panel.open{display:flex}
+.sheet{width:min(1100px,90vw);height:84vh;background:var(--ink2);border-radius:3vh;padding:3.4vh 2.6vw;display:flex;flex-direction:column;gap:1.8vh}
+.sheet h2{font-size:3.6vh}
+.sheet p{color:var(--soft);font-size:1.8vh;line-height:1.4}
+.chips{flex:1;overflow:auto;display:flex;flex-wrap:wrap;gap:.7vh .5vw;align-content:flex-start;padding:.4vh}
+.chip{background:#0B1220;color:var(--text);border:2px solid var(--line);border-radius:999px;padding:.6vh 1vw;font-size:1.7vh;font-weight:600}
+.chip.off{color:#56627A;text-decoration:line-through;border-style:dashed}
+.chip.won{border-color:var(--gold);color:var(--gold)}
+.row{display:flex;gap:.8vw;align-items:center;flex-wrap:wrap}
+.row input{flex:1;min-width:260px;background:#0B1220;border:2px solid var(--line);border-radius:999px;color:var(--text);font-size:1.8vh;padding:1vh 1.2vw}
+.solid{background:var(--cyan);color:var(--ink);border-radius:999px;padding:1vh 1.6vw;font-weight:800;font-size:1.7vh}
+.toast{position:fixed;left:50%;bottom:4vh;transform:translateX(-50%);background:var(--text);color:var(--ink);padding:1.2vh 1.6vw;border-radius:999px;font-weight:700;font-size:1.8vh;opacity:0;transition:opacity .25s;z-index:20}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="app">
+  <header>
+    <img src="/images/rifa/criptounam-logo.png" alt="CriptoUNAM" onerror="this.style.display='none'">
+    <span class="x">×</span>
+    <img src="/images/rifa/bitget-logo.svg" alt="Bitget" onerror="this.style.display='none'">
+    <span class="sp"></span>
+    <span class="tag">Taller de Trading Algorítmico · 15 dic</span>
+    <button class="ghost" id="btnPeople">Participantes (P)</button>
+  </header>
+
+  <section class="stage">
+    <div class="tabs">
+      <button class="tab" data-p="bitget"><span class="k">Premio 1</span><span class="p t acc-bitget">20 USD en Bitget</span><span class="c" id="cnt-bitget"></span></button>
+      <button class="tab" data-p="claude"><span class="k">Premio 2</span><span class="p t acc-claude">1 mes de Claude</span><span class="c" id="cnt-claude"></span></button>
+    </div>
+    <div class="drum">
+      <p class="lbl" id="lbl">Rifa</p>
+      <p class="name t" id="name">¿Quién gana?</p>
+      <p class="prize" id="prize"></p>
+      <button class="go t" id="go">Sortear</button>
+      <p class="hint">Barra espaciadora para sortear · Ten a la mano tu UID de Bitget</p>
+      <p class="pool" id="pool"></p>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="box"><h3 class="t"><span class="dot" style="background:var(--cyan)"></span>20 USD en Bitget</h3><div id="list-bitget"></div></div>
+    <div class="box"><h3 class="t"><span class="dot" style="background:var(--coral)"></span>1 mes de Claude</h3><div id="list-claude"></div></div>
+    <div class="foot">
+      <button class="ghost" id="btnCopy">Copiar ganadores</button>
+      <button class="ghost" id="btnReset">Reiniciar rifa</button>
+    </div>
+  </aside>
+</div>
+
+<div class="panel" id="panel">
+  <div class="sheet">
+    <div class="row"><h2 class="t" style="flex:1">Participantes</h2><span id="pcount" style="color:var(--soft);font-size:1.9vh"></span><button class="ghost" id="btnClose">Cerrar (Esc)</button></div>
+    <p>Pega los nombres, uno por renglón (o separados por comas), y presiona «Cargar». Toca un nombre para sacarlo de la rifa; tócalo otra vez para regresarlo. En dorado: ya ganó. La lista se queda solo en este navegador.</p>
+    <div class="row" style="align-items:stretch"><textarea id="bulk" placeholder="Ana López&#10;Luis Pérez&#10;..." style="flex:1;min-height:14vh;background:#0B1220;border:2px solid var(--line);border-radius:1.6vh;color:var(--text);font:500 1.8vh Archivo,Arial,sans-serif;padding:1.2vh 1vw;resize:vertical"></textarea><div style="display:flex;flex-direction:column;gap:.8vh"><button class="solid" id="btnBulk">Cargar</button><button class="ghost" id="btnClear">Vaciar lista</button></div></div>
+    <div class="row"><input id="add" placeholder="Agregar un nombre y Enter"><button class="solid" id="btnAdd">Agregar</button><button class="ghost" id="btnAllOff">Sacar a todos</button><button class="ghost" id="btnAllOn">Incluir a todos</button></div>
+    <div class="chips" id="chips"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const NAMES = [];
+const PRIZES = {
+  bitget: { label: '20 USD en Bitget', slots: 4, uid: true },
+  claude: { label: '1 mes de Claude',  slots: 4, uid: false }
+};
+const KEY = 'rifa-criptounam-bitget-15dic';
+
+// ---------- estado (se guarda en el navegador: recargar no pierde nada)
+let S = load() || fresh();
+function fresh(){ return { people: NAMES.map(n => ({ n, on: true })), win: { bitget: [], claude: [] }, cur: 'bitget' }; }
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }
+function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
+
+// ---------- azar justo: crypto.getRandomValues con rechazo
+function rand(n){ const a = new Uint32Array(1), lim = Math.floor(0x100000000 / n) * n; let x; do { crypto.getRandomValues(a); x = a[0]; } while (x >= lim); return x % n; }
+
+const $ = id => document.getElementById(id);
+const winners = () => new Set([...S.win.bitget, ...S.win.claude].filter(w => w && !w.out).map(w => w.n));
+const pool = () => { const w = winners(), out = new Set([...S.win.bitget, ...S.win.claude].filter(w => w && w.out).map(w => w.n)); return S.people.filter(p => p.on && !w.has(p.n) && !out.has(p.n)).map(p => p.n); };
+const active = k => S.win[k].filter(w => !w.out);
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// ---------- pintar
+function render(){
+  for (const k in PRIZES){
+    const P = PRIZES[k], A = active(k);
+    $('cnt-'+k).textContent = `${A.length} de ${P.slots} entregados`;
+    document.querySelector(`.tab[data-p="${k}"]`).classList.toggle('on', S.cur === k);
+    document.querySelector(`.tab[data-p="${k}"]`).classList.toggle('done', A.length >= P.slots);
+    let h = '';
+    for (let i = 0; i < P.slots; i++){
+      const w = A[i];
+      h += `<div class="slot"><span class="n">${i+1}</span>` +
+        (w ? `<span class="who">${esc(w.n)}</span><span class="tools">${P.uid ? `<input placeholder="UID" value="${esc(w.uid||'')}" data-k="${k}" data-n="${esc(w.n)}">` : ''}<button class="mini" data-redo="${k}" data-n="${esc(w.n)}" title="No está: se descarta y se vuelve a sortear este lugar">No está</button></span>`
+           : `<span class="who empty">Por sortear</span><span></span>`) + `</div>`;
+    }
+    $('list-'+k).innerHTML = h;
+  }
+  const k = S.cur, P = PRIZES[k], n = active(k).length;
+  $('lbl').textContent = n >= P.slots ? 'Premio completo' : `Ganador ${n+1} de ${P.slots}`;
+  $('lbl').className = 'lbl acc-'+k;
+  $('prize').textContent = P.label; $('prize').className = 'prize acc-'+k;
+  $('go').className = 'go t ' + k;
+  $('go').disabled = rolling || n >= P.slots || pool().length === 0;
+  $('pool').textContent = `${pool().length} en la tómbola`;
+  if (!rolling && !S.people.length) $('name').textContent = 'Carga los nombres (P)'; else if ($('name').textContent === 'Carga los nombres (P)') $('name').textContent = '¿Quién gana?';
+  renderChips();
+}
+function renderChips(){
+  const w = winners();
+  $('pcount').textContent = `${S.people.filter(p => p.on).length} de ${S.people.length} participan`;
+  $('chips').innerHTML = S.people.map((p, i) => `<button class="chip ${p.on ? '' : 'off'} ${w.has(p.n) ? 'won' : ''}" data-i="${i}">${esc(p.n)}</button>`).join('');
+}
+
+// ---------- sorteo con animación
+let rolling = false;
+function draw(){
+  const k = S.cur, P = PRIZES[k];
+  if (rolling || active(k).length >= P.slots) return;
+  const list = pool(); if (!list.length) return toast('No queda nadie en la tómbola');
+  const winner = list[rand(list.length)];
+  rolling = true; render();
+  const el = $('name'); el.className = 'name t rolling';
+  const t0 = performance.now(), dur = 3200; let last = 0;
+  (function tick(t){
+    const p = Math.min(1, (t - t0) / dur), gap = 40 + 320 * p * p * p;   // se va frenando
+    if (t - last > gap){ el.textContent = list[rand(list.length)]; last = t; }
+    if (p < 1) return requestAnimationFrame(tick);
+    el.textContent = winner; el.className = 'name t win acc-' + k;
+    S.win[k].push({ n: winner, at: new Date().toISOString() }); save();
+    rolling = false; render(); confetti(k);
+  })(t0);
+}
+
+// ---------- confeti
+const cv = $('fx'), cx = cv.getContext('2d'); let parts = [];
+function fit(){ cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; }
+addEventListener('resize', fit); fit();
+function confetti(k){
+  const cols = k === 'bitget' ? ['#00F0FF','#F2F5FA','#9EF0F3','#F2B33D'] : ['#E58A6C','#F2F5FA','#FFD3C2','#F2B33D'];
+  const W = cv.width, H = cv.height;
+  for (let i = 0; i < 220; i++) parts.push({ x: W * (.25 + Math.random() * .5), y: H * .45, vx: (Math.random() - .5) * 26, vy: -Math.random() * 26 - 8, r: 6 + Math.random() * 10, c: cols[i % cols.length], a: Math.random() * 6, va: (Math.random() - .5) * .4, life: 1 });
+  if (parts.length === 220) requestAnimationFrame(step);
+}
+function step(){
+  cx.clearRect(0, 0, cv.width, cv.height);
+  parts = parts.filter(p => p.life > 0 && p.y < cv.height + 40);
+  for (const p of parts){ p.vy += .7; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a += p.va; p.life -= .006;
+    cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.globalAlpha = Math.max(0, p.life); cx.fillStyle = p.c; cx.fillRect(-p.r/2, -p.r/4, p.r, p.r/2); cx.restore(); }
+  if (parts.length) requestAnimationFrame(step); else cx.clearRect(0, 0, cv.width, cv.height);
+}
+
+// ---------- eventos
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => { if (rolling) return; S.cur = b.dataset.p; save(); $('name').className = 'name t'; $('name').textContent = '¿Quién gana?'; render(); });
+$('go').onclick = draw;
+document.addEventListener('click', e => {
+  const r = e.target.closest('[data-redo]');
+  if (r){ const w = S.win[r.dataset.redo].find(x => x.n === r.dataset.n && !x.out); if (w){ w.out = true; save(); S.cur = r.dataset.redo; render(); toast(`${w.n} no está: sortea otra vez ese lugar`); } }
+  const c = e.target.closest('.chip');
+  if (c){ const p = S.people[+c.dataset.i]; if (winners().has(p.n)) return toast('Ya ganó: usa «No está» en su lugar'); p.on = !p.on; save(); render(); }
+});
+document.addEventListener('input', e => { if (e.target.dataset.k){ const w = S.win[e.target.dataset.k].find(x => x.n === e.target.dataset.n && !x.out); if (w){ w.uid = e.target.value.trim(); save(); } } });
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') { if (e.key === 'Enter' && e.target.id === 'add') addPerson(); return; }
+  if (e.code === 'Space'){ e.preventDefault(); if (!$('panel').classList.contains('open')) draw(); }
+  if (e.key === 'p' || e.key === 'P') $('panel').classList.toggle('open');
+  if (e.key === 'Escape') $('panel').classList.remove('open');
+  if (e.key === '1') document.querySelector('.tab[data-p="bitget"]').click();
+  if (e.key === '2') document.querySelector('.tab[data-p="claude"]').click();
+});
+$('btnPeople').onclick = () => $('panel').classList.add('open');
+$('btnClose').onclick = () => $('panel').classList.remove('open');
+$('panel').onclick = e => { if (e.target.id === 'panel') $('panel').classList.remove('open'); };
+function addPerson(){ const v = $('add').value.trim(); if (!v) return; if (S.people.some(p => p.n.toLowerCase() === v.toLowerCase())) return toast('Ya está en la lista'); S.people.push({ n: v, on: true }); $('add').value = ''; save(); render(); toast(`${v} agregado`); }
+$('btnAdd').onclick = addPerson;
+$('btnBulk').onclick = () => {
+  const have = new Set(S.people.map(p => p.n.toLowerCase())); let k = 0;
+  $('bulk').value.split(/[\n,;]+/).map(s => s.replace(/\s+/g, ' ').trim()).filter(Boolean).forEach(n => { if (!have.has(n.toLowerCase())){ have.add(n.toLowerCase()); S.people.push({ n, on: true }); k++; } });
+  $('bulk').value = ''; save(); render(); toast(k ? `${k} nombres cargados` : 'No hubo nombres nuevos');
+};
+let armedC = 0;
+$('btnClear').onclick = () => {
+  if (Date.now() - armedC > 3000){ armedC = Date.now(); return toast('Presiona otra vez para vaciar la lista'); }
+  const w = winners(); S.people = S.people.filter(p => w.has(p.n)); save(); render(); toast('Lista vacía (los ganadores se quedan)');
+};
+$('btnAllOff').onclick = () => { S.people.forEach(p => p.on = false); save(); render(); toast('Ahora toca a quienes sí vinieron'); };
+$('btnAllOn').onclick = () => { S.people.forEach(p => p.on = true); save(); render(); };
+$('btnCopy').onclick = () => {
+  let t = 'Rifa Taller CriptoUNAM × Bitget · 15 dic\n';
+  for (const k in PRIZES){ t += `\n${PRIZES[k].label}\n`; active(k).forEach((w, i) => t += `${i+1}. ${w.n}${w.uid ? ' · UID ' + w.uid : ''}\n`); }
+  navigator.clipboard.writeText(t).then(() => toast('Ganadores copiados'), () => toast('No se pudo copiar'));
+};
+let armed = 0;
+$('btnReset').onclick = () => {
+  if (Date.now() - armed > 3000){ armed = Date.now(); return toast('Presiona otra vez para borrar ganadores y lista'); }
+  S = fresh(); save(); $('name').className = 'name t'; $('name').textContent = '¿Quién gana?'; render(); toast('Rifa reiniciada');
+};
+let tt; function toast(m){ const el = $('toast'); el.textContent = m; el.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), 2400); }
+
+render();
+if (!S.people.length) $('panel').classList.add('open');
+</script>
+</body>
+</html>
