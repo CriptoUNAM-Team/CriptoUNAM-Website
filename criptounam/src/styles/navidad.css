@@ -297,3 +297,18 @@
 .nv-torneo-qr:hover { transform: scale(1.04); }
 .nv-torneo-qr img { display: block; width: 132px; height: 132px; }
 @media (max-width: 480px) { .nv-torneo { grid-template-columns: 1fr; } }
+
+/* Rifa navideña: los 8 premios y la entrada a /rifa */
+.nv-rifa {
+  padding: 1.1rem;
+  border: 1px solid rgba(200, 50, 60, 0.6);
+  background:
+    repeating-linear-gradient(135deg, rgba(200, 50, 60, 0.1) 0 10px, transparent 10px 20px),
+    rgba(4, 9, 20, 0.82);
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+}
+.nv-rifa-premio {
+  padding: 0.9rem 1rem;
+  background: rgba(4, 9, 20, 0.7);
+  border: 1px solid rgba(233, 175, 60, 0.3);
+}

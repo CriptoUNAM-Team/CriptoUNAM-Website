@@ -81,6 +81,7 @@ import HeroCriptoUNAM from "../components/HeroCriptoUNAM";
 import ManifiestoScroll from "../components/ManifiestoScroll";
 import FranjaAliados from "../components/FranjaAliados";
 import LoQueHacemos from "../components/LoQueHacemos";
+import EventoBitgetNavidad from "../components/navidad/EventoBitgetNavidad";
 
 interface RegistrationForm {
   nombre: string;
@@ -1108,6 +1109,11 @@ const Home = () => {
 
       {/* ALIADOS — cinta de logos bajo la portada. */}
       <FranjaAliados />
+
+      {/* ==================================================================
+          TEMPORADA — taller CriptoUNAM × Bitget, rifa y posada de 4 años.
+          ================================================================== */}
+      <EventoBitgetNavidad />
 
       {/* ==================================================================
           MANIFIESTO — la frase se enciende palabra a palabra con el scroll.
