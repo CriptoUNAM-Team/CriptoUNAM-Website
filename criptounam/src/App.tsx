@@ -37,6 +37,9 @@ const HackathonProjects = lazy(() => import('./pages/hackathon/HackathonProjects
 const HackathonProjectDetail = lazy(() => import('./pages/hackathon/HackathonProjectDetail'))
 const HackathonQuestions = lazy(() => import('./pages/hackathon/HackathonQuestions'))
 const HackathonAdmin = lazy(() => import('./pages/hackathon/HackathonAdmin'))
+/** Rifa con registro por Privy + UID de Bitget; /rifa/tombola es la ruleta del proyector. */
+const Rifa = lazy(() => import('./pages/Rifa'))
+const RifaTombola = lazy(() => import('./pages/RifaTombola'))
 import { WalletProvider } from './context/WalletContext'
 import { useSiteProtection } from './hooks/useSiteProtection'
 import { usePausaPaginaOculta } from './hooks/useAnimacionActiva'
@@ -55,7 +58,9 @@ const AppContent = () => {
    */
   const esLandingHackathon = location.pathname === '/hackathon'
   const esPresentacionHackathon = location.pathname === '/hackathon/presentacion'
-  const sinCromoGlobal = isYearInReview || esLandingHackathon || esPresentacionHackathon
+  // La tómbola va a pantalla completa en el proyector: sin barra ni pie.
+  const esTombola = location.pathname === '/rifa/tombola'
+  const sinCromoGlobal = isYearInReview || esLandingHackathon || esPresentacionHackathon || esTombola
 
   /**
    * El fondo del sistema visual, común a todo el sitio.
@@ -65,7 +70,8 @@ const AppContent = () => {
    * in Review también trae composición propia.
    */
   const esHackathon = location.pathname.startsWith('/hackathon')
-  const conFondoGlobal = !esHackathon && !isYearInReview
+  const esRifa = location.pathname.startsWith('/rifa')
+  const conFondoGlobal = !esHackathon && !isYearInReview && !esRifa
 
   return (
     <div className="app goya-scope">
@@ -76,6 +82,8 @@ const AppContent = () => {
         <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/rifa" element={<Rifa />} />
+          <Route path="/rifa/tombola" element={<RifaTombola />} />
           <Route path="/cursos" element={<Cursos />} />
           <Route path="/comunidad" element={<Comunidad />} />
           <Route path="/newsletter" element={<Newsletter />} />

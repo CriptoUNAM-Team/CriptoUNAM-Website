@@ -1,0 +1,299 @@
+/*
+ * Temporada navideña: escena del evento Bitget y la manada de pumas pixel.
+ * Todo lo animado se pausa con `.nv-quieto` (fuera de pantalla o pestaña
+ * oculta, ver useAnimacionActiva) y se apaga con reduced-motion.
+ */
+
+/* ─── Escena del evento ─────────────────────────────────────────────────── */
+
+.nv-escena {
+  background:
+    radial-gradient(ellipse 60% 55% at 78% 45%, rgba(31, 138, 76, 0.18), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 15% 10%, rgba(200, 50, 60, 0.14), transparent 70%),
+    linear-gradient(180deg, #06101f 0%, #0b1a33 55%, #071121 100%);
+  border-top: 1px solid rgba(233, 175, 60, 0.18);
+  border-bottom: 1px solid rgba(233, 175, 60, 0.18);
+}
+
+/* Suelo nevado en cuadritos al pie de la escena */
+.nv-escena::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 18px;
+  background:
+    linear-gradient(90deg, transparent 0 2px, rgba(236, 247, 255, 0.85) 2px) 0 0 / 12px 6px repeat-x,
+    linear-gradient(90deg, rgba(236, 247, 255, 0.5) 0 6px, transparent 6px) 6px 6px / 12px 6px repeat-x,
+    linear-gradient(rgba(236, 247, 255, 0.12), rgba(236, 247, 255, 0.12)) 0 12px / 100% 6px no-repeat;
+  pointer-events: none;
+}
+
+/*
+ * Cada copo es una columna del alto de la escena con el cuadrito arriba: así
+ * translateY(100%) recorre la sección entera, mida lo que mida, sin animar
+ * `top` (que forzaría layout en cada cuadro).
+ */
+.nv-copo {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  animation-name: nv-nieve;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+.nv-copo::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -12px;
+  width: 100%;
+  aspect-ratio: 1;
+  background: #ecf7ff;
+  opacity: 0.75;
+}
+
+@keyframes nv-nieve {
+  from { transform: translate3d(0, 0, 0); }
+  50%  { transform: translate3d(var(--deriva, 0px), 50%, 0); }
+  to   { transform: translate3d(0, 100%, 0); }
+}
+
+/* Guirnalda */
+.nv-guirnalda {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 2%;
+  height: 34px;
+  pointer-events: none;
+}
+.nv-guirnalda::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 8px;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, #13603a 0 6px, #1f8a4c 6px 12px);
+}
+.nv-foco {
+  position: relative;
+  top: 12px;
+  width: 8px;
+  height: 12px;
+  animation: nv-parpadeo 1.6s steps(1) infinite;
+}
+.nv-foco:nth-child(even) { top: 16px; }
+.nv-foco--0 { background: #ff5a5f; box-shadow: 0 0 12px #ff5a5f; }
+.nv-foco--1 { background: #ffd36b; box-shadow: 0 0 12px #ffd36b; }
+.nv-foco--2 { background: #00f0ff; box-shadow: 0 0 12px #00f0ff; }
+.nv-foco--3 { background: #ffffff; box-shadow: 0 0 12px #ffffff; }
+
+@keyframes nv-parpadeo {
+  0%   { opacity: 1; }
+  50%  { opacity: 0.25; box-shadow: none; }
+}
+
+/* Tarjetas del programa */
+.nv-tarjeta {
+  position: relative;
+  padding: 1.4rem 1.5rem;
+  background: rgba(4, 9, 20, 0.78);
+  border: 1px solid rgba(233, 175, 60, 0.28);
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+}
+.nv-tarjeta--fiesta {
+  border-color: rgba(200, 50, 60, 0.55);
+  background:
+    repeating-linear-gradient(135deg, rgba(200, 50, 60, 0.1) 0 10px, transparent 10px 20px),
+    rgba(4, 9, 20, 0.82);
+}
+
+/* Árbol */
+.nv-halo {
+  position: absolute;
+  inset: 8% 4% 10%;
+  background: radial-gradient(circle at 50% 40%, rgba(233, 175, 60, 0.22), transparent 65%);
+  filter: blur(10px);
+}
+.nv-estrella {
+  position: relative;
+  z-index: 1;
+  width: 22%;
+  aspect-ratio: 1;
+  margin: 0 auto;
+  border-radius: 50%;
+  animation: nv-brillo 3.2s ease-in-out infinite;
+}
+@keyframes nv-brillo {
+  0%, 100% { filter: drop-shadow(0 0 10px rgba(233, 175, 60, 0.55)); }
+  50%      { filter: drop-shadow(0 0 26px rgba(233, 175, 60, 0.95)); }
+}
+
+.nv-luz {
+  animation: nv-parpadeo 1.4s steps(1) infinite;
+  animation-delay: calc(var(--k, 0) * -0.37s);
+}
+
+.nv-sello {
+  position: absolute;
+  right: -2%;
+  bottom: 14%;
+  margin: 0;
+  padding: 0.5rem 0.9rem 0.45rem;
+  background: #c8323c;
+  color: #ecf7ff;
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  transform: rotate(-6deg);
+  box-shadow: 4px 4px 0 #010004;
+}
+.nv-sello span {
+  font-size: 1.9rem;
+  color: #ffd36b;
+}
+
+/* ─── La manada ─────────────────────────────────────────────────────────── */
+
+.nv-puma {
+  position: relative;
+  aspect-ratio: 1;
+  align-items: center;
+  justify-content: center;
+  background:
+    linear-gradient(rgba(140, 166, 201, 0.06) 1px, transparent 1px) 0 0 / 12.5% 12.5%,
+    linear-gradient(90deg, rgba(140, 166, 201, 0.06) 1px, transparent 1px) 0 0 / 12.5% 12.5%,
+    rgba(4, 7, 14, 0.75);
+  border: 1px solid rgba(233, 175, 60, 0.16);
+  cursor: pointer;
+  transition: border-color 0.3s ease, background-color 0.3s ease;
+}
+.nv-puma:hover,
+.nv-puma:focus-visible {
+  border-color: rgba(233, 175, 60, 0.7);
+  outline: none;
+}
+.nv-puma-sprite {
+  transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.nv-puma:hover .nv-puma-sprite,
+.nv-puma:focus-visible .nv-puma-sprite {
+  transform: translateY(-8%) scale(1.06);
+}
+.nv-puma:active .nv-puma-sprite {
+  transform: scale(0.94);
+}
+
+/* Las celdas se arman una vez, al entrar en pantalla. */
+.nv-armar .nv-celda {
+  animation: nv-celda-in 380ms ease-out both;
+  animation-delay: calc(var(--d, 0ms) + var(--i, 0) * 60ms);
+}
+@keyframes nv-celda-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: none; }
+}
+.nv-puma .nv-celda { transform-box: fill-box; }
+
+/* El emblema, con su anillo de luz */
+.nv-emblema {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 50%, #0f2547 0%, #050b18 70%);
+  border: 1px solid rgba(233, 175, 60, 0.45);
+}
+.nv-emblema-anillo {
+  position: absolute;
+  width: 82%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, #e9af3c, #00f0ff, #c8323c, #3fc27a, #e9af3c);
+  filter: blur(18px);
+  opacity: 0.55;
+  animation: nv-giro 9s linear infinite;
+}
+.nv-emblema-rejilla {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(rgba(236, 247, 255, 0.05) 1px, transparent 1px) 0 0 / 100% 6px;
+  pointer-events: none;
+  z-index: 2;
+}
+.nv-emblema-img {
+  position: relative;
+  z-index: 1;
+  width: 66%;
+  height: auto;
+  animation: nv-flota 5s ease-in-out infinite;
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.6));
+}
+@keyframes nv-giro { to { transform: rotate(360deg); } }
+@keyframes nv-flota {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-4%); }
+}
+
+/* Esquinas en cuadritos, como un visor */
+.nv-esquina {
+  position: absolute;
+  z-index: 3;
+  width: 18px;
+  height: 18px;
+  border: 0 solid #e9af3c;
+}
+.nv-esquina--a { left: 10px; top: 10px; border-left-width: 4px; border-top-width: 4px; }
+.nv-esquina--b { right: 10px; top: 10px; border-right-width: 4px; border-top-width: 4px; }
+.nv-esquina--c { left: 10px; bottom: 10px; border-left-width: 4px; border-bottom-width: 4px; }
+.nv-esquina--d { right: 10px; bottom: 10px; border-right-width: 4px; border-bottom-width: 4px; }
+
+/* ─── Pausa y movimiento reducido ───────────────────────────────────────── */
+
+.nv-quieto .nv-copo,
+.nv-quieto .nv-foco,
+.nv-quieto .nv-luz,
+.nv-quieto .nv-estrella,
+.nv-quieto .nv-emblema-anillo,
+.nv-quieto .nv-emblema-img {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nv-copo { display: none; }
+  .nv-foco,
+  .nv-luz,
+  .nv-estrella,
+  .nv-emblema-anillo,
+  .nv-emblema-img,
+  .nv-armar .nv-celda {
+    animation: none;
+  }
+  .nv-puma-sprite { transition: none; }
+}
+
+/* Torneo de trading Bitget: QR + inscripción */
+.nv-torneo {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1.25rem;
+  align-items: center;
+  padding: 1.1rem;
+  border: 1px solid rgba(233, 175, 60, 0.45);
+  background: linear-gradient(135deg, rgba(233, 175, 60, 0.12), rgba(0, 240, 255, 0.06));
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+}
+.nv-torneo-qr { display: block; padding: 8px; background: #fff; transition: transform 0.2s; }
+.nv-torneo-qr:hover { transform: scale(1.04); }
+.nv-torneo-qr img { display: block; width: 132px; height: 132px; }
+@media (max-width: 480px) { .nv-torneo { grid-template-columns: 1fr; } }

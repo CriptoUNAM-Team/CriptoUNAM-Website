@@ -5,10 +5,6 @@
   "devCommand": "cd criptounam && npm run dev",
   "rewrites": [
     {
-      "source": "/rifa",
-      "destination": "/rifa.html"
-    },
-    {
       "source": "/((?!api/.*|images/.*|assets/.*).*)",
       "destination": "/index.html"
     }
