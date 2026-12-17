@@ -19,8 +19,8 @@ const BITGET_SVG = fs.readFileSync(path.join(PUB, 'images/trading/bitget-logo.sv
 const bitget = (color) => `data:image/svg+xml;base64,${Buffer.from(BITGET_SVG.replaceAll('#FFFFFF', color)).toString('base64')}`
 const EMBLEMA = '/pub/images/emblema-criptounam.png'
 const MARCA = '/pub/images/logo-criptounam-marca.png'
-/** El logo completo (circuitos + CRIPTOUNAM / COMUNIDAD WEB 3.0) con letras oscuras, para fondos claros. */
-const MARCA_TINTA = '/assets/logo-criptounam-tinta.png'
+/** El logo completo (circuitos + CRIPTOUNAM / COMUNIDAD WEB 3.0) en negro de una tinta, para fondos claros junto al logo negro de Bitget. */
+const MARCA_TINTA = '/assets/logo-criptounam-negro.png'
 const PUMA = 'img:/pub/images/puma-token-v2.png'
 
 const CIAN = '#45B4CF'
