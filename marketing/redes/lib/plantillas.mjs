@@ -284,13 +284,14 @@ export function bAlianzaPlata({ w = 1080, h = 1350, rotulo = 'Alianza 2027', sub
 .rayas i{position:absolute;top:0;bottom:0}
 .velo{position:absolute;inset:0;background:radial-gradient(60% 45% at 50% 48%,rgba(255,255,255,.55),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.25),transparent 30%,transparent 70%,rgba(160,172,182,.25))}
 .par{position:absolute;left:0;right:0;top:50%;transform:translateY(-72%);display:flex;align-items:center;justify-content:center;gap:${46 * u}px}
-.cu{height:${200 * u}px;filter:drop-shadow(0 6px 14px rgba(40,60,80,.18))}
+.cu{height:${170 * u}px;filter:drop-shadow(0 6px 14px rgba(40,60,80,.18))}
+.bg-principal{height:${118 * u}px}
 .x{font-size:${70 * u}px;font-weight:300;color:${TINTA};opacity:.85}
 `,
       clase: 'plata',
       fondo: `<div class="rayas abs" style="inset:0">${rayasPlata(w, h)}</div><div class="velo"></div>`,
       frente: `
-        <div class="par"><img class="cu" src="${MARCA_TINTA}" alt="CriptoUNAM"><span class="x">×</span><img src="${bitget(TINTA)}" style="height:${66 * u}px"></div>
+        <div class="par"><img class="bg-principal" src="${bitget(TINTA)}" alt="Bitget"><span class="x">×</span><img class="cu" src="${MARCA_TINTA}" alt="CriptoUNAM"></div>
         <p class="abs" style="left:0;right:0;top:${h / 2 + 120 * u}px;text-align:center;font-size:${62 * u}px;font-weight:500;letter-spacing:-.02em;color:${TINTA}">${rotulo}</p>
         <p class="abs" style="left:0;right:0;bottom:${h * 0.06}px;text-align:center;font-size:${24 * u}px;letter-spacing:.2em;text-transform:uppercase;font-weight:600;color:rgba(21,24,28,.55)">${sub}</p>`,
     }),
