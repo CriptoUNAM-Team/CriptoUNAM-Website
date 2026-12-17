@@ -19,6 +19,8 @@ const BITGET_SVG = fs.readFileSync(path.join(PUB, 'images/trading/bitget-logo.sv
 const bitget = (color) => `data:image/svg+xml;base64,${Buffer.from(BITGET_SVG.replaceAll('#FFFFFF', color)).toString('base64')}`
 const EMBLEMA = '/pub/images/emblema-criptounam.png'
 const MARCA = '/pub/images/logo-criptounam-marca.png'
+/** El logo completo (circuitos + CRIPTOUNAM / COMUNIDAD WEB 3.0) con letras oscuras, para fondos claros. */
+const MARCA_TINTA = '/assets/logo-criptounam-tinta.png'
 const PUMA = 'img:/pub/images/puma-token-v2.png'
 
 const CIAN = '#45B4CF'
@@ -281,17 +283,15 @@ export function bAlianzaPlata({ w = 1080, h = 1350, rotulo = 'Alianza 2027', sub
 .plata{background:linear-gradient(100deg,#9fabb5 0%,#c3cbd2 30%,#e4e9ed 62%,#f8fafb 100%)}
 .rayas i{position:absolute;top:0;bottom:0}
 .velo{position:absolute;inset:0;background:radial-gradient(60% 45% at 50% 48%,rgba(255,255,255,.55),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.25),transparent 30%,transparent 70%,rgba(160,172,182,.25))}
-.par{position:absolute;left:0;right:0;top:50%;transform:translateY(-62%);display:flex;align-items:center;justify-content:center;gap:${46 * u}px}
-.cu{display:flex;align-items:center;gap:${18 * u}px}
-.cu img{height:${118 * u}px;filter:drop-shadow(0 6px 14px rgba(40,60,80,.25))}
-.cu b{font-size:${76 * u}px;font-weight:800;letter-spacing:-.045em;color:${TINTA}}
+.par{position:absolute;left:0;right:0;top:50%;transform:translateY(-72%);display:flex;align-items:center;justify-content:center;gap:${46 * u}px}
+.cu{height:${200 * u}px;filter:drop-shadow(0 6px 14px rgba(40,60,80,.18))}
 .x{font-size:${70 * u}px;font-weight:300;color:${TINTA};opacity:.85}
 `,
       clase: 'plata',
       fondo: `<div class="rayas abs" style="inset:0">${rayasPlata(w, h)}</div><div class="velo"></div>`,
       frente: `
-        <div class="par"><div class="cu"><img src="${EMBLEMA}"><b>CriptoUNAM</b></div><span class="x">×</span><img src="${bitget(TINTA)}" style="height:${66 * u}px"></div>
-        <p class="abs" style="left:0;right:0;top:${h / 2 + 70 * u}px;text-align:center;font-size:${62 * u}px;font-weight:500;letter-spacing:-.02em;color:${TINTA}">${rotulo}</p>
+        <div class="par"><img class="cu" src="${MARCA_TINTA}" alt="CriptoUNAM"><span class="x">×</span><img src="${bitget(TINTA)}" style="height:${66 * u}px"></div>
+        <p class="abs" style="left:0;right:0;top:${h / 2 + 120 * u}px;text-align:center;font-size:${62 * u}px;font-weight:500;letter-spacing:-.02em;color:${TINTA}">${rotulo}</p>
         <p class="abs" style="left:0;right:0;bottom:${h * 0.06}px;text-align:center;font-size:${24 * u}px;letter-spacing:.2em;text-transform:uppercase;font-weight:600;color:rgba(21,24,28,.55)">${sub}</p>`,
     }),
   }
