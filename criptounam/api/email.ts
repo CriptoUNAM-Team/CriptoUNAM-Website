@@ -5,6 +5,10 @@
  *  GET  ?action=confirm&token=…                → activa y manda bienvenida     [token firmado]
  *  GET  ?action=unsubscribe&token=…            → página con botón de baja      [token firmado]
  *  POST ?action=unsubscribe&token=…            → baja (formulario o one-click RFC 8058)
+ *  POST ?action=cuenta                         → bienvenida al crear cuenta     [Privy, 1 vez]
+ *  POST ?action=semanal { edicion, modo }      → newsletter semanal             [organizador]
+ *       modo 'vista' devuelve el HTML, 'prueba' lo manda al organizador,
+ *       'todos' lo manda a cada suscriptor activo en lotes de 100.
  *
  * Por qué doble confirmación: el formulario es público. Sin ella, cualquiera
  * podía apuntar el correo de otra persona y usarnos para mandarle spam (y
@@ -21,9 +25,18 @@ import { createHash } from 'node:crypto'
 import { getSupabaseAdmin } from './_lib/supabase.js'
 import { enforceRateLimit } from './_lib/ratelimit.js'
 import { HttpError, setCors, sendError, readBody } from './_lib/http.js'
-import { sendEmail, normalizarEmail } from './_lib/email/client.js'
+import { sendEmail, sendBatch, normalizarEmail } from './_lib/email/client.js'
+import { authenticate, cuentaDePrivy, correoDePrivy, requireAdmin } from './_lib/privy.js'
 import { crearToken, verificarToken } from './_lib/email/tokens.js'
-import { appUrl, bienvenida, confirmarSuscripcion, paginaSimple } from './_lib/email/templates.js'
+import {
+  appUrl,
+  bienvenida,
+  bienvenidaCuenta,
+  confirmarSuscripcion,
+  newsletterSemanal,
+  paginaSimple,
+  type EdicionSemanal,
+} from './_lib/email/templates.js'
 
 const FUENTES = new Set(['home', 'newsletter', 'footer', 'website'])
 const TABLA = 'suscripciones_newsletter'
@@ -158,6 +171,144 @@ async function unsubscribe(req: any, res: any) {
   }))
 }
 
+/**
+ * Bienvenida de cuenta. El navegador la pide en cada inicio de sesión, pero
+ * solo sale si la cuenta de Privy se creó hace menos de 2 horas, y la llave de
+ * idempotencia evita duplicados: así llega una vez, al crear la cuenta.
+ */
+const VENTANA_CUENTA_MS = 2 * 60 * 60 * 1000
+
+async function cuenta(req: any, res: any) {
+  const user = await authenticate(req)
+  await enforceRateLimit(req, { name: 'email:cuenta', limit: 5, windowSeconds: 3600, subject: user.privyId })
+
+  const { email: crudo, creada } = await cuentaDePrivy(user.privyId)
+  if (!crudo || !creada || Date.now() - creada.getTime() > VENTANA_CUENTA_MS) {
+    return res.status(200).json({ enviado: false })
+  }
+  const email = normalizarEmail(crudo)
+
+  const { data: fila } = await getSupabaseAdmin().from(TABLA).select('activo').eq('email', email).maybeSingle()
+  const suscribirUrl = fila?.activo ? undefined : endpoint('confirm', crearToken(email, 'confirm'))
+
+  await sendEmail({
+    to: email,
+    remitente: 'difusion',
+    plantilla: bienvenidaCuenta({ suscribirUrl }),
+    idempotencyKey: `cuenta:${user.privyId}`,
+    tags: [{ name: 'tipo', value: 'bienvenida-cuenta' }],
+  })
+  return res.status(200).json({ enviado: true })
+}
+
+/** Valida la edición que manda el panel: todo texto, URLs https y tamaños acotados. */
+function validarEdicion(v: any): EdicionSemanal {
+  const txt = (x: unknown, campo: string, max: number, opcional = false): string => {
+    const t = String(x ?? '').trim()
+    if (!t && !opcional) throw new HttpError(400, `Falta ${campo}`)
+    if (t.length > max) throw new HttpError(400, `${campo} es demasiado largo (máx. ${max})`)
+    return t
+  }
+  const url = (x: unknown, campo: string): string => {
+    const t = txt(x, campo, 500)
+    if (!/^https:\/\/[^\s<>"]+$/.test(t)) throw new HttpError(400, `${campo} debe ser un enlace https`)
+    return t
+  }
+  if (!v || typeof v !== 'object') throw new HttpError(400, 'Falta la edición')
+  const numero = Number(v.numero)
+  if (!Number.isInteger(numero) || numero < 1 || numero > 9999) throw new HttpError(400, 'Número de edición inválido')
+  const noticias = Array.isArray(v.noticias) ? v.noticias : []
+  if (noticias.length < 1 || noticias.length > 8) throw new HttpError(400, 'Pon entre 1 y 8 noticias')
+  const agenda = Array.isArray(v.agenda) ? v.agenda.slice(0, 8) : []
+  return {
+    numero,
+    fecha: txt(v.fecha, 'fecha', 60),
+    titulo: txt(v.titulo, 'titulo', 120),
+    intro: txt(v.intro, 'intro', 1200),
+    noticias: noticias.map((n: any, i: number) => ({
+      etiqueta: txt(n?.etiqueta, `noticia ${i + 1}: etiqueta`, 30),
+      titulo: txt(n?.titulo, `noticia ${i + 1}: titulo`, 160),
+      resumen: txt(n?.resumen, `noticia ${i + 1}: resumen`, 900),
+      url: url(n?.url, `noticia ${i + 1}: url`),
+      fuente: txt(n?.fuente, `noticia ${i + 1}: fuente`, 60),
+    })),
+    dato: v.dato
+      ? { cifra: txt(v.dato.cifra, 'dato.cifra', 40), texto: txt(v.dato.texto, 'dato.texto', 400), fuente: txt(v.dato.fuente, 'dato.fuente', 80, true) || undefined }
+      : undefined,
+    concepto: v.concepto
+      ? { termino: txt(v.concepto.termino, 'concepto.termino', 60), explicacion: txt(v.concepto.explicacion, 'concepto.explicacion', 700) }
+      : undefined,
+    agenda: agenda.map((a: any, i: number) => ({
+      fecha: txt(a?.fecha, `agenda ${i + 1}: fecha`, 30),
+      titulo: txt(a?.titulo, `agenda ${i + 1}: titulo`, 140),
+      url: a?.url ? url(a.url, `agenda ${i + 1}: url`) : undefined,
+    })),
+    cierre: txt(v.cierre, 'cierre', 600, true) || undefined,
+  }
+}
+
+async function semanal(req: any, res: any) {
+  const admin = await requireAdmin(req)
+  const body = readBody(req)
+  const edicion = validarEdicion(body.edicion)
+  const modo = String(body.modo || 'vista')
+
+  if (modo === 'vista') {
+    const p = newsletterSemanal(edicion, { unsubscribeUrl: `${appUrl()}/newsletter` })
+    return res.status(200).json({ subject: p.subject, html: p.html })
+  }
+
+  if (modo === 'prueba') {
+    const a = admin.email ?? (await correoDePrivy(admin.privyId))
+    if (!a) throw new HttpError(400, 'Tu cuenta no tiene correo: inicia sesión con correo o Google')
+    const email = normalizarEmail(a)
+    const unsubscribeUrl = endpoint('unsubscribe', crearToken(email, 'unsubscribe'))
+    const p = newsletterSemanal(edicion, { unsubscribeUrl })
+    await sendEmail({
+      to: email,
+      remitente: 'difusion',
+      plantilla: { ...p, subject: `[Prueba] ${p.subject}` },
+      tags: [{ name: 'tipo', value: 'semanal-prueba' }],
+      unsubscribeUrl,
+    })
+    return res.status(200).json({ modo, enviados: 1, a: email.replace(/^(.).*(@.*)$/, '$1***$2') })
+  }
+
+  if (modo !== 'todos') throw new HttpError(400, 'Modo inválido')
+  // Freno contra doble clic o dos organizadores a la vez: un envío masivo por edición cada 10 min.
+  await enforceRateLimit(req, { name: 'email:semanal', limit: 1, windowSeconds: 600, subject: String(edicion.numero) })
+
+  const supabase = getSupabaseAdmin()
+  let enviados = 0
+  let lote = 0
+  // Paginado por correo (orden estable): lotes de 100, que es el máximo de Resend.
+  for (let desde = ''; ; ) {
+    const { data, error } = await supabase
+      .from(TABLA)
+      .select('email')
+      .eq('activo', true)
+      .gt('email', desde)
+      .order('email')
+      .limit(100)
+    if (error) throw error
+    if (!data?.length) break
+    const items = data.map(({ email }: { email: string }) => {
+      const unsubscribeUrl = endpoint('unsubscribe', crearToken(email, 'unsubscribe'))
+      return { to: email, unsubscribeUrl, plantilla: newsletterSemanal(edicion, { unsubscribeUrl }) }
+    })
+    enviados += await sendBatch(items, {
+      remitente: 'difusion',
+      idempotencyKey: `semanal:${edicion.numero}:${lote}:${desde ? huella(desde) : 'inicio'}`,
+      tags: [{ name: 'tipo', value: 'semanal' }, { name: 'edicion', value: String(edicion.numero) }],
+    })
+    lote++
+    desde = data[data.length - 1].email
+    if (data.length < 100) break
+    await new Promise((ok) => setTimeout(ok, 600))
+  }
+  return res.status(200).json({ modo, enviados, lotes: lote })
+}
+
 export default async function handler(req: any, res: any) {
   setCors(res, req)
   if (req.method === 'OPTIONS') return res.status(200).end()
@@ -167,6 +318,8 @@ export default async function handler(req: any, res: any) {
 
     if (action === 'subscribe' && req.method === 'POST') return await subscribe(req, res)
     if (action === 'confirm' && req.method === 'GET') return await confirm(req, res)
+    if (action === 'cuenta' && req.method === 'POST') return await cuenta(req, res)
+    if (action === 'semanal' && req.method === 'POST') return await semanal(req, res)
     if (action === 'unsubscribe' && (req.method === 'GET' || req.method === 'POST')) {
       return await unsubscribe(req, res)
     }

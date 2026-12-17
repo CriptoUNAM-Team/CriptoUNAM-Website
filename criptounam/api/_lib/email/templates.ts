@@ -77,37 +77,264 @@ function pieBaja(unsubscribeUrl: string): string {
   return `<p style="margin:0">¿No quieres recibir más correos? <a href="${esc(unsubscribeUrl)}" style="color:${GOLD}">Darte de baja</a></p>`
 }
 
+/** Etiqueta pequeña en mayúsculas, como en las láminas de redes. */
+function etiqueta(texto: string): string {
+  return `<p style="margin:0 0 6px;font-family:'Courier New',monospace;font-size:12px;letter-spacing:2px;color:${GOLD}">${esc(texto)}</p>`
+}
+
+/** Lista numerada 01, 02, 03 con el número en ámbar. `html` ya debe venir escapado. */
+function pasos(items: string[]): string {
+  return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:6px 0 4px">${items
+    .map(
+      (html, i) =>
+        `<tr><td style="vertical-align:top;padding:7px 14px 7px 0;font-family:'Courier New',monospace;font-weight:bold;color:${GOLD}">${String(i + 1).padStart(2, '0')}</td><td style="padding:7px 0">${html}</td></tr>`
+    )
+    .join('')}</table>`
+}
+
+function avisoSeguridad(): string {
+  return `<div style="padding:14px 16px;background:rgba(233,175,60,.08);border:1px solid rgba(233,175,60,.35);border-radius:6px;font-size:13px">
+      <b style="color:${PAPER}">Cuida tu cuenta:</b> nunca te vamos a pedir tu contraseña, códigos 2FA, frase semilla ni que nos envíes dinero. Si alguien te lo pide en nombre de CriptoUNAM, es una estafa.
+    </div>`
+}
+
+const SEGURIDAD_TXT = 'Nunca te pediremos tu contraseña, códigos 2FA, frase semilla ni dinero. Si alguien lo hace en nombre de CriptoUNAM, es una estafa.'
+
+/** Encabezados con los monitos (redes/correo-encabezados.mjs). */
+function cabecera(nombre: 'bienvenida' | 'semanal', alt: string) {
+  return { src: `${appUrl()}/images/correo/${nombre}.png`, alt }
+}
+
+/** Qué trae el newsletter: lo mismo en la confirmación y en la bienvenida. */
+const QUE_TRAE = [
+  'Lo más importante de la semana en el ecosistema cripto, explicado sin tecnicismos.',
+  'Un dato o concepto para entender mejor lo que pasa en el mercado y en la tecnología.',
+  'Eventos, talleres, cursos y hackathones de CriptoUNAM antes que nadie.',
+]
+
 /** Doble confirmación: nadie queda suscrito con el correo de otra persona. */
 export function confirmarSuscripcion(opts: { confirmUrl: string }): Plantilla {
+  const subject = 'Confirma tu suscripción al newsletter de CriptoUNAM'
   const cuerpo = `
-    <h2 style="color:${PAPER};margin-top:0">Confirma tu suscripción</h2>
-    <p>Alguien (esperamos que tú) pidió recibir el newsletter de CriptoUNAM en este correo.</p>
-    <p>Para confirmarlo, pulsa el botón. El enlace caduca en 7 días.</p>
-    <p style="text-align:center;margin:32px 0">${boton(opts.confirmUrl, 'Confirmar suscripción')}</p>
-    <p style="font-size:13px;color:#888">Si no fuiste tú, ignora este correo: no te vamos a escribir más.</p>`
+    ${etiqueta('NEWSLETTER SEMANAL · CRIPTOUNAM')}
+    <h2 style="color:${PAPER};margin:0 0 16px;font-size:26px">Confirma tu suscripción</h2>
+    <p>Recibimos una solicitud para enviar el newsletter de CriptoUNAM a este correo. Solo falta un clic para activarla.</p>
+    <p style="text-align:center;margin:30px 0">${boton(opts.confirmUrl, 'Confirmar suscripción')}</p>
+    <p style="color:${PAPER};font-weight:bold;margin-bottom:4px">Cada semana vas a recibir</p>
+    ${pasos(QUE_TRAE.map(esc))}
+    <p style="font-size:13px;color:#8fa3bf;margin-top:22px">El enlace caduca en 7 días. Si no pediste esto, ignora este correo: no quedarás suscrito y no te volveremos a escribir.</p>`
   return {
-    subject: 'Confirma tu suscripción a CriptoUNAM',
-    html: layout({ titulo: 'Confirma tu suscripción', cuerpo }),
-    text: `Confirma tu suscripción al newsletter de CriptoUNAM:\n${opts.confirmUrl}\n\nEl enlace caduca en 7 días. Si no fuiste tú, ignora este correo.`,
+    subject,
+    html: layout({ titulo: subject, cuerpo, previa: 'Un clic para empezar a recibir el newsletter semanal de CriptoUNAM' }),
+    text: [
+      'Confirma tu suscripción al newsletter de CriptoUNAM:',
+      opts.confirmUrl,
+      '',
+      'Cada semana vas a recibir:',
+      ...QUE_TRAE.map((t, i) => `${i + 1}. ${t}`),
+      '',
+      'El enlace caduca en 7 días. Si no pediste esto, ignora este correo.',
+    ].join('\n'),
   }
 }
 
+/** Después de confirmar la suscripción. */
 export function bienvenida(opts: { unsubscribeUrl: string }): Plantilla {
   const url = `${appUrl()}/newsletter`
+  const subject = 'Ya estás suscrito al newsletter de CriptoUNAM'
   const cuerpo = `
-    <h2 style="color:${PAPER};margin-top:0">¡Ya estás dentro!</h2>
-    <p>Gracias por unirte a la comunidad blockchain de la UNAM. Te escribiremos con:</p>
-    <ul>
-      <li>Nuevas entradas del newsletter</li>
-      <li>Cursos y certificaciones on-chain</li>
-      <li>Eventos, hackathons y talleres</li>
-      <li>Recompensas en $PUMA</li>
-    </ul>
-    <p style="text-align:center;margin:32px 0">${boton(url, 'Ver el newsletter')}</p>`
+    ${etiqueta('SUSCRIPCIÓN CONFIRMADA')}
+    <h2 style="color:${PAPER};margin:0 0 16px;font-size:26px">Bienvenido a la comunidad</h2>
+    <p>Tu correo ya está en la lista. Desde el próximo envío vas a recibir, una vez por semana, lo que está pasando en el ecosistema cripto contado por la comunidad blockchain de la UNAM.</p>
+    ${pasos(QUE_TRAE.map(esc))}
+    <p>Mientras llega el primero, puedes leer las notas anteriores en el sitio.</p>
+    <p style="text-align:center;margin:30px 0">${boton(url, 'Leer el newsletter')}</p>
+    <p style="font-size:13px;color:#8fa3bf">Para que no se pierda en promociones o spam, agrega esta dirección a tus contactos.</p>`
   return {
-    subject: '¡Bienvenido a CriptoUNAM! 🚀',
-    html: layout({ titulo: 'Bienvenido a CriptoUNAM', cuerpo, pie: pieBaja(opts.unsubscribeUrl) }),
-    text: `¡Bienvenido a CriptoUNAM!\n\nTe escribiremos con nuevas entradas, cursos, eventos y recompensas en $PUMA.\n\n${url}\n\nDarte de baja: ${opts.unsubscribeUrl}`,
+    subject,
+    html: layout({
+      titulo: subject,
+      cuerpo,
+      pie: pieBaja(opts.unsubscribeUrl),
+      previa: 'Desde el próximo envío recibirás lo más importante del ecosistema cripto cada semana',
+      encabezado: cabecera('bienvenida', 'Bienvenido a CriptoUNAM'),
+    }),
+    text: [
+      'Ya estás suscrito al newsletter de CriptoUNAM.',
+      '',
+      'Cada semana vas a recibir:',
+      ...QUE_TRAE.map((t, i) => `${i + 1}. ${t}`),
+      '',
+      `Notas anteriores: ${url}`,
+      '',
+      `Darte de baja: ${opts.unsubscribeUrl}`,
+    ].join('\n'),
+  }
+}
+
+/**
+ * Bienvenida al crear la cuenta en el sitio (primer inicio de sesión con Privy).
+ * `suscribirUrl` solo se pasa si el correo aún no está en el newsletter: es el
+ * mismo enlace firmado de la confirmación, así que basta un clic.
+ */
+export function bienvenidaCuenta(opts: { suscribirUrl?: string }): Plantilla {
+  const base = appUrl()
+  const subject = 'Tu cuenta de CriptoUNAM está lista'
+  const enlace = (ruta: string, texto: string) => `<a href="${esc(base + ruta)}" style="color:${GOLD};font-weight:bold">${esc(texto)}</a>`
+  const cuerpo = `
+    ${etiqueta('CUENTA CREADA')}
+    <h2 style="color:${PAPER};margin:0 0 16px;font-size:26px">Bienvenido a CriptoUNAM</h2>
+    <p>Ya tienes cuenta en la comunidad blockchain de la UNAM. Con ella guardas tu progreso, tus certificados y tus recompensas en un solo lugar.</p>
+    <p style="color:${PAPER};font-weight:bold;margin:22px 0 4px">Por dónde empezar</p>
+    ${pasos([
+      `${enlace('/cursos', 'Cursos')}: aprende desde cero y obtén tu certificado on-chain al terminar.`,
+      `${enlace('/eventos', 'Eventos')}: talleres, charlas y hackathones en CU y en línea.`,
+      `${enlace('/recompensas', 'Recompensas')}: completa misiones y gana $PUMA.`,
+      `${enlace('/perfil', 'Tu perfil')}: revisa tu avance y tus certificados.`,
+    ])}
+    ${
+      opts.suscribirUrl
+        ? `<div style="margin:26px 0;padding:20px 22px;background:${FONDO};border:1px solid #284674;border-left:4px solid ${GOLD};border-radius:6px">
+      ${etiqueta('NEWSLETTER SEMANAL')}
+      <p style="margin:0 0 16px">Lo más importante del ecosistema cripto cada semana, explicado sin tecnicismos. Es opcional y te puedes dar de baja cuando quieras.</p>
+      ${boton(opts.suscribirUrl, 'Quiero recibirlo')}
+    </div>`
+        : `<p style="text-align:center;margin:30px 0">${boton(base + '/perfil', 'Ir a mi perfil')}</p>`
+    }
+    ${avisoSeguridad()}
+    <p style="font-size:12px;color:#6f819b;margin-top:18px">Recibes este correo porque se creó una cuenta en criptounam.xyz con esta dirección. Si no fuiste tú, ignóralo.</p>`
+  return {
+    subject,
+    html: layout({
+      titulo: subject,
+      cuerpo,
+      previa: 'Cursos, eventos, recompensas en $PUMA y tu perfil en un solo lugar',
+      encabezado: cabecera('bienvenida', 'Bienvenido a CriptoUNAM'),
+    }),
+    text: [
+      'Tu cuenta de CriptoUNAM está lista.',
+      '',
+      'Por dónde empezar:',
+      `1. Cursos: ${base}/cursos`,
+      `2. Eventos: ${base}/eventos`,
+      `3. Recompensas: ${base}/recompensas`,
+      `4. Tu perfil: ${base}/perfil`,
+      ...(opts.suscribirUrl ? ['', `Newsletter semanal (opcional): ${opts.suscribirUrl}`] : []),
+      '',
+      SEGURIDAD_TXT,
+      'Si no creaste esta cuenta, ignora este correo.',
+    ].join('\n'),
+  }
+}
+
+/**
+ * Edición del newsletter semanal. Todo es texto plano: se escapa al armar el
+ * HTML, así que el contenido no puede meter enlaces ni etiquetas por su cuenta.
+ */
+export type EdicionSemanal = {
+  /** Número de edición: 1, 2, 3… También sirve para no mandar la misma dos veces. */
+  numero: number
+  /** Fecha en palabras: "22 de diciembre de 2026". */
+  fecha: string
+  /** Tema principal: va en el asunto. */
+  titulo: string
+  /** Párrafo de apertura. */
+  intro: string
+  /** De 3 a 6 noticias. */
+  noticias: { etiqueta: string; titulo: string; resumen: string; url: string; fuente: string }[]
+  /** Opcional: una cifra destacada y qué significa. */
+  dato?: { cifra: string; texto: string; fuente?: string }
+  /** Opcional: concepto de la semana para quien va empezando. */
+  concepto?: { termino: string; explicacion: string }
+  /** Opcional: próximos eventos de CriptoUNAM. */
+  agenda?: { fecha: string; titulo: string; url?: string }[]
+  cierre?: string
+}
+
+export function newsletterSemanal(e: EdicionSemanal, opts: { unsubscribeUrl: string }): Plantilla {
+  const subject = `${e.titulo} | CriptoUNAM Semanal #${e.numero}`
+  const linea = `border-top:1px solid #284674;margin:26px 0`
+
+  const noticias = e.noticias
+    .map(
+      (n) => `
+    <div style="padding:18px 0;border-top:1px solid #284674">
+      ${etiqueta(n.etiqueta.toUpperCase())}
+      <p style="margin:0 0 8px;font-size:18px;font-weight:bold;line-height:1.35"><a href="${esc(n.url)}" style="color:${PAPER};text-decoration:none">${esc(n.titulo)}</a></p>
+      <p style="margin:0 0 8px">${esc(n.resumen)}</p>
+      <p style="margin:0;font-size:13px"><a href="${esc(n.url)}" style="color:${GOLD}">Leer en ${esc(n.fuente)}</a></p>
+    </div>`
+    )
+    .join('')
+
+  const dato = e.dato
+    ? `<div style="margin:26px 0;padding:22px;background:${FONDO};border:1px solid #284674;border-left:4px solid ${GOLD};border-radius:6px">
+      ${etiqueta('EL DATO DE LA SEMANA')}
+      <p style="margin:4px 0 8px;font-size:30px;font-weight:bold;color:${GOLD};line-height:1.1">${esc(e.dato.cifra)}</p>
+      <p style="margin:0">${esc(e.dato.texto)}</p>
+      ${e.dato.fuente ? `<p style="margin:8px 0 0;font-size:12px;color:#6f819b">Fuente: ${esc(e.dato.fuente)}</p>` : ''}
+    </div>`
+    : ''
+
+  const concepto = e.concepto
+    ? `<div style="${linea}"></div>
+    ${etiqueta('CONCEPTO DE LA SEMANA')}
+    <p style="margin:0 0 6px;font-size:18px;font-weight:bold;color:${PAPER}">${esc(e.concepto.termino)}</p>
+    <p style="margin:0">${esc(e.concepto.explicacion)}</p>`
+    : ''
+
+  const agenda = e.agenda?.length
+    ? `<div style="${linea}"></div>
+    ${etiqueta('AGENDA CRIPTOUNAM')}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${e.agenda
+      .map(
+        (a) =>
+          `<tr><td style="padding:8px 14px 8px 0;vertical-align:top;white-space:nowrap;font-family:'Courier New',monospace;font-size:13px;color:${GOLD}">${esc(a.fecha)}</td><td style="padding:8px 0">${
+            a.url ? `<a href="${esc(a.url)}" style="color:${PAPER}">${esc(a.titulo)}</a>` : esc(a.titulo)
+          }</td></tr>`
+      )
+      .join('')}</table>`
+    : ''
+
+  const cuerpo = `
+    ${etiqueta(`CRIPTOUNAM SEMANAL #${e.numero} · ${e.fecha.toUpperCase()}`)}
+    <h2 style="color:${PAPER};margin:0 0 16px;font-size:26px;line-height:1.25">${esc(e.titulo)}</h2>
+    <p style="margin:0 0 22px">${esc(e.intro)}</p>
+    ${noticias}
+    ${dato}
+    ${concepto}
+    ${agenda}
+    <div style="${linea}"></div>
+    <p>${esc(e.cierre ?? '¿Te sirvió? Reenvíalo a alguien que quiera entender lo que pasa en cripto. Y si tienes una nota o un proyecto que debamos contar, responde a este correo.')}</p>
+    <p style="margin-top:22px">Nos leemos la próxima semana.<br><b style="color:${PAPER}">Equipo CriptoUNAM</b></p>
+    <p style="font-size:12px;color:#6f819b;margin-top:22px">Contenido informativo y educativo. No es asesoría financiera: invertir en criptoactivos implica riesgo de pérdida.</p>`
+
+  const text = [
+    `CRIPTOUNAM SEMANAL #${e.numero} · ${e.fecha}`,
+    '',
+    e.titulo,
+    '',
+    e.intro,
+    '',
+    ...e.noticias.flatMap((n) => [`[${n.etiqueta}] ${n.titulo}`, n.resumen, `${n.fuente}: ${n.url}`, '']),
+    ...(e.dato ? ['EL DATO DE LA SEMANA', `${e.dato.cifra}: ${e.dato.texto}`, ''] : []),
+    ...(e.concepto ? ['CONCEPTO DE LA SEMANA', `${e.concepto.termino}: ${e.concepto.explicacion}`, ''] : []),
+    ...(e.agenda?.length ? ['AGENDA CRIPTOUNAM', ...e.agenda.map((a) => `${a.fecha}  ${a.titulo}${a.url ? ` ${a.url}` : ''}`), ''] : []),
+    'No es asesoría financiera: invertir en criptoactivos implica riesgo de pérdida.',
+    '',
+    `Darte de baja: ${opts.unsubscribeUrl}`,
+  ].join('\n')
+
+  return {
+    subject,
+    html: layout({
+      titulo: subject,
+      cuerpo,
+      pie: pieBaja(opts.unsubscribeUrl),
+      previa: e.noticias.map((n) => n.titulo).slice(0, 2).join(' · '),
+      encabezado: cabecera('semanal', 'CriptoUNAM Semanal'),
+    }),
+    text,
   }
 }
 
@@ -145,15 +372,16 @@ export type PremioCorreo = {
 
 export function premioRifa(o: PremioCorreo): Plantilla {
   const hola = o.nombre ? `¡Hola, ${o.nombre}!` : '¡Hola!'
-  const uid = `···${o.uid.slice(-4)}`
+  // Completo: el ganador tiene que reconocer su cuenta exacta para confirmarla.
+  const uid = o.uid.trim()
   const usdt = `${o.monto} USDT`
   const rifa = `${appUrl()}/rifa`
   const esClaude = o.tipo === 'claude'
 
   const premio = esClaude ? 'Un mes de Claude Pro' : `${usdt} en Bitget`
   const subject = esClaude
-    ? '¡Ganaste un mes de Claude en la rifa CriptoUNAM × Bitget! 🎄'
-    : `¡Ganaste ${usdt} en la rifa CriptoUNAM × Bitget! 🎄`
+    ? '¡Ganaste un mes de Claude en la rifa CriptoUNAM × Bitget!'
+    : `¡Ganaste ${usdt} en la rifa CriptoUNAM × Bitget!`
 
   const intro = esClaude
     ? `Tu nombre salió en la rifa del ${esc(o.evento)} y te llevas <b style="color:${PAPER}">un mes de Claude Pro</b>, la IA con la que diseñamos las estrategias del taller.`
@@ -163,17 +391,19 @@ export function premioRifa(o: PremioCorreo): Plantilla {
     ? `Para que no dependas de una tarjeta, te depositamos el valor de la membresía, <b style="color:${PAPER}">${usdt}</b>, en tu cuenta de Bitget. Con eso pagas tu suscripción Pro en <a href="https://claude.ai" style="color:${GOLD}">claude.ai</a>.`
     : `Te lo enviamos como transferencia interna de Bitget: sin comisiones y sin tener que hacer nada de tu lado.`
 
-  const extra = esClaude
-    ? `<p><b style="color:${PAPER}">Un tip:</b> retoma el bot del taller y pídele a Claude que te ayude a hacer el backtest de tu estrategia antes de operarla con dinero real.</p>`
-    : `<p>¿Quieres seguir practicando? Únete al equipo CriptoUNAM en el <a href="${esc(appUrl())}/trading" style="color:${GOLD}">torneo de trading de Bitget</a>.</p>
+  const torneo = `<p>${esClaude ? '¿Quieres poner a prueba tu estrategia?' : '¿Quieres seguir practicando?'} Únete al equipo CriptoUNAM en el <a href="${esc(TORNEO_CORREO.competencia)}" style="color:${GOLD}">torneo de trading de Bitget</a> con el código de equipo <b style="color:${PAPER}">${TORNEO_CORREO.codigoEquipo}</b>.</p>
        <p style="font-size:12px;color:#6f819b">Operar criptoactivos implica riesgo de pérdida. Nada de esto es asesoría financiera.</p>`
+  const extra = esClaude
+    ? `<p><b style="color:${PAPER}">Un tip:</b> retoma el bot del taller y pídele a Claude que te ayude a hacer el backtest de tu estrategia antes de operarla con dinero real.</p>
+       ${torneo}`
+    : torneo
 
   const fila = (k: string, v: string) =>
     `<tr><td style="padding:6px 0;color:#8fa3bf;font-size:13px">${k}</td><td style="padding:6px 0;text-align:right;color:${PAPER};font-weight:bold">${v}</td></tr>`
 
   const cuerpo = `
     <p style="margin:0 0 6px;font-family:'Courier New',monospace;font-size:12px;letter-spacing:2px;color:${GOLD}">RIFA NAVIDEÑA · CRIPTOUNAM × BITGET</p>
-    <h2 style="color:${PAPER};margin:0 0 16px;font-size:26px">${esc(hola)} Ganaste 🎉</h2>
+    <h2 style="color:${PAPER};margin:0 0 16px;font-size:26px">${esc(hola)} Ganaste</h2>
     <p>${intro}</p>
 
     <div style="margin:24px 0;padding:20px 22px;background:${FONDO};border:1px solid #284674;border-left:4px solid ${GOLD};border-radius:6px">
@@ -181,19 +411,26 @@ export function premioRifa(o: PremioCorreo): Plantilla {
       <p style="margin:4px 0 14px;font-size:24px;font-weight:bold;color:${GOLD}">${premio}</p>
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #284674">
         ${fila('Monto', usdt)}
-        ${fila('Se deposita a', `UID de Bitget ${uid}`)}
-        ${fila('Llega', esc(o.plazo))}
+        ${fila('Se deposita a', `UID de Bitget <span style="font-family:'Courier New',monospace;letter-spacing:1px;color:${GOLD}">${esc(uid)}</span>`)}
+        ${fila('Llega', 'Al confirmar tu UID, o en 24 h')}
       </table>
     </div>
 
     <p>${como}</p>
-    <p>Lo vas a ver en el historial de tu cuenta de Bitget, en <i>Activos</i>. <b style="color:${PAPER}">¿Ese UID no es tuyo o cambiaste de cuenta?</b> Responde a este correo con el UID correcto antes de que hagamos la transferencia.</p>
+    <div style="margin:24px 0;padding:18px 20px;background:${FONDO};border:1px solid ${GOLD};border-radius:6px">
+      <p style="margin:0 0 10px;font-size:12px;letter-spacing:2px;color:${GOLD}">REVISA TU UID · TIENES 24 HORAS</p>
+      <p style="margin:0 0 10px">Revisa que <b style="color:${PAPER};font-family:'Courier New',monospace">${esc(uid)}</b> sea exactamente el UID de tu cuenta de Bitget (lo ves en tu perfil, arriba a la izquierda en la app).</p>
+      <p style="margin:0 0 6px"><b style="color:${PAPER}">Si es correcto:</b> responde a este correo con un <i>"Sí, es correcto"</i> y te enviamos el premio de inmediato.</p>
+      <p style="margin:0 0 6px"><b style="color:${PAPER}">Si es incorrecto:</b> responde con tu UID correcto en las próximas <b style="color:${PAPER}">24 horas</b>.</p>
+      <p style="margin:0"><b style="color:${PAPER}">Si no respondes:</b> pasadas las 24 horas hacemos la transferencia directa a ese UID.</p>
+    </div>
+    <p>Lo vas a ver en el historial de tu cuenta de Bitget, en <i>Activos</i>.</p>
     ${extra}
 
     <p style="text-align:center;margin:30px 0">${boton(rifa, 'Ver a los ganadores')}</p>
 
     <div style="padding:14px 16px;background:rgba(233,175,60,.08);border:1px solid rgba(233,175,60,.35);border-radius:6px;font-size:13px">
-      🔒 <b style="color:${PAPER}">Cuida tu cuenta:</b> nunca te vamos a pedir tu contraseña, códigos 2FA, frase semilla ni que nos envíes dinero para liberar el premio. Si alguien te lo pide en nombre de CriptoUNAM, es una estafa.
+      <b style="color:${PAPER}">Cuida tu cuenta:</b> nunca te vamos a pedir tu contraseña, códigos 2FA, frase semilla ni que nos envíes dinero para liberar el premio. Si alguien te lo pide en nombre de CriptoUNAM, es una estafa.
     </div>
 
     <p style="margin-top:26px">Gracias por venir a cerrar el año con nosotros. ¡Felices fiestas!<br><b style="color:${PAPER}">Equipo CriptoUNAM</b></p>`
@@ -204,17 +441,26 @@ export function premioRifa(o: PremioCorreo): Plantilla {
     `Tu premio: ${premio}`,
     `Monto: ${usdt}`,
     `Se deposita a: UID de Bitget ${uid}`,
-    `Llega: ${o.plazo}`,
+    'Llega: al confirmar tu UID, o en 24 horas',
     '',
     esClaude
       ? `Te depositamos el valor de un mes de Claude Pro (${usdt}) en tu cuenta de Bitget para que pagues tu suscripción en https://claude.ai.`
       : 'Te lo enviamos como transferencia interna de Bitget, sin comisiones.',
-    'Lo verás en el historial de tu cuenta de Bitget, en Activos. Si ese UID no es tuyo, responde a este correo con el correcto.',
+    '',
+    'REVISA TU UID · TIENES 24 HORAS',
+    `Revisa que ${uid} sea exactamente el UID de tu cuenta de Bitget.`,
+    '- Si es correcto: responde a este correo con "Sí, es correcto" y te enviamos el premio de inmediato.',
+    '- Si es incorrecto: responde con tu UID correcto en las próximas 24 horas.',
+    '- Si no respondes: pasadas las 24 horas hacemos la transferencia directa a ese UID.',
+    '',
+    'Lo verás en el historial de tu cuenta de Bitget, en Activos.',
     '',
     `Ganadores: ${rifa}`,
     '',
     'Nunca te pediremos tu contraseña, códigos 2FA, frase semilla ni dinero para liberar el premio.',
-    ...(esClaude ? [] : ['', 'Operar criptoactivos implica riesgo de pérdida. No es asesoría financiera.']),
+    '',
+    `Únete al equipo CriptoUNAM en el torneo de trading de Bitget (código ${TORNEO_CORREO.codigoEquipo}): ${TORNEO_CORREO.competencia}`,
+    'Operar criptoactivos implica riesgo de pérdida. No es asesoría financiera.',
     '',
     'Equipo CriptoUNAM',
   ].join('\n')
@@ -224,7 +470,7 @@ export function premioRifa(o: PremioCorreo): Plantilla {
     html: layout({
       titulo: subject,
       cuerpo,
-      previa: `${premio} · se deposita en USDT a tu UID de Bitget ${uid}`,
+      previa: `${premio} · confirma tu UID de Bitget ${uid} (tienes 24 h)`,
       // Generados con redes/correo-encabezados.mjs
       encabezado: {
         src: `${appUrl()}/images/correo/premio-${o.tipo}.png`,
@@ -304,7 +550,7 @@ export function inscripcionTorneo(o: {
     <p style="text-align:center;margin:30px 0">${boton(pagina, 'Ver reglas del torneo')}</p>
 
     <div style="padding:14px 16px;background:rgba(233,175,60,.08);border:1px solid rgba(233,175,60,.35);border-radius:6px;font-size:13px">
-      🔒 Nunca te vamos a pedir tu contraseña, códigos 2FA, llaves API ni que nos envíes dinero. Si alguien te lo pide en nombre de CriptoUNAM, es una estafa.
+      <b style="color:${PAPER}">Cuida tu cuenta:</b> nunca te vamos a pedir tu contraseña, códigos 2FA, llaves API ni que nos envíes dinero. Si alguien te lo pide en nombre de CriptoUNAM, es una estafa.
     </div>
     <p style="font-size:12px;color:#6f819b;margin-top:18px">Operar criptoactivos implica riesgo de pérdida; nada de esto es asesoría financiera. El link de Bitget de este correo es un link de afiliado de CriptoUNAM.</p>
     <p style="font-size:12px;color:#6f819b">¿No te inscribiste tú? Ignora este correo.</p>`

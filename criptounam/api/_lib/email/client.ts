@@ -127,3 +127,38 @@ export async function sendEmail(opts: SendOpts): Promise<{ id: string }> {
   }
   return { id: data.id }
 }
+
+/**
+ * Envío masivo (newsletter): hasta 100 correos por llamada a Resend, cada uno
+ * con su propio enlace de baja. La llave de idempotencia es por lote: si la
+ * función se reintenta en las siguientes 24 h, Resend no repite ese lote.
+ */
+export async function sendBatch(
+  items: { to: string; plantilla: Plantilla; unsubscribeUrl: string }[],
+  opts: { remitente: Remitente; idempotencyKey: string; tags?: { name: string; value: string }[] }
+): Promise<number> {
+  if (items.length === 0) return 0
+  if (items.length > 100) throw new Error('sendBatch: máximo 100 por lote')
+  const { from, replyTo } = direcciones(opts.remitente)
+  const { data, error } = await getResend().batch.send(
+    items.map((i) => ({
+      from,
+      to: [i.to],
+      replyTo,
+      subject: i.plantilla.subject,
+      html: i.plantilla.html,
+      text: i.plantilla.text,
+      tags: opts.tags,
+      headers: {
+        'List-Unsubscribe': `<${i.unsubscribeUrl}>`,
+        'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+      },
+    })),
+    { idempotencyKey: opts.idempotencyKey }
+  )
+  if (error || !data) {
+    console.error('Resend batch error:', error?.name, error?.message)
+    throw new HttpError(502, 'No se pudo enviar el lote. Inténtalo más tarde.')
+  }
+  return items.length
+}

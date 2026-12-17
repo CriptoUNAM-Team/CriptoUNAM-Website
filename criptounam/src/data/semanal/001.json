@@ -1,0 +1,56 @@
+{
+  "numero": 1,
+  "fecha": "21 de diciembre de 2026",
+  "titulo": "Bitcoin cierra su peor trimestre y las stablecoins ya tienen reglas",
+  "intro": "Bienvenido a la primera edición del newsletter semanal de CriptoUNAM. Cada semana vamos a contarte, en cinco minutos y sin tecnicismos, lo que movió al ecosistema cripto. Esta semana: un mercado en caída, reguladores que por fin ponen reglas a las stablecoins y la computación cuántica pasando de tema teórico a pendiente real.",
+  "noticias": [
+    {
+      "etiqueta": "Mercado",
+      "titulo": "Bitcoin va camino a su peor cuarto trimestre registrado",
+      "resumen": "Al 16 de diciembre, bitcoin cotizaba alrededor de 42,755 dólares, casi 49% por debajo de su precio del 30 de septiembre. Si el trimestre cierra así, superaría la caída de 43.5% de 2018. El índice de miedo y codicia de CoinMarketCap marcaba 4 de 100: miedo extremo.",
+      "url": "https://coinmarketcap.com/academy/article/crypto-news-today-dec-16-2026",
+      "fuente": "CoinMarketCap"
+    },
+    {
+      "etiqueta": "Regulación",
+      "titulo": "Estados Unidos abre las licencias para emitir stablecoins",
+      "resumen": "El regulador bancario OCC empezó a recibir solicitudes de licencia de emisores de stablecoins. La ley GENIUS entra en vigor el 18 de enero de 2027, así que los emisores tienen pocas semanas para presentar sus papeles. Los más pequeños, con 10 mil millones de dólares o menos, podrán quedar bajo supervisión estatal.",
+      "url": "https://www.theblock.co/news/regulation/2026-12-14-occ-opens-stablecoin-license-window-ahead-genius-act-holiday-crunch-issuers-455353",
+      "fuente": "The Block"
+    },
+    {
+      "etiqueta": "Regulación",
+      "titulo": "El Banco de Inglaterra pone tope a las stablecoins en libras",
+      "resumen": "El Banco de Inglaterra publicó sus reglas finales para stablecoins sistémicas en libras: al inicio, cada moneda podrá emitir como máximo 40 mil millones de libras, y al menos 30% de sus reservas deberá estar depositado en el propio banco central.",
+      "url": "https://coinmarketcap.com/academy/article/crypto-news-today-dec-16-2026",
+      "fuente": "CoinMarketCap"
+    },
+    {
+      "etiqueta": "Seguridad",
+      "titulo": "Ledger corrige una falla en sus firmas de Bitcoin",
+      "resumen": "Ledger encontró un error en la generación de números aleatorios de sus firmas Taproot que, con suficientes firmas, podría permitir recuperar una llave privada. Se corrigió el 11 de diciembre, pero las direcciones que firmaron antes siguen expuestas: si usas Ledger, actualiza y considera mover tus fondos a una dirección nueva.",
+      "url": "https://coinmarketcap.com/academy/article/crypto-news-today-dec-16-2026",
+      "fuente": "CoinMarketCap"
+    },
+    {
+      "etiqueta": "Tecnología",
+      "titulo": "La computación cuántica ya está en la agenda de las blockchains",
+      "resumen": "Zcash activó direcciones resistentes a ataques cuánticos con su actualización de red NU8, y en Ethereum se discute cuándo migrar a carteras seguras. Por ahora, investigadores recomiendan a la mayoría de los usuarios no migrar todavía: la amenaza es real, pero no inmediata.",
+      "url": "https://coinmarketcap.com/academy/article/crypto-news-today-dec-16-2026",
+      "fuente": "CoinMarketCap"
+    }
+  ],
+  "dato": {
+    "cifra": "23,100 BTC",
+    "texto": "Bitcoins que llevaban al menos 15 años sin moverse y que cambiaron de dirección en los 30 días previos al 14 de diciembre, un récord. Parte de estos movimientos coincide con dueños que pasan sus monedas a direcciones más seguras frente a la computación cuántica.",
+    "fuente": "Galaxy Research vía CoinMarketCap"
+  },
+  "concepto": {
+    "termino": "Stablecoin",
+    "explicacion": "Una criptomoneda diseñada para valer siempre lo mismo que otra moneda, normalmente el dólar. Para lograrlo, quien la emite guarda reservas (efectivo o bonos) que respaldan cada unidad. Por eso los reguladores se enfocan en esas reservas: si no existen o no se pueden cobrar, la moneda deja de ser estable."
+  },
+  "agenda": [
+    { "fecha": "Siempre", "titulo": "Cursos con certificado on-chain en criptounam.xyz", "url": "https://criptounam.xyz/cursos" },
+    { "fecha": "Próximamente", "titulo": "Nuevos eventos y talleres de CriptoUNAM", "url": "https://criptounam.xyz/eventos" }
+  ]
+}

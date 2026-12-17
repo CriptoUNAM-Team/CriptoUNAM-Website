@@ -152,6 +152,13 @@ export async function correoDePrivy(privyId: string): Promise<string | null> {
   return cuenta ? String(cuenta.address) : null
 }
 
+/** Correo y fecha de creación de la cuenta: para la bienvenida del primer inicio de sesión. */
+export async function cuentaDePrivy(privyId: string): Promise<{ email: string | null; creada: Date | null }> {
+  const u: any = await getPrivy().getUser(privyId)
+  const creada = u?.createdAt ? new Date(u.createdAt) : null
+  return { email: await correoDePrivy(privyId).catch(() => null), creada: creada && !isNaN(+creada) ? creada : null }
+}
+
 /** Verifica token + perfil y exige estar en alguna de las dos allowlists. */
 export async function requireAdmin(req: any): Promise<AuthedUser> {
   const user = await authenticate(req, { withProfile: true })

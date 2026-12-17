@@ -1,9 +1,10 @@
 /**
- * Encabezados de los correos de premio (rifa CriptoUNAM × Bitget).
+ * Encabezados de los correos: premios de la rifa (CriptoUNAM × Claude / Bitget),
+ * bienvenida y newsletter semanal.
  *
  *   node correo-encabezados.mjs
  *
- * Dibuja con los mismos monitos pixel y el azul de la web y guarda dos PNG
+ * Dibuja con los mismos monitos pixel y el azul de la web y guarda los PNG
  * (600×240 a 2×) en criptounam/public/images/correo/. Las plantillas de
  * api/_lib/email/templates.ts los enlazan desde criptounam.xyz/images/correo.
  */
@@ -28,12 +29,28 @@ const b64 = (archivo, cambios = []) => {
 }
 const EMBLEMA = `data:image/png;base64,${fs.readFileSync(path.join(PUB, 'images/emblema-criptounam.png')).toString('base64')}`
 const BITGET = b64(path.join(PUB, 'images/trading/bitget-logo.svg'), [['#00F0FF', '#ffffff']])
+// Solo el símbolo de Bitget (las dos flechas), recortando el viewBox del logo completo.
+const BITGET_SIMBOLO = b64(path.join(PUB, 'images/trading/bitget-logo.svg'), [['viewBox="92 142 376 112"', 'viewBox="95 145 103 106"']])
 // Logo de Claude (Wikimedia Commons): la palabra va en claro sobre el azul.
 const CLAUDE = b64(path.join(AQUI, 'assets/claude-logo.svg'), [['#0f0f0d', '#ecf7ff']])
 const CHISPA = b64(path.join(AQUI, 'assets/claude-simbolo.svg'))
 
-/** Moneda USDT en pixel: la T con doble barra de ₮ (la moneda redonda sin glifo parecía una carita). */
-const USDT_PX = ['...AAAAA...', '..AAAAAAA..', '.AAAAAAAAA.', 'AAA#####AAA', 'AAAAA#AAAAA', 'AAA#####AAA', 'AAAAA#AAAAA', 'AAAAA#AAAAA', '.AAAA#AAAA.', '..AAAAAAA..', '...AAAAA...']
+
+/** Tres bloques encadenados para el semanal: la "cadena" de bloques en pixel. */
+function cadena(cx, y) {
+  const t = 5
+  const B = ['AAAAAAA', 'A#####A', 'A#A#A#A', 'A#####A', 'A#A#A#A', 'A#####A', 'AAAAAAA']
+  const ancho = 7 * t
+  const sep = 14
+  const total = 3 * ancho + 2 * sep
+  let r = ''
+  for (let i = 0; i < 3; i++) {
+    const x = cx - total / 2 + i * (ancho + sep)
+    r += bitmap(B, x, y, t, { cuerpo: '#16233A', acento: AMBAR })
+    if (i < 2) r += `<rect x="${x + ancho}" y="${y + 3 * t}" width="${sep}" height="${t}" fill="${AMBAR}" opacity=".8"/>`
+  }
+  return r
+}
 
 /** Un bitmap como rects SVG. '#' y '1' = cuerpo, 'A' = acento ámbar. */
 function bitmap(filas, x, y, px, { cuerpo = PAPEL, acento = AMBAR, espejo = false } = {}) {
@@ -60,20 +77,28 @@ function multitud(socio) {
     const lejos = i === 0 || i === xs.length - 1
     s += `<g opacity="${lejos ? 0.55 : 0.92}">${bitmap(bm, x, piso - bm.length * px, px, { espejo: i >= 5, acento: i % 3 === 0 ? AMBAR : PAPEL })}</g>`
   })
-  if (socio === 'claude') {
+  if (socio === 'semanal') {
+    s += cadena(W / 2, piso - 14 * px - 58)
+  } else if (socio === 'bienvenida') {
+    // Sin objeto flotante: el halo y los monitos bastan.
+  } else if (socio === 'claude') {
     s += `<image href="${CHISPA}" x="${W / 2 - 24}" y="${piso - 14 * px - 64}" width="48" height="48"/>`
   } else {
-    const t = 5
-    s += bitmap(USDT_PX, W / 2 - (11 * t) / 2, piso - 14 * px - 68, t, { cuerpo: '#0d1620', acento: AMBAR })
+    s += `<image href="${BITGET_SIMBOLO}" x="${W / 2 - 29}" y="${piso - 14 * px - 66}" width="58" height="60"/>`
   }
   return s
 }
 
 function html(socio) {
+  const propio = socio === 'semanal' || socio === 'bienvenida'
   const logo =
     socio === 'claude'
       ? `<img src="${CLAUDE}" style="height:30px">`
       : `<img src="${BITGET}" style="height:26px">`
+  const lema = socio === 'semanal' ? 'NEWSLETTER SEMANAL' : 'BIENVENIDA'
+  const par = propio
+    ? `<div class="par col"><div class="cu"><img src="${EMBLEMA}">CRIPTOUNAM</div><span class="lema">${lema}</span></div>`
+    : `<div class="par"><div class="cu"><img src="${EMBLEMA}">CRIPTOUNAM</div><span class="x">×</span>${logo}</div>`
   return `<!DOCTYPE html><html><head><meta charset="utf-8">
 <style>
   html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden}
@@ -89,10 +114,12 @@ function html(socio) {
   .cu{display:flex;align-items:center;gap:9px;color:#ecf7ff;font-size:17px;letter-spacing:3px}
   .cu img{height:40px}
   .x{color:${AMBAR};font-size:22px;font-family:Arial,sans-serif}
+  .col{flex-direction:column;gap:8px;top:24px}
+  .lema{color:${AMBAR};font-family:'Courier New',monospace;font-weight:bold;font-size:13px;letter-spacing:5px}
   svg{position:absolute;left:0;top:0}
 </style></head><body>
   <div class="rejilla"></div><div class="halo"></div><div class="piso"></div>
-  <div class="par"><div class="cu"><img src="${EMBLEMA}">CRIPTOUNAM</div><span class="x">×</span>${logo}</div>
+  ${par}
   <svg width="${W}" height="${H}" shape-rendering="crispEdges">${multitud(socio)}</svg>
 </body></html>`
 }
@@ -101,10 +128,11 @@ fs.mkdirSync(SALIDA, { recursive: true })
 const chrome = buscarChrome()
 if (!chrome) throw new Error('No encontré Chrome de Playwright (o pon CHROME=ruta)')
 const tmp = fs.mkdtempSync(path.join(fs.realpathSync(process.env.TMPDIR || '/tmp'), 'correo-'))
-for (const socio of ['claude', 'bitget']) {
+for (const socio of ['claude', 'bitget', 'semanal', 'bienvenida']) {
   const f = path.join(tmp, `${socio}.html`)
   fs.writeFileSync(f, html(socio))
-  const png = path.join(SALIDA, `premio-${socio}.png`)
+  const nombre = socio === 'semanal' || socio === 'bienvenida' ? socio : `premio-${socio}`
+  const png = path.join(SALIDA, `${nombre}.png`)
   // Chrome escribe en la carpeta temporal y de ahí se copia al proyecto.
   const captura = path.join(tmp, `${socio}.png`)
   try {

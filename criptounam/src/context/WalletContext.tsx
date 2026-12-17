@@ -3,6 +3,7 @@ import { handleWalletNotification } from '../api/telegram'
 import { usePrivy, useWallets } from '@privy-io/react-auth'
 import { useSetActiveWallet } from '@privy-io/wagmi'
 import { useAccount, useDisconnect } from 'wagmi'
+import { apiFetch } from '../services/apiClient'
 
 interface ConnectedWallet {
   address: string
@@ -115,6 +116,22 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     if (isDisconnectingRef.current || !ready || !authenticated || !walletForWagmiSync) return
     syncWagmi(walletForWagmiSync)
   }, [ready, authenticated, walletForWagmiSync, syncWagmi])
+
+  /**
+   * Correo de bienvenida al crear la cuenta. El servidor decide: solo lo manda
+   * si la cuenta de Privy es nueva (menos de 2 h) y una sola vez. Aquí solo se
+   * avisa una vez por sesión para no pegarle a la API en cada render.
+   */
+  useEffect(() => {
+    const id = user?.id
+    if (!ready || !authenticated || !id) return
+    const llave = `cu:bienvenida:${id}`
+    if (sessionStorage.getItem(llave)) return
+    sessionStorage.setItem(llave, '1')
+    apiFetch('/email', { method: 'POST', query: { action: 'cuenta' } }).catch(() => {
+      /* la bienvenida es opcional: si falla, la sesión sigue igual */
+    })
+  }, [ready, authenticated, user?.id])
 
   useEffect(() => {
     const savedWallets = localStorage.getItem('connectedWallets')
