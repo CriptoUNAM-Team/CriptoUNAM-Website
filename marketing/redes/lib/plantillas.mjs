@@ -21,6 +21,8 @@ const EMBLEMA = '/pub/images/emblema-criptounam.png'
 const MARCA = '/pub/images/logo-criptounam-marca.png'
 /** El logo completo (circuitos + CRIPTOUNAM / COMUNIDAD WEB 3.0) en negro de una tinta, para fondos claros junto al logo negro de Bitget. */
 const MARCA_TINTA = '/assets/logo-criptounam-negro.png'
+/** La misma, a color (circuitos ámbar), para la variante a color de la alianza. */
+const MARCA_COLOR = '/assets/logo-criptounam-tinta.png'
 const PUMA = 'img:/pub/images/puma-token-v2.png'
 
 const CIAN = '#45B4CF'
@@ -275,7 +277,7 @@ function rayasPlata(w, h) {
 }
 
 /** Alianza sobre plata: los dos logos al centro, sin lentes, con rayas de luz. */
-export function bAlianzaPlata({ w = 1080, h = 1350, rotulo = 'Alianza 2027', sub = 'Talleres · Torneo de trading · Comunidad UNAM' }) {
+export function bAlianzaPlata({ w = 1080, h = 1350, rotulo = 'Alianza 2027', sub = 'Talleres · Torneo de trading · Comunidad UNAM', marca = 'negro' }) {
   const u = Math.min(w, h * 1.25) / 1080
   return {
     html: pagina({
@@ -291,7 +293,7 @@ export function bAlianzaPlata({ w = 1080, h = 1350, rotulo = 'Alianza 2027', sub
       clase: 'plata',
       fondo: `<div class="rayas abs" style="inset:0">${rayasPlata(w, h)}</div><div class="velo"></div>`,
       frente: `
-        <div class="par"><img class="bg-principal" src="${bitget(TINTA)}" alt="Bitget"><span class="x">×</span><img class="cu" src="${MARCA_TINTA}" alt="CriptoUNAM"></div>
+        <div class="par"><img class="bg-principal" src="${bitget(TINTA)}" alt="Bitget"><span class="x">×</span><img class="cu" src="${marca === 'color' ? MARCA_COLOR : MARCA_TINTA}" alt="CriptoUNAM"></div>
         <p class="abs" style="left:0;right:0;top:${h / 2 + 120 * u}px;text-align:center;font-size:${62 * u}px;font-weight:500;letter-spacing:-.02em;color:${TINTA}">${rotulo}</p>
         <p class="abs" style="left:0;right:0;bottom:${h * 0.06}px;text-align:center;font-size:${24 * u}px;letter-spacing:.2em;text-transform:uppercase;font-weight:600;color:rgba(21,24,28,.55)">${sub}</p>`,
     }),
