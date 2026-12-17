@@ -1,0 +1,16 @@
+{
+  "name": "redes-criptounam",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generar": "node generar.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/chakra-petch": "^5.0.0",
+    "@fontsource/inter": "^5.0.0",
+    "@fontsource/jetbrains-mono": "^5.0.0",
+    "playwright-core": "^1.50.0",
+    "qrcode": "^1.5.4",
+    "three": "^0.170.0"
+  }
+}

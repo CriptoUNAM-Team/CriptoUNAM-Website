@@ -70,3 +70,8 @@ criptounam/public/images/Tangem/ring-7.png
 # Documentos internos (no publicar en el repo)
 docs/propuestas/
 docs/goya-hack/
+
+# Datos de participantes de Goya Hack (export de Luma, cruces con Privy,
+# correos de ganadores). Contienen correos y teléfonos: NUNCA al repo público.
+marketing/GoyaHack-Ganadores/
+docs/whitepaper/.tmp/

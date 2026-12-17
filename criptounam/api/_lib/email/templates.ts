@@ -100,7 +100,7 @@ function avisoSeguridad(): string {
 
 const SEGURIDAD_TXT = 'Nunca te pediremos tu contraseña, códigos 2FA, frase semilla ni dinero. Si alguien lo hace en nombre de CriptoUNAM, es una estafa.'
 
-/** Encabezados con los monitos (redes/correo-encabezados.mjs). */
+/** Encabezados con los monitos (marketing/redes/correo-encabezados.mjs). */
 function cabecera(nombre: 'bienvenida' | 'semanal', alt: string) {
   return { src: `${appUrl()}/images/correo/${nombre}.png`, alt }
 }
@@ -471,7 +471,7 @@ export function premioRifa(o: PremioCorreo): Plantilla {
       titulo: subject,
       cuerpo,
       previa: `${premio} · confirma tu UID de Bitget ${uid} (tienes 24 h)`,
-      // Generados con redes/correo-encabezados.mjs
+      // Generados con marketing/redes/correo-encabezados.mjs
       encabezado: {
         src: `${appUrl()}/images/correo/premio-${o.tipo}.png`,
         alt: esClaude ? 'CriptoUNAM × Claude' : 'CriptoUNAM × Bitget',

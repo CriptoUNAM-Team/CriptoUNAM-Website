@@ -99,7 +99,7 @@ CriptoUNAM es una plataforma educativa descentralizada diseñada para la comunid
    VITE_TELEGRAM_BOT_TOKEN=tu_token_de_telegram
    
    # Email Service (Resend)
-   RESEND_API_KEY=tu_resend_api_key
+   # Correo: ver docs/newsletter/EMAIL_RESEND.md (solo en Vercel, sin VITE_)
    RESEND_FROM_EMAIL=noreply@criptounam.com
    
    # Database (Supabase)
@@ -123,29 +123,9 @@ CriptoUNAM es una plataforma educativa descentralizada diseñada para la comunid
    yarn dev
    ```
 
-### Backend (Opcional)
+### Backend
 
-Para funcionalidades completas como notificaciones:
-
-1. **Navegar al directorio del backend:**
-   ```bash
-   cd pinata-backend
-   ```
-
-2. **Instalar dependencias del backend:**
-   ```bash
-   npm install
-   ```
-
-3. **Configurar variables de entorno del backend:**
-   ```bash
-   # Configura tu base de datos MongoDB y otras variables
-   ```
-
-4. **Iniciar el servidor backend:**
-   ```bash
-   npm start
-   ```
+No hay servidor aparte: el backend son las Vercel Functions de `criptounam/api/` (Privy + Supabase service role + Resend). Se levantan con `vercel dev` dentro de `criptounam/`. Variables en `criptounam/.env.example`.
 
 ## 🏗️ Estructura del proyecto
 
@@ -184,25 +164,11 @@ CriptoUNAM-Website/
 │   │   │   ├── useLikes.ts         # Hook para likes
 │   │   │   └── usePuma.ts          # Hook para PUMA
 │   │   ├── services/               # Servicios de backend
-│   │   │   ├── email.service.ts    # Servicio de emails
-│   │   │   ├── resend.service.ts   # Servicio Resend
-│   │   │   ├── likes.service.ts    # Servicio de likes
-│   │   │   └── puma.service.ts     # Servicio PUMA
-│   │   ├── api/                    # Rutas de API
-│   │   │   ├── email.routes.ts     # Rutas de email
-│   │   │   ├── likes.routes.ts     # Rutas de likes
-│   │   │   └── puma.routes.ts      # Rutas de PUMA
-│   │   ├── middleware/             # Middleware
-│   │   │   └── auth.middleware.ts  # Autenticación
 │   │   ├── utils/                 # Utilidades
-│   │   │   ├── email.utils.ts     # Utilidades de email
-│   │   │   └── validation.utils.ts # Validaciones
 │   │   ├── types/                 # Tipos TypeScript
-│   │   │   ├── email.ts           # Tipos de email
 │   │   │   ├── likes.ts           # Tipos de likes
 │   │   │   └── puma.ts            # Tipos de PUMA
 │   │   ├── interfaces/            # Interfaces
-│   │   │   ├── email.interface.ts
 │   │   │   ├── likes.interface.ts
 │   │   │   └── puma.interface.ts
 │   │   ├── config/                # Configuración

@@ -19,6 +19,6 @@ forge build
 forge test
 ```
 
-Deploy: [docs/DEPLOY_AVALANCHE.md](../docs/DEPLOY_AVALANCHE.md). Scripts en `script/`.
+Deploy: [docs/contratos/DEPLOY_AVALANCHE.md](../docs/contratos/DEPLOY_AVALANCHE.md). Scripts en `script/`.
 
 Direcciones desplegadas (Fuji y notas de v1/v2): [criptounam/README.md](../criptounam/README.md).

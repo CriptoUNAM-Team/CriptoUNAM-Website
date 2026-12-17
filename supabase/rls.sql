@@ -29,7 +29,7 @@
 -- ORDEN DE APLICACIÓN — IMPORTANTE
 -- --------------------------------
 --   1. Arreglar el Root Directory del proyecto de Vercel (ver
---      docs/PLATAFORMA_HACKATHON_DESPLIEGUE.md) y comprobar que `/api/...` responde 401 y no 404.
+--      docs/hackathon/PLATAFORMA_HACKATHON_DESPLIEGUE.md) y comprobar que `/api/...` responde 401 y no 404.
 --   2. Ejecutar ESTE archivo.
 -- Si se ejecuta antes de tener la API viva, el progreso de cursos y los likes
 -- dejan de guardarse (el front ya no escribe directo).

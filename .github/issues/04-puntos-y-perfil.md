@@ -4,7 +4,7 @@ Implementar un **sistema de puntos** basado en el progreso real del usuario (lec
 
 ---
 
-**Estado:** ✅ **COMPLETADA** — Reglas en `docs/PUNTOS.md`; tabla `perfiles_puntos`; servicio `obtenerPuntos`/`marcarLeccionCompletada`; puntos visibles en `Perfil.tsx`.
+**Estado:** ✅ **COMPLETADA** — Reglas en `docs/cursos/PUNTOS.md`; tabla `perfiles_puntos`; servicio `obtenerPuntos`/`marcarLeccionCompletada`; puntos visibles en `Perfil.tsx`.
 
 ---
 
@@ -16,7 +16,7 @@ Implementar un **sistema de puntos** basado en el progreso real del usuario (lec
   - X puntos por cada lección/sección completada (ej. 10 puntos).
   - Y puntos bonus al completar el 100% de un curso (ej. 50 puntos).
   - (Opcional) Puntos por aprobar cuestionarios en primer intento, etc.
-- [x] Documentar las reglas en el repo (ej. `docs/PUNTOS.md`) y dejarlas fáciles de cambiar (constantes o config).
+- [x] Documentar las reglas en el repo (ej. `docs/cursos/PUNTOS.md`) y dejarlas fáciles de cambiar (constantes o config).
 
 ### 2. Cálculo y almacenamiento
 

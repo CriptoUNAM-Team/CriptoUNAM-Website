@@ -11,7 +11,6 @@ Plataforma educativa Web3: [criptounam.xyz](https://criptounam.xyz/)
 | [`docs/`](docs/) | Guías de deploy, admin, PUMA, newsletter, SQL |
 | [`supabase/`](supabase/) | Esquema y políticas RLS de la base de datos |
 | [`scripts/`](scripts/) | Utilidades (imágenes, Git LFS, one-offs) |
-| [`pinata-backend/`](pinata-backend/) | API Express antigua (Pinata). El sitio actual usa Vercel + Supabase |
 
 Vercel despliega **`criptounam/`** (no muevas esa carpeta sin actualizar el proyecto en Vercel).
 
@@ -33,7 +32,7 @@ forge build
 forge test
 ```
 
-Playbook de Avalanche: [docs/DEPLOY_AVALANCHE.md](docs/DEPLOY_AVALANCHE.md).
+Playbook de Avalanche: [docs/contratos/DEPLOY_AVALANCHE.md](docs/contratos/DEPLOY_AVALANCHE.md).
 
 ## Documentación
 

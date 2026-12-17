@@ -8,4 +8,4 @@ Ejecutar en el **SQL Editor** del proyecto, en este orden:
 4. [`hackathon/`](hackathon/) — schema y migraciones del hackathon
    - Tras el schema inicial, aplicar `hackathon-migration-03-tracks-ai-blockchain-innovacion.sql` para los tracks **AI · Blockchain · Innovación**.
 
-Detalle de qué tablas usa el código: [docs/SQL_ARCHIVOS_EN_USO.md](../docs/SQL_ARCHIVOS_EN_USO.md).
+Detalle de qué tablas usa el código: [docs/sql/SQL_ARCHIVOS_EN_USO.md](../docs/sql/SQL_ARCHIVOS_EN_USO.md).

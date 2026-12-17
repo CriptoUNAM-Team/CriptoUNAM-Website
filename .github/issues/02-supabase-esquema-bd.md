@@ -33,7 +33,7 @@ Diseñar e implementar (migraciones SQL o desde el dashboard) al menos:
 
 ### 4. Documentación
 
-- [x] Añadir al repo (ej. `docs/SUPABASE.md` o README) un resumen del esquema, enlaces al proyecto Supabase (sin credenciales) y pasos para correr migraciones localmente si aplica. → `docs/SQL_ARCHIVOS_EN_USO.md`, `docs/SQL-README.md`.
+- [x] Añadir al repo (ej. `docs/SUPABASE.md` o README) un resumen del esquema, enlaces al proyecto Supabase (sin credenciales) y pasos para correr migraciones localmente si aplica. → `docs/sql/SQL_ARCHIVOS_EN_USO.md`, `docs/sql/SQL-README.md`.
 
 ---
 
