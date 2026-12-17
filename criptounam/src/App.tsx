@@ -77,7 +77,7 @@ const AppContent = () => {
    * in Review también trae composición propia.
    */
   const esHackathon = location.pathname.startsWith('/hackathon')
-  const esRifa = location.pathname.startsWith('/rifa')
+  const esRifa = location.pathname.startsWith('/rifa') || location.pathname === '/activacion'
   const conFondoGlobal = !esHackathon && !isYearInReview && !esTorneoTrading && !esRifa
 
   return (
@@ -91,6 +91,7 @@ const AppContent = () => {
           <Route path="/" element={esDominioTrading ? <TorneoTrading /> : <Home />} />
           <Route path="/trading" element={<TorneoTrading />} />
           <Route path="/rifa" element={<Rifa />} />
+          <Route path="/activacion" element={<Rifa slug="bitget-activacion-navidad-2026" />} />
           <Route path="/rifa/tombola" element={<RifaTombola />} />
           <Route path="/cursos" element={<Cursos />} />
           <Route path="/comunidad" element={<Comunidad />} />

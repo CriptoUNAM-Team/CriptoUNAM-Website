@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import Reveal from '../Reveal'
 import LogoCriptoUNAM from '../goya/LogoCriptoUNAM'
 import PixelColor from './PixelColor'
+import ActivacionNavidad from './ActivacionNavidad'
 import { BITMAP_ARBOL, PALETA_ARBOL } from './bitmapsNavidad'
 import { useAnimacionActiva } from '../../hooks/useAnimacionActiva'
 import { rifaService, type EstadoRifa } from '../../services/rifa.service'
@@ -42,7 +43,7 @@ const EVENTO = {
 }
 
 /** Torneo de trading de Bitget: inscripción en el equipo CriptoUNAM. */
-/** La rifa del taller: 4 + 4 premios (los mismos que `RIFA` en api/_lib/rifa.ts). */
+/** La rifa del taller: 4 + 4 premios (los mismos que `RIFAS` en api/_lib/rifa.ts). */
 const RIFA_PREMIOS = [
   { id: 'claude', label: 'Membresías de 1 mes de Claude', nota: 'Un mes de Claude para ti' },
   { id: 'bitget', label: '20 USD en Bitget', nota: 'Directo a tu UID de Bitget' },
@@ -146,6 +147,8 @@ const EventoBitgetNavidad: React.FC = () => {
             Una tarde para aprender a automatizar estrategias con la API de Bitget y, al terminar, celebrar
             cuatro años de CriptoUNAM con la comunidad.
           </Reveal>
+
+          <ActivacionNavidad activa={activa} />
 
           <div className="mt-9 grid gap-4 sm:grid-cols-2">
             {EVENTO.bloques.map((b, i) => (

@@ -32,6 +32,19 @@ const CuentaBitget: React.FC = () => (
     </div>
 
     <div className="relative mx-auto grid w-full max-w-[1500px] items-center gap-12 px-5 py-20 sm:px-8 md:px-12 md:py-28 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
+      {/* La imagen oficial de la alianza, a todo lo ancho. */}
+      <Reveal as="div" delay={60} className="lg:col-span-2">
+        <img
+          src="/images/trading/alianza-criptounam-bitget-2027.jpg"
+          alt="CriptoUNAM × Bitget, Alianza 2027: talleres, torneo de trading y comunidad UNAM"
+          width={1600}
+          height={900}
+          loading="lazy"
+          decoding="async"
+          className="block h-auto w-full rounded-lg border border-[#00F0FF]/25 shadow-[0_30px_80px_rgba(0,0,0,0.45)]"
+        />
+      </Reveal>
+
       <div className="min-w-0">
         <Reveal as="p" delay={100} className="font-mono text-[11px] uppercase tracking-label text-[#00F0FF]">
           Alianza 2027 · CriptoUNAM × Bitget

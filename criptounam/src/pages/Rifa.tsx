@@ -1,14 +1,16 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { Helmet } from 'react-helmet-async'
 import { useWallet } from '../context/WalletContext'
-import { rifaService, type EstadoRifa, type MiRifa } from '../services/rifa.service'
+import { rifaService, RIFA_TALLER, type EstadoRifa, type MiRifa } from '../services/rifa.service'
+import { RIFAS_SITIO } from '../data/rifas'
 import LogoCriptoUNAM from '../components/goya/LogoCriptoUNAM'
 import { ArbolCriptoUNAM, Guirnalda, Nieve } from '../components/navidad/AdornosNavidad'
 import { useAnimacionActiva } from '../hooks/useAnimacionActiva'
 import '../styles/rifa.css'
 
 /**
- * /rifa — inscripción a la rifa desde el celular.
+ * /rifa y /activacion — inscripción a una rifa desde el celular. Cada ruta
+ * pasa su `slug`; los textos salen de src/data/rifas.ts.
  *
  * Dos pasos: entrar con Privy (correo o wallet) y escribir el UID de Bitget.
  * La wallet de la cuenta y el UID son el boleto: uno por persona.
@@ -17,7 +19,8 @@ import '../styles/rifa.css'
  */
 const corta = (w: string) => (w ? `${w.slice(0, 6)}…${w.slice(-4)}` : '')
 
-const Rifa: React.FC = () => {
+const Rifa: React.FC<{ slug?: string }> = ({ slug = RIFA_TALLER }) => {
+  const t = RIFAS_SITIO[slug]
   const { ready, isConnected, walletAddress, email, connectWallet, disconnectWallet } = useWallet()
   const { activa, ref } = useAnimacionActiva<HTMLElement>()
 
@@ -30,13 +33,13 @@ const Rifa: React.FC = () => {
   const [error, setError] = useState<string | null>(null)
 
   const cargarEstado = useCallback(() => {
-    rifaService.estado().then(setEstado).catch(() => {})
-  }, [])
+    rifaService.estado(slug).then(setEstado).catch(() => {})
+  }, [slug])
 
   const cargarYo = useCallback(() => {
     if (!isConnected) return setYo(null)
     rifaService
-      .yo()
+      .yo(slug)
       .then((r) => {
         setYo(r)
         if (r.inscrito) {
@@ -45,7 +48,7 @@ const Rifa: React.FC = () => {
         }
       })
       .catch(() => {})
-  }, [isConnected])
+  }, [isConnected, slug])
 
   useEffect(() => {
     cargarEstado()
@@ -65,7 +68,7 @@ const Rifa: React.FC = () => {
     setError(null)
     setEnviando(true)
     try {
-      await rifaService.registrar({ uid, nombre: nombre.trim() || undefined, wallet: walletAddress || undefined })
+      await rifaService.registrar({ uid, nombre: nombre.trim() || undefined, wallet: walletAddress || undefined }, slug)
       setEditando(false)
       cargarYo()
       cargarEstado()
@@ -79,13 +82,15 @@ const Rifa: React.FC = () => {
   const boleto = yo && yo.inscrito ? yo : null
   const inscrito = boleto !== null
   const gane = boleto?.gane ?? null
-  const mostrarFormulario = isConnected && yo !== null && (!inscrito || editando)
+  const cerrada = estado !== null && !estado.abierta
+  const mostrarFormulario = isConnected && yo !== null && !cerrada && (!inscrito || editando)
 
   return (
     <section ref={ref} className={`nv-escena rf-pagina relative overflow-hidden ${activa ? '' : 'nv-quieto'}`}>
       <Helmet>
-        <title>Rifa navideña · CriptoUNAM</title>
-        <meta name="robots" content="noindex" />
+        <title>{`${t.titulo.join(' ')} · CriptoUNAM`}</title>
+        <meta name="description" content={t.intro} />
+        {slug === RIFA_TALLER && <meta name="robots" content="noindex" />}
       </Helmet>
       <Nieve />
       <Guirnalda />
@@ -93,7 +98,7 @@ const Rifa: React.FC = () => {
       <div className="relative mx-auto grid w-full max-w-[1200px] items-start gap-10 px-5 pb-20 pt-24 sm:px-8 md:pt-28 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
         <div className="min-w-0">
           <p className="font-mono text-[11px] uppercase tracking-label text-goya-amber">
-            15 de diciembre · Comunal Insurgentes
+            {t.antetitulo}
           </p>
           <div className="mt-5 flex items-center gap-4">
             <LogoCriptoUNAM className="h-11 w-auto sm:h-12" />
@@ -101,12 +106,28 @@ const Rifa: React.FC = () => {
             <img src="/images/trading/bitget-logo.svg" alt="Bitget" width={376} height={112} className="h-6 w-auto sm:h-7" />
           </div>
           <h1 className="m-0 mt-6 font-display text-4xl font-semibold uppercase leading-[0.98] tracking-tight text-goya-paper sm:text-5xl">
-            Rifa <span className="text-goya-amber">navideña</span>
+            {t.titulo[0]} <span className="text-goya-amber">{t.titulo[1]}</span>
           </h1>
-          <p className="mt-4 max-w-lg text-sm leading-relaxed text-slate-300 md:text-base">
-            Dos pasos: entra con Privy (correo o wallet) y escribe tu UID de Bitget. Con eso ya estás en la
-            tómbola, un boleto por persona. Quédate cerca: cantamos a los ganadores en vivo.
-          </p>
+          <p className="mt-4 max-w-lg text-sm leading-relaxed text-slate-300 md:text-base">{t.intro}</p>
+
+          {t.requisitos && (
+            <ol className="mt-6 grid gap-3">
+              {t.requisitos.map((r, i) => (
+                <li key={r.t} className="rf-requisito">
+                  <span className="font-mono text-[11px] font-bold text-goya-amber">{String(i + 1).padStart(2, '0')}</span>
+                  <div>
+                    <p className="font-display text-base uppercase tracking-wide text-goya-paper">{r.t}</p>
+                    <p className="mt-1 text-sm text-slate-300">{r.d}</p>
+                    {r.enlace && (
+                      <a href={r.enlace.href} target="_blank" rel="noopener noreferrer" className="rf-enlace mt-2 inline-block">
+                        {r.enlace.texto}
+                      </a>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          )}
 
           {/* Premios */}
           <div className="mt-7 grid gap-3 sm:grid-cols-2">
@@ -127,6 +148,12 @@ const Rifa: React.FC = () => {
           <div className="rf-boleto mt-7">
             {!ready ? (
               <p className="text-sm text-slate-300">Cargando…</p>
+            ) : cerrada && !inscrito ? (
+              <>
+                <p className="font-mono text-[11px] font-bold uppercase tracking-label text-goya-amber">Inscripciones cerradas</p>
+                <h2 className="mt-1 font-display text-2xl uppercase text-goya-paper">Esta rifa ya no recibe boletos</h2>
+                <p className="mt-2 text-sm text-slate-300">Mira a los ganadores aquí al lado. Síguenos para la próxima.</p>
+              </>
             ) : !isConnected ? (
               <>
                 <p className="font-mono text-[11px] font-bold uppercase tracking-label text-goya-amber">Paso 1</p>
@@ -135,7 +162,7 @@ const Rifa: React.FC = () => {
                   Con tu correo te creamos una wallet al instante; si ya tienes una, conéctala.
                 </p>
                 <button type="button" onClick={connectWallet} className="rf-boton mt-5">
-                  Entrar a la rifa
+                  {t.botonEntrar ?? 'Entrar a la rifa'}
                 </button>
               </>
             ) : yo === null ? (
@@ -195,7 +222,7 @@ const Rifa: React.FC = () => {
                   <p className="font-mono text-[11px] font-bold uppercase tracking-label">¡Ganaste!</p>
                   <h2 className="mt-1 font-display text-3xl uppercase">{gane}</h2>
                   <p className="mt-2 text-sm">
-                    Acércate con el equipo de CriptoUNAM para reclamarlo, {boleto.etiqueta}.
+                    {t.gane}, {boleto.etiqueta}.
                   </p>
                 </div>
               ) : (
@@ -204,13 +231,14 @@ const Rifa: React.FC = () => {
                   <h2 className="mt-1 font-display text-2xl uppercase text-goya-paper">{boleto.nombre ? `${boleto.nombre}, ya` : 'Ya'} tienes boleto</h2>
                   <p className="mt-2 text-sm text-slate-300">
                     Wallet {corta(boleto.wallet)}
-                    {` · UID Bitget ${boleto.uid}`}. Deja esta página abierta: si sales
-                    sorteado te avisamos aquí.
+                    {` · UID Bitget ${boleto.uid}`}. {t.espera}
                   </p>
                   <div className="mt-5 flex flex-wrap gap-3">
-                    <button type="button" className="rf-boton rf-boton--linea" onClick={() => setEditando(true)}>
-                      Editar mis datos
-                    </button>
+                    {!cerrada && (
+                      <button type="button" className="rf-boton rf-boton--linea" onClick={() => setEditando(true)}>
+                        Editar mis datos
+                      </button>
+                    )}
                     <button type="button" className="rf-boton rf-boton--linea" onClick={disconnectWallet}>
                       Salir
                     </button>
@@ -219,6 +247,14 @@ const Rifa: React.FC = () => {
               )
             ) : null}
           </div>
+
+          {t.notas && (
+            <ul className="mt-5 grid gap-1.5 text-xs leading-relaxed text-slate-400">
+              {t.notas.map((n) => (
+                <li key={n}>{n}</li>
+              ))}
+            </ul>
+          )}
         </div>
 
         <div className="min-w-0">

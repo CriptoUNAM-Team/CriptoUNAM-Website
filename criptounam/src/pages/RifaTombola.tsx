@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Helmet } from 'react-helmet-async'
+import { useSearchParams } from 'react-router-dom'
 import { useWallet } from '../context/WalletContext'
 import { useAdmin } from '../hooks/useAdmin'
-import { rifaService, type AdminRifa, type SorteoRifa, type CorreosRifa } from '../services/rifa.service'
+import { rifaService, RIFA_TALLER, type AdminRifa, type SorteoRifa, type CorreosRifa } from '../services/rifa.service'
+import { RIFAS_SITIO } from '../data/rifas'
 import LogoCriptoUNAM from '../components/goya/LogoCriptoUNAM'
 import { ArbolCriptoUNAM, Guirnalda, Nieve } from '../components/navidad/AdornosNavidad'
 import '../styles/rifa.css'
@@ -15,6 +17,7 @@ import '../styles/rifa.css'
  * que se ve en pantalla y lo que queda guardado son lo mismo.
  *
  * Teclas: espacio sortea · 1/2 cambia de premio · P abre participantes.
+ * Qué rifa se sortea va en la URL (?rifa=<slug>); sin ella, la del taller.
  */
 
 const COLORES = ['#1F8A4C', '#C8323C', '#13603A', '#E9AF3C', '#0E6B78', '#8E1F2A']
@@ -154,6 +157,9 @@ function useConfeti() {
 const RifaTombola: React.FC = () => {
   const { ready, isConnected, connectWallet } = useWallet()
   const { isAdmin, cargandoAdmin } = useAdmin()
+  const [params, setParams] = useSearchParams()
+  const slug = RIFAS_SITIO[params.get('rifa') ?? ''] ? (params.get('rifa') as string) : RIFA_TALLER
+  const textos = RIFAS_SITIO[slug]
 
   const [datos, setDatos] = useState<AdminRifa | null>(null)
   const [premio, setPremio] = useState<string>('')
@@ -179,13 +185,15 @@ const RifaTombola: React.FC = () => {
 
   const cargar = useCallback(() => {
     rifaService
-      .admin()
+      .admin(slug)
       .then((d) => {
+        // Si cambiaron de rifa mientras llegaba la respuesta, se descarta.
+        if (d.slug !== slug) return
         setDatos(d)
-        setPremio((p) => p || d.premios[0]?.id || '')
+        setPremio((p) => (d.premios.some((x) => x.id === p) ? p : d.premios[0]?.id || ''))
       })
       .catch((e) => avisar(e?.message || 'No pudimos leer la rifa'))
-  }, [])
+  }, [slug])
 
   useEffect(() => {
     if (!isAdmin) return
@@ -212,7 +220,7 @@ const RifaTombola: React.FC = () => {
     setCantado(null)
     setGirando(true)
     try {
-      const r = await rifaService.sortear(actual.id)
+      const r = await rifaService.sortear(actual.id, slug)
       const n = r.tombola.length
       const centro = ((r.indice + 0.5) * 360) / n
       // Un poco de juego dentro del gajo para que no caiga siempre al centro.
@@ -238,7 +246,7 @@ const RifaTombola: React.FC = () => {
       avisar(e?.message || 'No se pudo sortear')
       cargar()
     }
-  }, [actual, lleno, tombola.length, lanzar, cargar])
+  }, [actual, lleno, tombola.length, lanzar, cargar, slug])
 
   const siguiente = () => {
     setCantado(null)
@@ -247,7 +255,7 @@ const RifaTombola: React.FC = () => {
 
   const noEsta = async (ganadorId: number, nombre: string) => {
     try {
-      await rifaService.ausente(ganadorId)
+      await rifaService.ausente(ganadorId, slug)
       if (cantado?.ganadorId === ganadorId) setCantado(null)
       avisar(`${nombre} no está: sortea otra vez ese lugar`)
       cargar()
@@ -259,7 +267,7 @@ const RifaTombola: React.FC = () => {
   const alternar = async (id: number, activo: boolean) => {
     setDatos((d) => d && { ...d, participantes: d.participantes.map((p) => (p.id === id ? { ...p, activo } : p)) })
     try {
-      await rifaService.activo(id, activo)
+      await rifaService.activo(id, activo, slug)
     } catch (e: any) {
       avisar(e?.message || 'No se pudo')
       cargar()
@@ -289,7 +297,7 @@ const RifaTombola: React.FC = () => {
     }
     setEnvio('enviando')
     try {
-      const r = await rifaService.correos(prueba)
+      const r = await rifaService.correos(prueba, slug)
       if (!('resultados' in r)) avisar(`Prueba enviada a ${r.a}`)
       else {
         setInforme(r.resultados)
@@ -362,7 +370,7 @@ const RifaTombola: React.FC = () => {
       <>
         <h1 className="font-display text-3xl uppercase text-goya-paper">Acceso restringido</h1>
         <p className="mt-2 text-sm text-slate-300">
-          Esta pantalla es para quien conduce la rifa. Para participar entra a <b>criptounam.xyz/rifa</b>.
+          Esta pantalla es para quien conduce la rifa. Para participar entra a <b>{textos.rutaCorta}</b>.
         </p>
       </>,
     )
@@ -386,6 +394,25 @@ const RifaTombola: React.FC = () => {
         <span className="font-mono text-[2.4vh] text-goya-paper/40">×</span>
         <img src="/images/trading/bitget-logo.svg" alt="Bitget" className="h-[3.4vh] w-auto" />
         <span className="flex-1" />
+        <select
+          value={slug}
+          onChange={(e) => {
+            setDatos(null)
+            setPremio('')
+            setCantado(null)
+            setInforme(null)
+            setParams({ rifa: e.target.value })
+          }}
+          className="rf-mini"
+          aria-label="Rifa que se sortea"
+          disabled={girando}
+        >
+          {Object.values(RIFAS_SITIO).map((r) => (
+            <option key={r.slug} value={r.slug}>
+              {r.nombre}
+            </option>
+          ))}
+        </select>
         <button type="button" className="rf-mini" onClick={() => setPanel(true)}>
           Participantes (P)
         </button>
@@ -453,11 +480,11 @@ const RifaTombola: React.FC = () => {
         <aside className="rf-lado">
           <div className="rf-qr">
             <div className="rf-qr-img">
-              <img src="/images/rifa/qr-rifa.svg" alt="QR a criptounam.xyz/rifa" />
+              <img src={textos.qr} alt={`QR a ${textos.rutaCorta}`} />
             </div>
             <div>
               <p className="font-mono text-[1.5vh] uppercase tracking-label text-goya-amber">Inscríbete</p>
-              <p className="font-display text-[2.8vh] uppercase leading-tight text-goya-paper">criptounam.xyz/rifa</p>
+              <p className="font-display text-[2.8vh] uppercase leading-tight text-goya-paper">{textos.rutaCorta}</p>
               <p className="mt-[0.6vh] text-[1.6vh] text-slate-300">Entra con tu correo o wallet. Tu wallet es tu boleto.</p>
             </div>
           </div>

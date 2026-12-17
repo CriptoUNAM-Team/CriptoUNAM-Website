@@ -24,6 +24,8 @@ export type EstadoRifa = {
   slug: string
   titulo: string
   abierta: boolean
+  /** ISO: cuándo cierran las inscripciones (null = las cierra el organizador). */
+  cierra: string | null
   inscritos: number
   premios: PremioRifa[]
 }
@@ -63,21 +65,25 @@ export type CorreosRifa =
       resultados: { ganadorId: number; nombre: string; premio: string; estado: 'enviado' | 'sin-correo' | 'error'; a?: string }[]
     }
 
-const q = (action: string) => ({ action })
+/** Rifa del taller: la que se usa si no se indica otra (enlaces ya impresos). */
+export const RIFA_TALLER = 'bitget-navidad-2026'
 
+const q = (action: string, rifa: string) => ({ action, rifa })
+
+/** Todas las llamadas van a /api/rifa con `rifa=<slug>`: una tabla, varias rifas. */
 export const rifaService = {
-  estado: () => apiFetch<EstadoRifa>('/rifa', { query: q('rifa-estado'), auth: false }),
-  yo: () => apiFetch<MiRifa>('/rifa', { query: q('rifa-yo') }),
-  registrar: (body: { uid: string; nombre?: string; wallet?: string }) =>
-    apiFetch<{ ok: true }>('/rifa', { method: 'POST', query: q('rifa-registro'), body }),
-  admin: () => apiFetch<AdminRifa>('/rifa', { query: q('rifa-admin') }),
-  sortear: (premio: string) =>
-    apiFetch<SorteoRifa>('/rifa', { method: 'POST', query: q('rifa-sortear'), body: { premio } }),
-  ausente: (ganadorId: number) =>
-    apiFetch<{ ok: true }>('/rifa', { method: 'POST', query: q('rifa-ausente'), body: { ganadorId } }),
-  activo: (id: number, activo: boolean) =>
-    apiFetch<{ ok: true }>('/rifa', { method: 'POST', query: q('rifa-activo'), body: { id, activo } }),
+  estado: (rifa = RIFA_TALLER) => apiFetch<EstadoRifa>('/rifa', { query: q('rifa-estado', rifa), auth: false }),
+  yo: (rifa = RIFA_TALLER) => apiFetch<MiRifa>('/rifa', { query: q('rifa-yo', rifa) }),
+  registrar: (body: { uid: string; nombre?: string; wallet?: string }, rifa = RIFA_TALLER) =>
+    apiFetch<{ ok: true }>('/rifa', { method: 'POST', query: q('rifa-registro', rifa), body }),
+  admin: (rifa = RIFA_TALLER) => apiFetch<AdminRifa>('/rifa', { query: q('rifa-admin', rifa) }),
+  sortear: (premio: string, rifa = RIFA_TALLER) =>
+    apiFetch<SorteoRifa>('/rifa', { method: 'POST', query: q('rifa-sortear', rifa), body: { premio } }),
+  ausente: (ganadorId: number, rifa = RIFA_TALLER) =>
+    apiFetch<{ ok: true }>('/rifa', { method: 'POST', query: q('rifa-ausente', rifa), body: { ganadorId } }),
+  activo: (id: number, activo: boolean, rifa = RIFA_TALLER) =>
+    apiFetch<{ ok: true }>('/rifa', { method: 'POST', query: q('rifa-activo', rifa), body: { id, activo } }),
   /** Correo de premio a cada ganador; con prueba, solo al organizador. */
-  correos: (prueba: boolean) =>
-    apiFetch<CorreosRifa>('/rifa', { method: 'POST', query: q('rifa-correos'), body: { prueba } }),
+  correos: (prueba: boolean, rifa = RIFA_TALLER) =>
+    apiFetch<CorreosRifa>('/rifa', { method: 'POST', query: q('rifa-correos', rifa), body: { prueba } }),
 }

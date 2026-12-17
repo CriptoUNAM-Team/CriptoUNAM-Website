@@ -41,6 +41,25 @@
   border: 1px solid rgba(233, 175, 60, 0.45);
   clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
 }
+/* Requisitos de la rifa (activación): pasos numerados antes de inscribirse. */
+.rf-requisito {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  gap: 0.5rem;
+  padding: 0.9rem 1rem;
+  background: rgba(4, 9, 20, 0.6);
+  border-left: 3px solid #e9af3c;
+}
+.rf-enlace {
+  color: #00f0ff;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+}
+.rf-enlace:hover { text-decoration: underline; }
+
 .rf-campo { display: grid; gap: 0.4rem; }
 .rf-campo span { font-size: 12px; color: #b4c1d6; }
 .rf-campo input,

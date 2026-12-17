@@ -307,6 +307,18 @@
     rgba(4, 9, 20, 0.82);
   clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
 }
+/* Activación navideña: el mismo bloque, con borde ámbar para distinguirlo de la rifa. */
+.nv-activacion { border-color: rgba(233, 175, 60, 0.75); }
+.nv-cuenta { display: flex; gap: 0.5rem; }
+.nv-cuenta span {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  min-width: 3.4rem;
+  padding: 0.5rem 0.4rem;
+  background: rgba(1, 0, 4, 0.55);
+  border: 1px solid rgba(233, 175, 60, 0.35);
+}
 .nv-rifa-premio {
   padding: 0.9rem 1rem;
   background: rgba(4, 9, 20, 0.7);
