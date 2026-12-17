@@ -25,6 +25,7 @@ export class HttpError extends Error {
 const DEFAULT_ORIGINS = [
   'https://criptounam.xyz',
   'https://www.criptounam.xyz',
+  'https://trading.criptounam.xyz',
   'http://localhost:5173',
   'http://localhost:3000',
 ]

@@ -252,21 +252,18 @@ export const newsletterApi = {
 
 // API para suscripciones de newsletter
 export const suscripcionesApi = {
+  /**
+   * Pasa por `/api/email`, que guarda la fila y manda el correo de
+   * confirmación con Resend (doble opt-in). Antes se insertaba directo con la
+   * anon key: no había límite y cualquiera podía meter correos ajenos.
+   */
   create: async (email: string, source: string = 'website'): Promise<void> => {
-    console.log('📧 suscripcionesApi.create iniciado:', { email, source });
-    // Solo usar campos que sabemos que existen, dejar que Supabase maneje el timestamp automáticamente
-    const dataToInsert = { email, fuente: source };
-    console.log('📊 Datos a insertar en suscripciones_newsletter:', dataToInsert);
-    
-    const { error } = await supabase
-      .from('suscripciones_newsletter')
-      .insert([dataToInsert])
-    
-    if (error) {
-      console.error('❌ Error en suscripcionesApi.create:', error);
-      throw error;
-    }
-    console.log('✅ Suscripción creada exitosamente en Supabase');
+    await apiFetch('/email', {
+      method: 'POST',
+      query: { action: 'subscribe' },
+      body: { email, source },
+      auth: false,
+    })
   },
 
   /**

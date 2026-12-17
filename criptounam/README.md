@@ -5,7 +5,7 @@ Sitio web y plataforma educativa Web3 de CriptoUNAM. Construido con **Vite + Rea
 - **Documentación:** [docs/](../docs/)
 - **Schema Supabase:** [supabase/schema.sql](../supabase/schema.sql) + [supabase/cursos.sql](../supabase/cursos.sql)
 - **Contratos (Foundry):** [../criptounam-contracts/](../criptounam-contracts/)
-- **Playbook de deploy:** [docs/DEPLOY_AVALANCHE.md](../docs/DEPLOY_AVALANCHE.md)
+- **Playbook de deploy:** [docs/contratos/DEPLOY_AVALANCHE.md](../docs/contratos/DEPLOY_AVALANCHE.md)
 
 ---
 
@@ -121,7 +121,7 @@ Endpoint (con MINTER_ROLE en Badges) mintea NFT soulbound CourseCompletion
 
 ## Para producción (mainnet)
 
-Cuando vayamos a desplegar en Avalanche C-Chain mainnet, replicar el proceso de [docs/DEPLOY_AVALANCHE.md](docs/DEPLOY_AVALANCHE.md) con estos cambios:
+Cuando vayamos a desplegar en Avalanche C-Chain mainnet, replicar el proceso de [docs/contratos/DEPLOY_AVALANCHE.md](../docs/contratos/DEPLOY_AVALANCHE.md) con estos cambios:
 
 ### 1. Seed phrase nueva, limpia
 La wallet de Fuji **no se puede usar** en mainnet — su seed quedó expuesta en logs durante el desarrollo. Generar otra:

@@ -82,19 +82,12 @@ export const runDiagnostics = async () => {
   console.log('Contract Address:', ENV_CONFIG.PUMA_TOKEN_ADDRESS || '❌ No configurado')
   console.groupEnd()
   
-  // 6. Verificar configuración de Resend
-  console.group('📧 6. Configuración de Email (Resend)')
-  console.log('API Key:', ENV_CONFIG.RESEND_API_KEY ? '✅ Configurada' : '❌ No configurada')
-  console.log('From Email:', ENV_CONFIG.RESEND_FROM_EMAIL)
   console.groupEnd()
-  
-  console.groupEnd()
-  
+
   return {
     supabaseConfigured: !!ENV_CONFIG.SUPABASE_URL && !!ENV_CONFIG.SUPABASE_ANON_KEY,
     supabaseConnected: !!supabase,
     pumaConfigured: !!ENV_CONFIG.PUMA_TOKEN_ADDRESS,
-    resendConfigured: !!ENV_CONFIG.RESEND_API_KEY
   }
 }
 

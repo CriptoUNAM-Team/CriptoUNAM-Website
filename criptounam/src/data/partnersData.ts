@@ -1,7 +1,7 @@
 /**
  * Aliados de CriptoUNAM (sección "Nuestros Aliados").
  * Imágenes en: public/images/Aliados/ (1.svg - 23.svg).
- * Ver docs/PLAN_MEJORA_ACTUALIZACION.md
+ * Ver docs/historico/PLAN_MEJORA_ACTUALIZACION.md
  */
 export interface PartnerItem {
   img: string

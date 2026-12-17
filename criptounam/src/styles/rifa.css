@@ -1,0 +1,263 @@
+/*
+ * Rifa navideña (/rifa y /rifa/tombola). Se apoya en navidad.css: escena,
+ * nieve, guirnalda, árbol y tarjetas. Aquí solo va lo propio de la rifa.
+ */
+
+.rf-pagina { min-height: 100vh; }
+
+/* ─── Botones y formulario ─────────────────────────────────────────────── */
+
+.rf-boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.8rem 1.6rem;
+  background: #e9af3c;
+  color: #010004;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  border: 0;
+  cursor: pointer;
+  clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
+  transition: background-color 0.25s, opacity 0.25s;
+}
+.rf-boton:hover:not(:disabled) { background: #ecf7ff; }
+.rf-boton:disabled { opacity: 0.4; cursor: default; }
+.rf-boton--linea {
+  background: transparent;
+  color: #ecf7ff;
+  box-shadow: inset 0 0 0 1px rgba(233, 175, 60, 0.5);
+}
+.rf-boton--linea:hover:not(:disabled) { background: rgba(233, 175, 60, 0.15); }
+.rf-boton--grande { padding: 2vh 4.5vw; font-size: 2.4vh; background: #c8323c; color: #ecf7ff; }
+.rf-boton--grande:hover:not(:disabled) { background: #e9af3c; color: #010004; }
+
+.rf-boleto {
+  padding: 1.5rem 1.6rem;
+  background: rgba(4, 9, 20, 0.82);
+  border: 1px solid rgba(233, 175, 60, 0.45);
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+}
+.rf-campo { display: grid; gap: 0.4rem; }
+.rf-campo span { font-size: 12px; color: #b4c1d6; }
+.rf-campo input,
+.rf-buscar {
+  width: 100%;
+  padding: 0.75rem 0.9rem;
+  background: #06101f;
+  border: 1px solid rgba(140, 166, 201, 0.3);
+  color: #ecf7ff;
+  font-size: 16px; /* 16px: iOS no hace zoom al enfocar */
+  outline: none;
+}
+.rf-campo input:focus,
+.rf-buscar:focus { border-color: #e9af3c; }
+.rf-error { color: #ff8a8f; font-size: 13px; }
+
+.rf-gane {
+  padding: 1.2rem 1.3rem;
+  background: repeating-linear-gradient(135deg, #c8323c 0 14px, #b02a33 14px 28px);
+  color: #ecf7ff;
+  box-shadow: 6px 6px 0 #e9af3c;
+  animation: rf-salta 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+@keyframes rf-salta { from { transform: scale(0.7); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Lista de lugares por premio */
+.rf-lista {
+  padding: 1rem 1.1rem;
+  background: rgba(4, 9, 20, 0.7);
+  border: 1px solid rgba(233, 175, 60, 0.2);
+}
+.rf-lugar {
+  display: grid;
+  grid-template-columns: 1.4rem 1fr auto;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.2rem;
+  padding: 0.3rem 0.6rem;
+  background: rgba(236, 247, 255, 0.03);
+  color: #5b6b8a;
+  font-size: 14px;
+}
+.rf-lugar--lleno { color: #ecf7ff; font-weight: 700; box-shadow: inset 3px 0 0 #e9af3c; }
+
+/* ─── Tómbola (proyector) ──────────────────────────────────────────────── */
+
+.rf-tombola {
+  height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  padding: 5vh 3vw 3vh;
+  color: #ecf7ff;
+}
+.rf-cabeza { position: relative; display: flex; align-items: center; gap: 1.4vw; }
+.rf-escenario {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr minmax(300px, 30vw);
+  gap: 2.4vw;
+  min-height: 0;
+  margin-top: 2vh;
+}
+.rf-centro { display: grid; grid-template-rows: auto 1fr auto; gap: 2vh; min-height: 0; }
+.rf-premios { display: flex; gap: 1vw; }
+.rf-premio {
+  flex: 1;
+  display: grid;
+  gap: 0.6vh;
+  text-align: left;
+  padding: 1.6vh 1.4vw;
+  background: rgba(4, 9, 20, 0.78);
+  color: #ecf7ff;
+  border: 2px solid rgba(233, 175, 60, 0.2);
+  cursor: pointer;
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+}
+.rf-premio--on { border-color: #e9af3c; background: rgba(233, 175, 60, 0.12); }
+.rf-premio--on:nth-child(2) { border-color: #c8323c; background: rgba(200, 50, 60, 0.16); }
+.rf-premio--listo { opacity: 0.5; }
+
+.rf-rueda-caja { position: relative; display: grid; place-items: center; min-height: 0; }
+.rf-ruleta { position: relative; height: 100%; max-height: 62vh; aspect-ratio: 1; }
+.rf-ruleta-disco {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.2vh #06101f, 0 0 0 1.6vh #e9af3c, 0 3vh 8vh rgba(0, 0, 0, 0.55);
+  will-change: transform;
+}
+.rf-ruleta-centro {
+  position: absolute;
+  inset: 39%;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle, #0f2547 0%, #050b18 75%);
+  box-shadow: 0 0 0 0.8vh #e9af3c, 0 0 4vh rgba(233, 175, 60, 0.6);
+}
+.rf-ruleta-centro img { width: 86%; height: auto; }
+.rf-aguja {
+  position: absolute;
+  top: -3.4vh;
+  left: 50%;
+  width: 5vh;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 0.6vh 0 #010004);
+}
+
+.rf-cantado {
+  position: absolute;
+  inset: auto 0 6%;
+  margin: 0 auto;
+  width: min(92%, 900px);
+  padding: 3vh 2vw;
+  text-align: center;
+  background: rgba(4, 9, 20, 0.92);
+  border: 2px solid #e9af3c;
+  box-shadow: 0.8vh 0.8vh 0 #c8323c;
+  animation: rf-salta 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.rf-cantado-nombre {
+  margin: 0.6vh 0;
+  font-size: 8vh;
+  font-weight: 700;
+  line-height: 1;
+  color: #ffd36b;
+  overflow-wrap: anywhere;
+}
+.rf-acciones { display: grid; justify-items: center; gap: 1.2vh; }
+
+.rf-lado { display: flex; flex-direction: column; gap: 1.6vh; min-height: 0; overflow-y: auto; }
+.rf-lado .rf-lista { padding: 1.4vh 1vw; }
+.rf-lado .rf-lugar { min-height: 4.6vh; font-size: 2vh; }
+.rf-qr {
+  display: grid;
+  grid-template-columns: 13vh 1fr;
+  gap: 1vw;
+  align-items: center;
+  padding: 1.4vh 1vw;
+  border: 1px solid rgba(233, 175, 60, 0.45);
+  background: linear-gradient(135deg, rgba(233, 175, 60, 0.12), rgba(200, 50, 60, 0.1));
+}
+.rf-qr-img { padding: 0.6vh; background: #fff; }
+.rf-qr-img img { display: block; width: 100%; height: auto; }
+.rf-arbolito { max-width: 16vh; margin-top: auto; }
+.rf-arbolito .nv-halo { display: none; }
+
+.rf-mini {
+  padding: 0.6vh 0.9vw;
+  background: transparent;
+  color: #b4c1d6;
+  border: 1px solid rgba(140, 166, 201, 0.35);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 1.4vh;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.rf-mini:hover { color: #e9af3c; border-color: #e9af3c; }
+
+.rf-confeti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
+
+/* Panel de participantes */
+.rf-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  background: rgba(1, 0, 4, 0.82);
+}
+.rf-hoja {
+  width: min(1100px, 92vw);
+  height: 84vh;
+  display: flex;
+  flex-direction: column;
+  gap: 1.6vh;
+  padding: 3vh 2.4vw;
+  background: #0b1a33;
+  border: 1px solid rgba(233, 175, 60, 0.45);
+}
+.rf-chips { flex: 1; overflow: auto; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0.8vh 0.5vw; }
+.rf-chip {
+  padding: 0.7vh 0.9vw;
+  background: #06101f;
+  color: #ecf7ff;
+  border: 2px solid rgba(140, 166, 201, 0.35);
+  font-size: 1.7vh;
+  font-weight: 600;
+  cursor: pointer;
+}
+.rf-chip small { margin-left: 0.5vw; font-family: 'JetBrains Mono', monospace; font-weight: 500; color: #7c8aa5; font-size: 1.3vh; }
+.rf-chip--sinuid { border-color: rgba(200, 50, 60, 0.55); }
+.rf-chip--fuera { color: #56627a; text-decoration: line-through; border-style: dashed; }
+.rf-chip--gano { border-color: #e9af3c; color: #ffd36b; }
+
+.rf-aviso {
+  position: fixed;
+  left: 50%;
+  bottom: 4vh;
+  z-index: 50;
+  transform: translateX(-50%);
+  padding: 1.2vh 1.6vw;
+  background: #ecf7ff;
+  color: #010004;
+  font-weight: 700;
+  font-size: 1.8vh;
+}
+
+@media (max-width: 900px) {
+  .rf-tombola { height: auto; min-height: 100vh; }
+  .rf-escenario { grid-template-columns: 1fr; }
+  .rf-ruleta { height: auto; width: min(90vw, 62vh); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rf-gane,
+  .rf-cantado { animation: none; }
+}

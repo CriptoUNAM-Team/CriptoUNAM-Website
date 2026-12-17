@@ -180,7 +180,7 @@ export async function marcarLeccionCompletada(params: {
   cursoId: string
   leccionIndex: number
   totalLecciones: number
-}): Promise<boolean> {
+}): Promise<{ ok: true } | { ok: false; error: string }> {
   try {
     await apiFetch('/courses/progress', {
       method: 'POST',
@@ -192,10 +192,12 @@ export async function marcarLeccionCompletada(params: {
       },
     })
     invalidar(params.walletAddress)
-    return true
+    return { ok: true }
   } catch (error) {
     console.error('Error guardando progreso:', error)
-    return false
+    // El servidor puede rechazar (p. ej. 429 si se marcan lecciones demasiado
+    // rápido): la página necesita el motivo para deshacer la marca y mostrarlo.
+    return { ok: false, error: error instanceof Error ? error.message : 'No se pudo guardar el progreso' }
   }
 }
 

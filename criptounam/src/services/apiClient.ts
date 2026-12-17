@@ -39,7 +39,7 @@ export async function apiFetch<T>(
   if (!res.ok) {
     // Un 404 aquí no es "no encontrado": significa que las funciones de `api/`
     // no están desplegadas (Root Directory del proyecto de Vercel apuntando
-    // fuera de `criptounam/`). Ver docs/PLATAFORMA_HACKATHON_DESPLIEGUE.md.
+    // fuera de `criptounam/`). Ver docs/hackathon/PLATAFORMA_HACKATHON_DESPLIEGUE.md.
     if (res.status === 404) {
       throw new ApiError(404, 'Esta función del sitio no está disponible ahora mismo. Inténtalo más tarde.')
     }

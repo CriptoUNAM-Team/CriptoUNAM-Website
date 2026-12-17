@@ -24,6 +24,8 @@ import { totalLeccionesDeCurso, cursoExiste, cursoBadgeRef, cohorteDeCurso } fro
 
 const PUNTOS_POR_LECCION = 10
 const PUNTOS_CURSO_COMPLETO = 50
+/** Ver `complete_lesson`: freno contra marcar un curso entero por script. */
+const MIN_SEGUNDOS_ENTRE_LECCIONES = 20
 
 /** Recorta y normaliza texto libre que acaba en la BD. */
 function texto(valor: unknown, max: number): string | null {
@@ -182,6 +184,30 @@ export default async function handler(req: any, res: any) {
       const indice = Number(body.leccion_index ?? body.leccionIndex)
       if (!Number.isInteger(indice) || indice < 0 || indice >= total) {
         return res.status(400).json({ error: 'Índice de lección fuera de rango' })
+      }
+
+      // Ritmo mínimo entre lecciones. El cuestionario se valida en el
+      // navegador (y sus respuestas viajan en el bundle), así que sin esto un
+      // script podía marcar el curso entero en un segundo y cobrar el badge y
+      // `CERT_PUMA_REWARD` con cada cuenta nueva. Una persona leyendo nunca
+      // termina dos lecciones en menos de MIN_SEGUNDOS_ENTRE_LECCIONES.
+      const { data: previas, error: errPrev } = await supabase
+        .from('curso_progreso')
+        .select('leccion_index, completado_en')
+        .eq('wallet_address', wallet)
+        .eq('curso_id', cursoId)
+        .order('completado_en', { ascending: false })
+      if (errPrev) throw errPrev
+
+      if ((previas ?? []).some((r: any) => r.leccion_index === indice)) {
+        // Ya estaba completada: idempotente, sin tocar la fecha.
+        return res.status(200).json({ ok: true, puntos: await recalcularPuntos(wallet) })
+      }
+      const ultima = previas?.[0]?.completado_en ? Date.parse(previas[0].completado_en) : 0
+      if (ultima && Date.now() - ultima < MIN_SEGUNDOS_ENTRE_LECCIONES * 1000) {
+        return res.status(429).json({
+          error: 'Vas muy rápido: tómate un momento con la lección antes de marcar la siguiente.',
+        })
       }
 
       const { error } = await supabase.from('curso_progreso').upsert(

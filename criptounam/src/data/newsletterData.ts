@@ -4,7 +4,7 @@
  *
  * Imágenes: UNA carpeta solo para newsletter → public/images/newsletter/
  * Cada imagen debe llamarse igual que el `id` de la entrada (ej. intro-blockchain-2024.jpg).
- * Ver public/images/newsletter/README.md y docs/GUIA_NEWSLETTER_AGENTE.md
+ * Ver public/images/newsletter/README.md y docs/newsletter/GUIA_NEWSLETTER_AGENTE.md
  */
 export interface NewsletterEntryItem {
   id: string

@@ -37,6 +37,13 @@ const HackathonProjects = lazy(() => import('./pages/hackathon/HackathonProjects
 const HackathonProjectDetail = lazy(() => import('./pages/hackathon/HackathonProjectDetail'))
 const HackathonQuestions = lazy(() => import('./pages/hackathon/HackathonQuestions'))
 const HackathonAdmin = lazy(() => import('./pages/hackathon/HackathonAdmin'))
+const TorneoTrading = lazy(() => import('./pages/TorneoTrading'))
+/** Rifa con registro por wallet (Privy); /rifa/tombola es la ruleta del proyector. */
+const Rifa = lazy(() => import('./pages/Rifa'))
+const RifaTombola = lazy(() => import('./pages/RifaTombola'))
+
+/** trading.criptounam.xyz sirve la landing del torneo en la raíz. */
+const esDominioTrading = typeof window !== 'undefined' && window.location.hostname.startsWith('trading.')
 import { WalletProvider } from './context/WalletContext'
 import { useSiteProtection } from './hooks/useSiteProtection'
 import { usePausaPaginaOculta } from './hooks/useAnimacionActiva'
@@ -55,7 +62,11 @@ const AppContent = () => {
    */
   const esLandingHackathon = location.pathname === '/hackathon'
   const esPresentacionHackathon = location.pathname === '/hackathon/presentacion'
-  const sinCromoGlobal = isYearInReview || esLandingHackathon || esPresentacionHackathon
+  // El torneo de trading trae su propia barra y pie, como la landing del hackathon.
+  const esTorneoTrading = esDominioTrading || location.pathname === '/trading'
+  // La tómbola va a pantalla completa en el proyector: sin barra ni pie.
+  const esTombola = location.pathname === '/rifa/tombola'
+  const sinCromoGlobal = isYearInReview || esLandingHackathon || esPresentacionHackathon || esTorneoTrading || esTombola
 
   /**
    * El fondo del sistema visual, común a todo el sitio.
@@ -65,7 +76,8 @@ const AppContent = () => {
    * in Review también trae composición propia.
    */
   const esHackathon = location.pathname.startsWith('/hackathon')
-  const conFondoGlobal = !esHackathon && !isYearInReview
+  const esRifa = location.pathname.startsWith('/rifa')
+  const conFondoGlobal = !esHackathon && !isYearInReview && !esTorneoTrading && !esRifa
 
   return (
     <div className="app goya-scope">
@@ -75,7 +87,10 @@ const AppContent = () => {
       <main style={{ position: 'relative', zIndex: 1 }}>
         <Suspense fallback={<RouteFallback />}>
         <Routes>
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={esDominioTrading ? <TorneoTrading /> : <Home />} />
+          <Route path="/trading" element={<TorneoTrading />} />
+          <Route path="/rifa" element={<Rifa />} />
+          <Route path="/rifa/tombola" element={<RifaTombola />} />
           <Route path="/cursos" element={<Cursos />} />
           <Route path="/comunidad" element={<Comunidad />} />
           <Route path="/newsletter" element={<Newsletter />} />

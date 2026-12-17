@@ -43,6 +43,7 @@ const RegistroCurso = () => {
   const [curso, setCurso] = useState<Curso | null>(null)
   const [loading, setLoading] = useState(true)
   const [inscrito, setInscrito] = useState(false)
+  const [errorProgreso, setErrorProgreso] = useState<string | null>(null)
   // Identidad del alumno: wallet conectada o, sin wallet, un id basado en el email
   // (inscripción "email-first"). Se guarda en localStorage para sobrevivir refrescos.
   const [learnerId, setLearnerId] = useState<string | null>(() => resolveLearnerId(address))
@@ -184,14 +185,21 @@ const RegistroCurso = () => {
       if (!correctas) return
     }
     if (!leccionesCompletadas.includes(leccionActual)) {
-      setLeccionesCompletadas([...leccionesCompletadas, leccionActual])
+      const indice = leccionActual
+      setErrorProgreso(null)
+      setLeccionesCompletadas((prev) => [...prev, indice])
       if (learnerId && id) {
         marcarLeccionCompletada({
           walletAddress: learnerId,
           cursoId: id,
-          leccionIndex: leccionActual,
+          leccionIndex: indice,
           totalLecciones: leccionesFlat.length
-        }).catch((e) => console.error('Error guardando progreso en Supabase:', e))
+        }).then((r) => {
+          if (!('error' in r)) return
+          // El servidor no la guardó: deshacer para que la UI no mienta.
+          setLeccionesCompletadas((prev) => prev.filter((i) => i !== indice))
+          setErrorProgreso(r.error)
+        })
       }
     }
   }
@@ -933,6 +941,11 @@ const RegistroCurso = () => {
                       ? 'Revisa tus respuestas'
                       : 'Marcar como completada'}
                   </button>
+                  {errorProgreso && (
+                    <p role="alert" style={{ flexBasis: '100%', color: '#ff6b6b', margin: '0.5rem 0 0', fontSize: '0.9rem' }}>
+                      {errorProgreso}
+                    </p>
+                  )}
                 </div>
 
                 {/* Bottom nav: lección anterior / siguiente */}

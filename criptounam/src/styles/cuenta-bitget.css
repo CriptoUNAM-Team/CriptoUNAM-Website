@@ -1,0 +1,62 @@
+/* Alianza CriptoUNAM × Bitget: sección para abrir cuenta con el link de afiliado. */
+.bg-cuenta {
+  background:
+    radial-gradient(ellipse 70% 60% at 75% 50%, rgba(0, 240, 255, 0.08), transparent 70%),
+    #02060d;
+  border-top: 1px solid rgba(0, 240, 255, 0.14);
+  border-bottom: 1px solid rgba(0, 240, 255, 0.14);
+}
+
+/* Dos lentes que se cruzan, con el brillo en el borde. */
+.bg-cuenta-lentes {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: 0.55;
+}
+.bg-cuenta-lentes span {
+  position: absolute;
+  top: 50%;
+  width: min(62vw, 760px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  background: radial-gradient(circle, rgba(3, 10, 20, 0.2) 60%, rgba(0, 240, 255, 0.05) 69%, transparent 71%);
+  box-shadow:
+    inset 0 0 0 1px rgba(160, 230, 255, 0.18),
+    inset 18px -10px 40px -18px rgba(120, 220, 255, 0.45);
+}
+.bg-cuenta-lentes span:first-child { right: 26%; }
+.bg-cuenta-lentes span:last-child {
+  right: -12%;
+  box-shadow:
+    inset 0 0 0 1px rgba(160, 230, 255, 0.18),
+    inset -18px 10px 40px -18px rgba(120, 220, 255, 0.45);
+}
+@media (max-width: 1023px) { .bg-cuenta-lentes { opacity: 0.25; } }
+
+.bg-cuenta-paso {
+  padding: 1rem 1.1rem;
+  border: 1px solid rgba(0, 240, 255, 0.2);
+  background: rgba(4, 12, 24, 0.75);
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+
+.bg-cuenta-tarjeta {
+  padding: 1.6rem;
+  text-align: center;
+  border: 1px solid rgba(0, 240, 255, 0.45);
+  background: linear-gradient(160deg, rgba(0, 240, 255, 0.12), rgba(4, 12, 24, 0.9) 55%);
+  box-shadow: 0 0 60px -20px rgba(0, 240, 255, 0.45);
+  clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+}
+.bg-cuenta-qr {
+  display: block;
+  margin: 1rem auto 0;
+  width: fit-content;
+  padding: 12px;
+  background: #fff;
+  transition: transform 0.2s;
+}
+.bg-cuenta-qr:hover { transform: scale(1.03); }
+.bg-cuenta-qr img { display: block; width: 236px; height: 236px; image-rendering: pixelated; }

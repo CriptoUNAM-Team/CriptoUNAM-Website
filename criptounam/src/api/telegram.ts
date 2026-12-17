@@ -96,35 +96,36 @@ export const sendTelegramMessage = async (message: string, chatId: string): Prom
   }
 };
 
+/**
+ * Registro a la comunidad. La fuente de verdad es Supabase: si la fila no se
+ * guarda, el error sube y el formulario lo muestra. El aviso a Telegram es un
+ * extra: si no está configurado o falla, el registro igual cuenta como hecho
+ * (antes era al revés: un error de base de datos terminaba en "éxito" si
+ * Telegram respondía, y un registro guardado salía como error si no).
+ */
 export const handleRegistration = async (data: RegistrationData): Promise<ApiResponse> => {
+  await registrosComunidadApi.create({
+    nombre: data.nombre,
+    apellidos: data.apellidos,
+    carrera: data.carrera,
+    plantel: data.plantel,
+    numeroCuenta: data.numeroCuenta,
+    edad: parseInt(data.edad, 10),
+    motivacion: data.motivacion,
+    twitter: data.twitter,
+    instagram: data.instagram,
+    linkedin: data.linkedin,
+    facebook: data.facebook,
+    telegram: data.telegram,
+  })
+
   try {
-    console.log('🎓 handleRegistration iniciado con datos:', data);
-    
-    // Guardar en Supabase primero
-    console.log('💾 Guardando registro en Supabase...');
-    const registroData = {
-      nombre: data.nombre,
-      apellidos: data.apellidos,
-      carrera: data.carrera,
-      plantel: data.plantel,
-      numeroCuenta: data.numeroCuenta,
-      edad: parseInt(data.edad),
-      motivacion: data.motivacion,
-      twitter: data.twitter,
-      instagram: data.instagram,
-      linkedin: data.linkedin,
-      facebook: data.facebook,
-      telegram: data.telegram
-    };
-    console.log('📊 Datos a enviar a Supabase:', registroData);
-    
-    await registrosComunidadApi.create(registroData);
-    console.log('✅ Registro guardado en Supabase exitosamente');
-    
-    // Obtener información detallada del usuario
-    const analytics = await getUserAnalytics();
-    const userInfo = formatUserInfoForTelegram(analytics);
-    
+    let userInfo = ''
+    try {
+      userInfo = formatUserInfoForTelegram(await getUserAnalytics())
+    } catch {
+      /* sin analytics: el aviso sale igual */
+    }
     const mensaje = `🎓 **Nuevo Registro en CriptoUNAM** 🎓
 
 👤 **Información Personal**
@@ -141,34 +142,16 @@ ${data.motivacion}
 • 🐦 **Twitter:** ${data.twitter || 'No proporcionado'}
 • 📸 **Instagram:** ${data.instagram || 'No proporcionado'}
 • 💼 **LinkedIn:** ${data.linkedin || 'No proporcionado'}
-• 👍 **Facebook:** ${data.facebook || 'No proporcionado'}
+• 👍 **Facebook:** ${data.facebook || 'No proporcionado'}${userInfo ? `
 
 📊 **Información del Usuario:**
-${userInfo}`;
-
-    return await sendTelegramMessage(mensaje, import.meta.env.VITE_TELEGRAM_CHAT_ID);
+${userInfo}` : ''}`
+    await sendTelegramMessage(mensaje, import.meta.env.VITE_TELEGRAM_CHAT_ID)
   } catch (error) {
-    console.error('Error obteniendo analytics del usuario:', error);
-    // Fallback a mensaje simple si hay error
-    const mensaje = `🎓 **Nuevo Registro en CriptoUNAM** 🎓
-
-👤 **Información Personal**
-• 👨‍🎓 **Nombre:** ${data.nombre} ${data.apellidos}
-• 📅 **Edad:** ${data.edad}
-• 🏛️ **Carrera:** ${data.carrera} (${data.plantel})
-• 🔢 **Número de Cuenta:** ${data.numeroCuenta}
-• 📱 **Telegram:** ${data.telegram}
-
-💭 **Motivación**
-${data.motivacion}
-
-🔗 **Redes Sociales**
-• 🐦 **Twitter:** ${data.twitter || 'No proporcionado'}
-• 📸 **Instagram:** ${data.instagram || 'No proporcionado'}
-• 💼 **LinkedIn:** ${data.linkedin || 'No proporcionado'}
-• 👍 **Facebook:** ${data.facebook || 'No proporcionado'}`;
-    return await sendTelegramMessage(mensaje, import.meta.env.VITE_TELEGRAM_CHAT_ID);
+    console.warn('Registro guardado; el aviso a Telegram falló:', error)
   }
+
+  return { success: true, message: 'Registro guardado' }
 }
 
 export const handleNewsletterSubscription = async (email: string, source: 'home' | 'newsletter' = 'newsletter'): Promise<ApiResponse> => {

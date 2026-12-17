@@ -18,11 +18,9 @@ function num(v: unknown, porDefecto: number): number {
 }
 
 export const ENV_CONFIG = {
-  // OJO: una API key de Resend en el navegador es pública. Mientras esto siga
-  // aquí, `VITE_RESEND_API_KEY` debe quedarse VACÍA en Vercel; mandar correo es
-  // trabajo de una función de `api/`, no del bundle.
-  RESEND_API_KEY: str(import.meta.env.VITE_RESEND_API_KEY),
-  RESEND_FROM_EMAIL: str(import.meta.env.VITE_RESEND_FROM_EMAIL) || 'noreply@criptounam.com',
+  // Resend NO vive aquí: el correo se manda solo desde `api/email.ts` con
+  // `RESEND_API_KEY` (sin prefijo VITE_). Todo lo de este objeto viaja en el
+  // bundle y lo puede leer cualquiera.
 
   SUPABASE_URL: str(import.meta.env.VITE_SUPABASE_URL),
   SUPABASE_ANON_KEY:
@@ -60,7 +58,6 @@ export const ENV_CONFIG = {
   /** Base URL para metadata IPFS/HTTP de los badges (ej. ipfs://CID/ o https://criptounam.xyz/badges/). */
   BADGES_METADATA_BASE: str(import.meta.env.VITE_BADGES_METADATA_BASE),
   /** Endpoint serverless que ejecuta burnReward para confirmar pago de curso en PUMA. */
-  COURSE_PAYMENT_ENDPOINT: str(import.meta.env.VITE_COURSE_PAYMENT_ENDPOINT),
   /** @deprecated La UI lista todas las misiones desde el contrato; puedes dejar vacío. */
   PUMA_WELCOME_MISSION_ID: str(import.meta.env.VITE_PUMA_WELCOME_MISSION_ID),
   PUMA_TOKEN_DECIMALS: num(import.meta.env.VITE_PUMA_TOKEN_DECIMALS, 18),

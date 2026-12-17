@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   faGraduationCap,
@@ -81,7 +81,10 @@ const TAGS_DISPONIBLES = [
 const Newsletter = () => {
   const [email, setEmail] = useState('')
   const [isSubscribed, setIsSubscribed] = useState(false)
-  const [showConfirmation, setShowConfirmation] = useState(false)
+  // `/api/email?action=confirm` redirige aquí con ?suscripcion=confirmada.
+  const [searchParams] = useSearchParams()
+  const confirmada = searchParams.get('suscripcion') === 'confirmada'
+  const [showConfirmation, setShowConfirmation] = useState(confirmada)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [filtroTag, setFiltroTag] = useState<string>('')
@@ -483,10 +486,12 @@ const Newsletter = () => {
                 <div style={{ padding: '2rem' }}>
                   <div style={{ fontSize: '4rem', marginBottom: '1rem', color: '#D4AF37' }}>✅</div>
                   <h3 style={{ fontFamily: 'Chakra Petch', color: '#D4AF37', fontSize: '1.8rem', marginBottom: '1rem' }}>
-                    ¡Te has suscrito correctamente!
+                    {confirmada ? '¡Suscripción confirmada!' : '¡Revisa tu correo!'}
                   </h3>
                   <p style={{ color: '#E0E0E0', fontSize: '1.1rem' }}>
-                    Bienvenido a la comunidad. Revisa tu correo para confirmar.
+                    {confirmada
+                      ? 'Bienvenido a la comunidad. Te llegó un correo de bienvenida.'
+                      : 'Te enviamos un enlace para confirmar tu suscripción. Si no lo ves, busca en spam.'}
                   </p>
               <button 
                 onClick={() => setShowConfirmation(false)}

@@ -2,7 +2,7 @@
  * Miembros del equipo CriptoUNAM.
  * Editar aquí para cambiar roles, descripciones, agregar o quitar miembros.
  * Fotos en: public/images/Equipo/
- * Ver docs/PLAN_MEJORA_ACTUALIZACION.md
+ * Ver docs/historico/PLAN_MEJORA_ACTUALIZACION.md
  */
 export interface TeamMember {
   name: string

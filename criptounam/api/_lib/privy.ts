@@ -139,6 +139,19 @@ export function isAdmin(user: AuthedUser): boolean {
   return isAdminEmail(user.email) || isAdminWallet(user)
 }
 
+/**
+ * Correo de una cuenta de Privy, para avisarle algo desde el servidor (p. ej.
+ * que ganó la rifa). Busca el correo de login y, si entró con Google o Apple,
+ * el de esa cuenta. Devuelve null si solo entró con wallet.
+ */
+export async function correoDePrivy(privyId: string): Promise<string | null> {
+  const u: any = await getPrivy().getUser(privyId)
+  const directo = u?.email?.address || u?.google?.email || u?.apple?.email
+  if (directo) return String(directo)
+  const cuenta = (u?.linkedAccounts ?? []).find((a: any) => a?.address && /email/.test(String(a.type)))
+  return cuenta ? String(cuenta.address) : null
+}
+
 /** Verifica token + perfil y exige estar en alguna de las dos allowlists. */
 export async function requireAdmin(req: any): Promise<AuthedUser> {
   const user = await authenticate(req, { withProfile: true })
