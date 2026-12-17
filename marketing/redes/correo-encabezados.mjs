@@ -28,9 +28,9 @@ const b64 = (archivo, cambios = []) => {
   return `data:image/svg+xml;base64,${Buffer.from(s).toString('base64')}`
 }
 const EMBLEMA = `data:image/png;base64,${fs.readFileSync(path.join(PUB, 'images/emblema-criptounam.png')).toString('base64')}`
-const BITGET = b64(path.join(PUB, 'images/trading/bitget-logo.svg'), [['#00F0FF', '#ffffff']])
-// Solo el símbolo de Bitget (las dos flechas), recortando el viewBox del logo completo.
-const BITGET_SIMBOLO = b64(path.join(PUB, 'images/trading/bitget-logo.svg'), [['viewBox="92 142 376 112"', 'viewBox="95 145 103 106"']])
+const BITGET = b64(path.join(PUB, 'images/trading/bitget-logo.svg'))
+// Solo el símbolo de Bitget (las dos flechas), recortando el viewBox del logo completo; en el cian de la marca.
+const BITGET_SIMBOLO = b64(path.join(PUB, 'images/trading/bitget-logo.svg'), [['viewBox="0 0 512 155"', 'viewBox="-2 -2 126 133"'], ['#FFFFFF', '#00F0FF']])
 // Logo de Claude (Wikimedia Commons): la palabra va en claro sobre el azul.
 const CLAUDE = b64(path.join(AQUI, 'assets/claude-logo.svg'), [['#0f0f0d', '#ecf7ff']])
 const CHISPA = b64(path.join(AQUI, 'assets/claude-simbolo.svg'))

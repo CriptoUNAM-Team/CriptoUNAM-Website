@@ -12,6 +12,7 @@
  *  POST rifa-ausente     { ganadorId } → libera el lugar y saca a la persona    [organizador]
  *  POST rifa-activo      { id, activo } → meter/sacar a alguien de la tómbola   [organizador]
  *  POST rifa-correos     { prueba? } → correo de premio a cada ganador (Resend)  [organizador]
+ *  POST rifa-agradecer   { prueba? } → gracias + activación a cada inscrito        [organizador]
  *
  * El azar es `crypto.randomInt` aquí, nunca en el navegador: la ruleta del
  * proyector solo anima hacia el resultado que ya decidió el servidor.
@@ -22,7 +23,7 @@ import { randomInt } from 'node:crypto'
 import { getSupabaseAdmin } from './supabase.js'
 import { authenticate, assertWalletOwned, requireAdmin, correoDePrivy } from './privy.js'
 import { sendEmail } from './email/client.js'
-import { premioRifa } from './email/templates.js'
+import { agradecimientoTaller, premioRifa } from './email/templates.js'
 import { enforceRateLimit } from './ratelimit.js'
 import { HttpError, readBody } from './http.js'
 
@@ -420,6 +421,60 @@ async function correos(req: any, res: any) {
   return res.status(200).json({ prueba: false, resultados })
 }
 
+/**
+ * Gracias por venir al taller + la activación navideña, a cada inscrito en la
+ * rifa (activos o no: todos estuvieron ahí). Mismo patrón que `correos`: el
+ * correo sale de Privy, quien solo tiene wallet queda marcado y la llave de
+ * idempotencia evita duplicados.
+ */
+async function agradecer(req: any, res: any) {
+  const r = rifaDe(req)
+  const quien = await requireAdmin(req)
+  const prueba = readBody(req).prueba === true
+
+  if (prueba) {
+    if (!quien.email) throw new HttpError(400, 'Tu cuenta de organizador no tiene correo en Privy')
+    const t = agradecimientoTaller({ nombre: null })
+    await sendEmail({
+      to: quien.email,
+      remitente: 'eventos',
+      plantilla: { ...t, subject: `[Prueba] ${t.subject}` },
+      tags: [{ name: 'tipo', value: 'agradecimiento-prueba' }],
+    })
+    return res.status(200).json({ prueba: true, a: tapar(quien.email), enviados: 1 })
+  }
+
+  const ps = await participantes(r)
+  const resultados: { ganadorId: number; nombre: string; premio: string; estado: 'enviado' | 'sin-correo' | 'error'; a?: string }[] = []
+  for (const p of ps) {
+    const base = { ganadorId: p.id, nombre: etiqueta(p), premio: 'gracias' }
+    let email: string | null = null
+    try {
+      email = await correoDePrivy(p.privy_id)
+    } catch (err) {
+      console.error('rifa agradecer privy:', err)
+    }
+    if (!email) {
+      resultados.push({ ...base, estado: 'sin-correo' })
+      continue
+    }
+    try {
+      await sendEmail({
+        to: email,
+        remitente: 'eventos',
+        plantilla: agradecimientoTaller({ nombre: p.nombre }),
+        idempotencyKey: `gracias:${r.slug}:${p.id}`,
+        tags: [{ name: 'tipo', value: 'agradecimiento-taller' }],
+      })
+      resultados.push({ ...base, estado: 'enviado', a: tapar(email) })
+    } catch {
+      resultados.push({ ...base, estado: 'error', a: tapar(email) })
+    }
+    await pausa(600)
+  }
+  return res.status(200).json({ prueba: false, resultados })
+}
+
 const ACCIONES: Record<string, { metodo: 'GET' | 'POST'; fn: (req: any, res: any) => Promise<unknown> }> = {
   'rifa-estado': { metodo: 'GET', fn: estado },
   'rifa-yo': { metodo: 'GET', fn: yo },
@@ -429,6 +484,7 @@ const ACCIONES: Record<string, { metodo: 'GET' | 'POST'; fn: (req: any, res: any
   'rifa-ausente': { metodo: 'POST', fn: ausente },
   'rifa-activo': { metodo: 'POST', fn: activo },
   'rifa-correos': { metodo: 'POST', fn: correos },
+  'rifa-agradecer': { metodo: 'POST', fn: agradecer },
 }
 
 /** Devuelve true si atendió la acción. */

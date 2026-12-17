@@ -56,8 +56,8 @@ const CuentaBitget: React.FC = () => (
           <img
             src="/images/trading/bitget-logo.svg"
             alt="Bitget"
-            width={376}
-            height={112}
+            width={512}
+            height={155}
             loading="lazy"
             className="h-7 w-auto sm:h-8"
           />

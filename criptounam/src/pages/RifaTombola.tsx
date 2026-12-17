@@ -172,6 +172,8 @@ const RifaTombola: React.FC = () => {
   const [aviso, setAviso] = useState<string | null>(null)
   /** Envío de correos: 'confirmar' pide un segundo clic antes de escribirle a los ganadores. */
   const [envio, setEnvio] = useState<'listo' | 'confirmar' | 'enviando'>('listo')
+  /** Igual que `envio`, para el correo de agradecimiento a todos los inscritos. */
+  const [gracias, setGracias] = useState<'listo' | 'confirmar' | 'enviando'>('listo')
   const [informe, setInforme] = useState<Extract<CorreosRifa, { prueba: false }>['resultados'] | null>(null)
   const { ref: confetiRef, lanzar } = useConfeti()
 
@@ -308,6 +310,28 @@ const RifaTombola: React.FC = () => {
       avisar(e?.message || 'No se pudieron enviar')
     } finally {
       setEnvio('listo')
+    }
+  }
+
+  const agradecer = async (prueba: boolean) => {
+    if (!prueba && gracias === 'listo') {
+      setGracias('confirmar')
+      window.setTimeout(() => setGracias((e) => (e === 'confirmar' ? 'listo' : e)), 5000)
+      return
+    }
+    setGracias('enviando')
+    try {
+      const r = await rifaService.agradecer(prueba, slug)
+      if (!('resultados' in r)) avisar(`Prueba de agradecimiento enviada a ${r.a}`)
+      else {
+        setInforme(r.resultados)
+        const ok = r.resultados.filter((x) => x.estado === 'enviado').length
+        avisar(`${ok} de ${r.resultados.length} agradecimientos enviados`)
+      }
+    } catch (e: any) {
+      avisar(e?.message || 'No se pudieron enviar')
+    } finally {
+      setGracias('listo')
     }
   }
 
@@ -537,6 +561,25 @@ const RifaTombola: React.FC = () => {
               {envio === 'confirmar' ? '¿Seguro? Clic otra vez' : envio === 'enviando' ? 'Enviando…' : 'Avisar a ganadores'}
             </button>
           </div>
+          {slug === RIFA_TALLER && (
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className="rf-mini" onClick={() => agradecer(true)} disabled={gracias === 'enviando'}>
+                Prueba de agradecimiento
+              </button>
+              <button
+                type="button"
+                className="rf-mini"
+                onClick={() => agradecer(false)}
+                disabled={gracias === 'enviando' || !datos?.participantes.length}
+              >
+                {gracias === 'confirmar'
+                  ? '¿Seguro? Clic otra vez'
+                  : gracias === 'enviando'
+                    ? 'Enviando…'
+                    : `Agradecer a los ${datos?.participantes.length ?? 0} inscritos`}
+              </button>
+            </div>
+          )}
 
           {informe && (
             <ul className="grid gap-[0.4vh] font-mono text-[1.3vh]">

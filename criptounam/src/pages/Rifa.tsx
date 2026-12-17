@@ -103,7 +103,7 @@ const Rifa: React.FC<{ slug?: string }> = ({ slug = RIFA_TALLER }) => {
           <div className="mt-5 flex items-center gap-4">
             <LogoCriptoUNAM className="h-11 w-auto sm:h-12" />
             <span aria-hidden="true" className="font-mono text-lg text-goya-paper/40">×</span>
-            <img src="/images/trading/bitget-logo.svg" alt="Bitget" width={376} height={112} className="h-6 w-auto sm:h-7" />
+            <img src="/images/trading/bitget-logo.svg" alt="Bitget" width={512} height={155} className="h-6 w-auto sm:h-7" />
           </div>
           <h1 className="m-0 mt-6 font-display text-4xl font-semibold uppercase leading-[0.98] tracking-tight text-goya-paper sm:text-5xl">
             {t.titulo[0]} <span className="text-goya-amber">{t.titulo[1]}</span>

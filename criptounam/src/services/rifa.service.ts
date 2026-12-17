@@ -86,4 +86,7 @@ export const rifaService = {
   /** Correo de premio a cada ganador; con prueba, solo al organizador. */
   correos: (prueba: boolean, rifa = RIFA_TALLER) =>
     apiFetch<CorreosRifa>('/rifa', { method: 'POST', query: q('rifa-correos', rifa), body: { prueba } }),
+  /** Gracias por venir + activación navideña a cada inscrito; con prueba, solo al organizador. */
+  agradecer: (prueba: boolean, rifa = RIFA_TALLER) =>
+    apiFetch<CorreosRifa>('/rifa', { method: 'POST', query: q('rifa-agradecer', rifa), body: { prueba } }),
 }

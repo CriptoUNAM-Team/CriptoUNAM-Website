@@ -577,3 +577,80 @@ export function inscripcionTorneo(o: {
 
   return { subject, html: layout({ titulo: subject, cuerpo, previa: `${track} · ${estado.chip}` }), text }
 }
+
+/**
+ * Gracias por venir al taller y a la posada (15 dic 2026) + la activación
+ * navideña con Bitget (17–21 dic). Va a quienes se inscribieron en la rifa del
+ * taller: son justo las cuentas que Bitget quiere activar.
+ */
+export const ACTIVACION_CORREO = {
+  cuenta: 'https://partner.bitget.com/bg/7FFP58',
+  registro: 'https://criptounam.xyz/activacion',
+  torneo: TORNEO_CORREO.competencia,
+  cierre: 'lunes 21 de diciembre a las 23:59 (hora del centro de México)',
+}
+
+export function agradecimientoTaller(o: { nombre?: string | null }): Plantilla {
+  const hola = o.nombre ? `Hola, ${o.nombre}:` : 'Hola:'
+  const a = ACTIVACION_CORREO
+  const subject = 'Gracias por cerrar el año con CriptoUNAM (y un regalo de Bitget)'
+  const cuerpo = `
+    ${etiqueta('TALLER Y POSADA · 15 DE DICIEMBRE')}
+    <h2 style="color:${PAPER};margin:0 0 16px;font-size:26px">Gracias por venir</h2>
+    <p>${esc(hola)}</p>
+    <p>Gracias por acompañarnos en el taller de trading algorítmico con Bitget y en la posada de nuestro cuarto aniversario en Comunal Insurgentes. Armamos bots con la API de Bitget, diseñamos estrategias con Claude y cerramos el año con la comunidad que hace posible CriptoUNAM.</p>
+    <p>Cuatro años después seguimos aquí por ustedes. Gracias.</p>
+
+    <div style="margin:28px 0 8px;padding:22px;background:${FONDO};border:1px solid #284674;border-left:4px solid ${GOLD};border-radius:6px">
+      ${etiqueta('ACTIVACIÓN NAVIDEÑA · DEL 17 AL 21 DE DICIEMBRE')}
+      <p style="margin:4px 0 6px;font-size:22px;font-weight:bold;color:${PAPER};line-height:1.3">Bitget y CriptoUNAM se adelantan a Santa</p>
+      <p style="margin:0 0 16px">Sorteamos <b style="color:${GOLD}">3 kits de merch de Bitget</b> entre quienes hagan su primer trade de al menos 20 USD. Si abriste tu cuenta en el taller y aún no has operado, esta es tu oportunidad.</p>
+      <a href="${esc(a.registro)}"><img src="${appUrl()}/images/correo/activacion-navidad.jpg" width="496" alt="Bitget × CriptoUNAM: participa por uno de los 3 kits de merch. Haz un trade de al menos USD 20." style="display:block;width:100%;height:auto;border:0;border-radius:6px"></a>
+      <p style="color:${PAPER};font-weight:bold;margin:20px 0 4px">Cómo participar</p>
+      ${pasos([
+        `Abre tu cuenta con el <a href="${esc(a.cuenta)}" style="color:${GOLD}">link de CriptoUNAM</a>. Si la abriste en el taller, ya la tienes.`,
+        'Haz tu primer trade de al menos <b style="color:#ecf7ff">20 USD</b>.',
+        `Registra tu UID en <a href="${esc(a.registro)}" style="color:${GOLD}">criptounam.xyz/activacion</a> para entrar al sorteo.`,
+      ])}
+      <p style="margin:12px 0 0;font-size:13px;color:#8fa3bf">Cierra el ${esc(a.cierre)}. El sorteo es al cierre y avisamos a los ganadores por correo.</p>
+      <p style="text-align:center;margin:22px 0 4px">${boton(a.registro, 'Participar')}</p>
+    </div>
+
+    <p style="margin-top:26px">¿Quieres seguir practicando lo del taller? Únete al equipo CriptoUNAM en el <a href="${esc(a.torneo)}" style="color:${GOLD}">torneo de trading de Bitget</a> con el código <b style="color:${PAPER}">${TORNEO_CORREO.codigoEquipo}</b>.</p>
+    <p style="margin-top:22px">Nos vemos en 2027.<br><b style="color:${PAPER}">Equipo CriptoUNAM</b></p>
+    ${avisoSeguridad()}
+    <p style="font-size:12px;color:#6f819b;margin-top:18px">Solo mayores de 18 años. Validamos con Bitget que la cuenta esté bajo el link de CriptoUNAM y que el primer trade sea de al menos 20 USD. Operar criptoactivos implica riesgo de pérdida; nada de esto es asesoría financiera. El link de Bitget es un link de afiliado de CriptoUNAM.</p>
+    <p style="font-size:12px;color:#6f819b">Recibes este correo porque te inscribiste en la rifa del taller CriptoUNAM × Bitget.</p>`
+
+  const text = [
+    hola,
+    '',
+    'Gracias por acompañarnos en el taller de trading algorítmico con Bitget y en la posada de nuestro cuarto aniversario en Comunal Insurgentes.',
+    '',
+    'ACTIVACIÓN NAVIDEÑA (17 al 21 de diciembre)',
+    'Sorteamos 3 kits de merch de Bitget entre quienes hagan su primer trade de al menos 20 USD.',
+    `1. Abre tu cuenta con el link de CriptoUNAM (si la abriste en el taller, ya la tienes): ${a.cuenta}`,
+    '2. Haz tu primer trade de al menos 20 USD.',
+    `3. Registra tu UID: ${a.registro}`,
+    `Cierra el ${a.cierre}.`,
+    '',
+    `Torneo de trading de Bitget, equipo CriptoUNAM (código ${TORNEO_CORREO.codigoEquipo}): ${a.torneo}`,
+    '',
+    'Nos vemos en 2027.',
+    'Equipo CriptoUNAM',
+    '',
+    SEGURIDAD_TXT,
+    'Solo mayores de 18. Operar criptoactivos implica riesgo de pérdida; no es asesoría financiera. El link de Bitget es de afiliado.',
+  ].join('\n')
+
+  return {
+    subject,
+    html: layout({
+      titulo: subject,
+      cuerpo,
+      previa: 'Gracias por el taller y la posada. Además: 3 kits de merch de Bitget hasta el lunes 21',
+      encabezado: { src: `${appUrl()}/images/correo/premio-bitget.png`, alt: 'CriptoUNAM × Bitget' },
+    }),
+    text,
+  }
+}

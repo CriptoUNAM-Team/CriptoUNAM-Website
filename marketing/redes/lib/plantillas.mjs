@@ -16,7 +16,7 @@ import QRCode from 'qrcode'
 export const PUB = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../../../criptounam/public')
 
 const BITGET_SVG = fs.readFileSync(path.join(PUB, 'images/trading/bitget-logo.svg'), 'utf8')
-const bitget = (color) => `data:image/svg+xml;base64,${Buffer.from(BITGET_SVG.replaceAll('#00F0FF', color)).toString('base64')}`
+const bitget = (color) => `data:image/svg+xml;base64,${Buffer.from(BITGET_SVG.replaceAll('#FFFFFF', color)).toString('base64')}`
 const EMBLEMA = '/pub/images/emblema-criptounam.png'
 const MARCA = '/pub/images/logo-criptounam-marca.png'
 const PUMA = 'img:/pub/images/puma-token-v2.png'
