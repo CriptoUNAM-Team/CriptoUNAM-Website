@@ -13,7 +13,7 @@
 
 [![Website Status](https://img.shields.io/website?down_color=red&down_message=offline&up_color=green&up_message=online&url=https%3A//criptounam.xyz/)](https://criptounam.xyz/)
 
-[📚 Documentación](https://github.com/MarxMad/CriptoUNAM-Website) · [🐛 Reportar bug](https://github.com/MarxMad/CriptoUNAM-Website/issues)
+[📚 Documentación](https://github.com/CriptoUNAM-Team/CriptoUNAM-Website) · [🐛 Reportar bug](https://github.com/CriptoUNAM-Team/CriptoUNAM-Website/issues)
 
 </div>
 
@@ -72,7 +72,7 @@ CriptoUNAM es una plataforma educativa descentralizada diseñada para la comunid
 
 1. **Clonar el repositorio:**
    ```bash
-   git clone https://github.com/MarxMad/CriptoUNAM-Website.git
+   git clone https://github.com/CriptoUNAM-Team/CriptoUNAM-Website.git
    cd CriptoUNAM-Website/CriptoUNAM-Website/criptounam
    ```
 
@@ -311,7 +311,7 @@ Este proyecto está bajo la Licencia MIT - ver el archivo LICENSE.md para detall
 - **🐦 Twitter**: [@Cripto_UNAM](https://twitter.com/Cripto_UNAM)
 - **💬 Discord**: Servidor de CriptoUNAM
 - **📱 Telegram**: [Canal oficial](https://t.me/criptounam)
-- **💻 GitHub**: [Repositorio del proyecto](https://github.com/MarxMad/CriptoUNAM-Website)
+- **💻 GitHub**: [Repositorio del proyecto](https://github.com/CriptoUNAM-Team/CriptoUNAM-Website)
 
 ## 🆕 Nuevas funcionalidades implementadas
 

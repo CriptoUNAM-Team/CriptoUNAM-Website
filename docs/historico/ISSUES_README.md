@@ -58,7 +58,7 @@ gh issue list --repo MarxMad/CriptoUNAM-Website --label "high priority"
 gh issue list --repo MarxMad/CriptoUNAM-Website --label "content"
 ```
 
-O visita: https://github.com/MarxMad/CriptoUNAM-Website/issues
+O visita: https://github.com/CriptoUNAM-Team/CriptoUNAM-Website/issues
 
 ---
 
@@ -66,7 +66,7 @@ O visita: https://github.com/MarxMad/CriptoUNAM-Website/issues
 
 Si prefieres crear los issues uno por uno:
 
-1. Ve a: https://github.com/MarxMad/CriptoUNAM-Website/issues
+1. Ve a: https://github.com/CriptoUNAM-Team/CriptoUNAM-Website/issues
 2. Click en **"New Issue"**
 3. Copia el contenido de `PENDING_ISSUES.md` para cada issue
 4. Agrega las etiquetas correspondientes
