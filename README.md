@@ -8,7 +8,7 @@ Comunidad Web3 de la UNAM: cursos, eventos, hackathones y proyectos.
 
 **[criptounam.xyz](https://criptounam.xyz/)**
 
-[Instagram](https://www.instagram.com/cripto_unam/) · [X](https://x.com/Cripto_UNAM) · [Telegram](https://t.me/+US3WLlw1uuU0ZjUx) · [Discord](https://discord.gg/wW4RZkyH)
+[Instagram](https://www.instagram.com/cripto_unam/) · [X](https://x.com/Cripto_UNAM) · [Telegram](https://t.me/+US3WLlw1uuU0ZjUx)
 
 </div>
 
