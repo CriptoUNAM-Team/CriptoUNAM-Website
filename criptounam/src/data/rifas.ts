@@ -47,8 +47,8 @@ export const RIFAS_SITIO: Record<string, TextosRifa> = {
     ruta: '/activacion',
     rutaCorta: 'criptounam.xyz/activacion',
     qr: '/images/rifa/qr-activacion.svg',
-    nombre: 'Activación navideña (17–21 dic)',
-    antetitulo: 'Del jueves 17 al lunes 21 de diciembre',
+    nombre: 'Activación navideña (17–31 dic)',
+    antetitulo: 'Ampliada: hasta el jueves 31 de diciembre',
     titulo: ['Activación', 'navideña'],
     botonEntrar: 'Participar',
     intro:
@@ -61,7 +61,7 @@ export const RIFAS_SITIO: Record<string, TextosRifa> = {
       },
       {
         t: 'Haz tu primer trade de al menos 20 USD',
-        d: 'Antes de que termine el lunes 21 de diciembre (hora del centro de México).',
+        d: 'Antes de que termine el jueves 31 de diciembre (hora del centro de México).',
       },
       {
         t: 'Registra tu UID aquí',
@@ -69,7 +69,7 @@ export const RIFAS_SITIO: Record<string, TextosRifa> = {
       },
     ],
     gane: 'Te escribimos al correo de tu cuenta para coordinar el envío de tu kit',
-    espera: 'El sorteo es al cierre de la campaña, el lunes 21 de diciembre. Si ganas, te avisamos aquí y por correo.',
+    espera: 'La campaña cierra el jueves 31 de diciembre y sorteamos en enero, después de validar los UID con Bitget. Si ganas, te avisamos aquí y por correo.',
     notas: [
       'Solo mayores de 18 años. Un boleto por persona y por UID.',
       'Validamos con Bitget que la cuenta esté bajo el link de CriptoUNAM y que el primer trade sea de al menos 20 USD; quien no cumpla sale de la tómbola antes del sorteo.',

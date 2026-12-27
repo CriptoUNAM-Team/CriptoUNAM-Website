@@ -63,8 +63,8 @@ export const RIFAS: Record<string, ConfigRifa> = {
     slug: 'bitget-activacion-navidad-2026',
     titulo: 'Activación navideña CriptoUNAM × Bitget',
     abierta: true,
-    // Lunes 21 de diciembre al terminar el día, hora del centro de México.
-    cierra: '2026-12-21T23:59:59-06:00',
+    // Se amplió del 21 al 31 de diciembre: jueves al terminar el día, hora del centro de México.
+    cierra: '2026-12-31T23:59:59-06:00',
     evento: 'activación navideña CriptoUNAM × Bitget',
     entrega: 'en enero',
     premios: [{ id: 'merch', label: 'Kit de merch de Bitget', lugares: 3 }],

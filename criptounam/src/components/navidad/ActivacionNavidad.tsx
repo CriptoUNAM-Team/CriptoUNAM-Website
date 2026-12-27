@@ -5,17 +5,17 @@ import { BITGET_REFERIDO } from '../../data/bitget'
 import { rifaService, type EstadoRifa } from '../../services/rifa.service'
 
 /**
- * Activación navideña con Bitget (17–21 dic 2026): 3 kits de merch entre
+ * Activación navideña con Bitget (17–31 dic 2026): 3 kits de merch entre
  * quienes hagan su primer trade de al menos 20 USD con la cuenta abierta con
  * el link de CriptoUNAM. La inscripción y el sorteo viven en /activacion
  * (rifa `bitget-activacion-navidad-2026`); pasada la fecha el bloque se oculta.
  */
 export const ACTIVACION = {
   slug: 'bitget-activacion-navidad-2026',
-  /** Lunes 21 de diciembre, 23:59:59 en CDMX (UTC−6). */
-  cierra: Date.parse('2026-12-21T23:59:59-06:00'),
-  /** El bloque sigue un día más para anunciar a los ganadores. */
-  ocultar: Date.parse('2026-12-23T06:00:00Z'),
+  /** Jueves 31 de diciembre, 23:59:59 en CDMX (UTC−6). */
+  cierra: Date.parse('2026-12-31T23:59:59-06:00'),
+  /** El bloque sigue unos días más para anunciar a los ganadores. */
+  ocultar: Date.parse('2027-01-11T06:00:00Z'),
 }
 
 function faltan(ms: number) {
@@ -47,7 +47,7 @@ const ActivacionNavidad: React.FC<{ activa: boolean }> = ({ activa }) => {
     <Reveal as="div" delay={300} className="nv-rifa nv-activacion mt-7">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="font-mono text-[11px] font-bold uppercase tracking-label text-goya-amber">
-          Activación navideña · del 17 al 21 de diciembre
+          Activación navideña · ampliada al 31 de diciembre
         </p>
         {estado && estado.inscritos > 0 && (
           <p className="font-mono text-[11px] uppercase tracking-label text-goya-paper/60">{estado.inscritos} participando</p>
@@ -73,7 +73,7 @@ const ActivacionNavidad: React.FC<{ activa: boolean }> = ({ activa }) => {
             ))}
           </div>
         ) : (
-          <p className="font-mono text-[11px] uppercase tracking-label text-goya-paper/70">Inscripciones cerradas · sorteo en curso</p>
+          <p className="font-mono text-[11px] uppercase tracking-label text-goya-paper/70">Inscripciones cerradas · sorteo en enero</p>
         )}
       </div>
 
@@ -82,7 +82,7 @@ const ActivacionNavidad: React.FC<{ activa: boolean }> = ({ activa }) => {
           <b className="text-goya-paper">1.</b> Abre tu cuenta de Bitget con el link de CriptoUNAM (si la abriste en el taller, ya la tienes).
         </li>
         <li>
-          <b className="text-goya-paper">2.</b> Haz tu primer trade de al menos <b className="text-goya-paper">20 USD</b> antes de que termine el lunes 21.
+          <b className="text-goya-paper">2.</b> Haz tu primer trade de al menos <b className="text-goya-paper">20 USD</b> antes de que termine el jueves 31.
         </li>
         <li>
           <b className="text-goya-paper">3.</b> Registra tu UID en criptounam.xyz/activacion para entrar al sorteo.
