@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useWallet } from '../context/WalletContext';
-import { isAdminWallet, ADMIN_PERMISSIONS, type AdminPermission } from '../constants/admin';
+import { ADMIN_PERMISSIONS, type AdminPermission } from '../constants/admin';
 import { apiFetch } from '../services/apiClient';
 
 /**
@@ -51,13 +51,7 @@ export const useAdmin = () => {
     };
   }, [isConnected, email, walletAddress]);
 
-  // La wallet sigue abriendo el panel de PUMA, donde el permiso real es
-  // on-chain (AccessControl) y la lista solo evita enseñar botones que la
-  // transacción rechazaría. Los paneles con datos personales no dependen de
-  // esto: su gate está en el servidor.
-  const isAdmin = isConnected
-    ? esOrganizador || (!!walletAddress && isAdminWallet(walletAddress))
-    : false;
+  const isAdmin = isConnected && esOrganizador;
 
   const hasPermission = (permission: AdminPermission): boolean => {
     if (!isAdmin) return false;

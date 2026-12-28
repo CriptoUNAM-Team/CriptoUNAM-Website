@@ -75,19 +75,11 @@ export const runDiagnostics = async () => {
     console.groupEnd()
   }
   
-  // 5. Verificar configuración de PUMA
-  console.group('💰 5. Configuración de PUMA Token')
-  console.log('Chain ID:', ENV_CONFIG.CHAIN_ID || '❌ No configurado')
-  console.log('RPC URL:', ENV_CONFIG.RPC_URL || '❌ No configurado')
-  console.log('Contract Address:', ENV_CONFIG.PUMA_TOKEN_ADDRESS || '❌ No configurado')
-  console.groupEnd()
-  
   console.groupEnd()
 
   return {
     supabaseConfigured: !!ENV_CONFIG.SUPABASE_URL && !!ENV_CONFIG.SUPABASE_ANON_KEY,
     supabaseConnected: !!supabase,
-    pumaConfigured: !!ENV_CONFIG.PUMA_TOKEN_ADDRESS,
   }
 }
 

@@ -15,7 +15,7 @@
  * Una sola función con `action`, como /api/email: el plan Hobby admite 12.
  *
  * Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY, RESEND_FROM_EMAIL,
- *      PRIVY_APP_ID, PRIVY_APP_SECRET, ADMIN_EMAILS / ADMIN_WALLETS (rifa)
+ *      PRIVY_APP_ID, PRIVY_APP_SECRET, ADMIN_EMAILS (rifa)
  *      BITGET_AFFILIATE_API_KEY, BITGET_AFFILIATE_SECRET, BITGET_AFFILIATE_PASSPHRASE (opcionales)
  */
 import { createHash, createHmac } from 'node:crypto'

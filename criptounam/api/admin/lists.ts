@@ -8,9 +8,7 @@
  * cuenta, wallets). Antes el panel las leía desde el navegador con la anon key
  * y policies `USING (true)`: cualquiera con la llave pública —que va dentro del
  * bundle— podía descargarlas enteras. Ahora solo salen por aquí, y solo para
- * quien esté en `ADMIN_EMAILS` (organizadores, que entran por correo) o en
- * `ADMIN_WALLETS` (el panel de PUMA, donde el admin se identifica con wallet
- * porque los permisos de recompensas y drops son roles on-chain).
+ * quien esté en `ADMIN_EMAILS` (organizadores, que entran por correo).
  *
  * `list=perfil` existe para que el navegador no tenga que llevar la allowlist:
  * pregunta si la sesión es de organizador y el servidor responde sí o no. Va en
@@ -18,7 +16,7 @@
  * admite 12 funciones y ya vamos por 11.
  *
  * Env: PRIVY_APP_ID, PRIVY_APP_SECRET, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY,
- *      ADMIN_EMAILS (o HACKATHON_ADMIN_EMAILS), ADMIN_WALLETS
+ *      ADMIN_EMAILS (o HACKATHON_ADMIN_EMAILS)
  */
 import { authenticate, isAdmin } from '../_lib/privy.js'
 import { getSupabaseAdmin } from '../_lib/supabase.js'

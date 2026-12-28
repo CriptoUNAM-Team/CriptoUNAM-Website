@@ -174,8 +174,8 @@ const Cursos = () => {
               delay={260}
               className="mt-5 max-w-xl text-sm leading-relaxed text-slate-400"
             >
-              Aprende blockchain con contenido hecho por la comunidad. Cada curso
-              te da una credencial NFT soulbound on-chain al completarlo.
+              Aprende blockchain con contenido hecho por la comunidad. Avanza a
+              tu ritmo: tu progreso queda guardado.
             </Reveal>
           </div>
 

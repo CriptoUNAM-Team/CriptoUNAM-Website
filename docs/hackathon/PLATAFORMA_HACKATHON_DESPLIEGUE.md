@@ -53,14 +53,11 @@ Van en el proyecto de Vercel (Production **y** Preview), **sin** prefijo
 | `SUPABASE_SERVICE_ROLE_KEY` | Escritura saltándose RLS | todos |
 | `HACKATHON_ADMIN_EMAILS` | Allowlist de organizadores, separada por comas | `hackathon/admin`, `admin/lists` |
 | `ADMIN_EMAILS` | Alias de la anterior, si se prefiere separar | `admin/lists` |
-| `ADMIN_WALLETS` | Wallets de administración, separadas por comas | `admin/lists`, `hackathon/admin` |
 | `ALLOWED_ORIGINS` | Orígenes extra permitidos por CORS (opcional) | todos |
 | `MINTER_PRIVATE_KEY` | Firma el mint del certificado y la recompensa | `courses/auto-certificate`, `courses/payment` |
 | `AVAX_RPC_URL` | RPC de Avalanche | ídem |
 | `BADGES_CONTRACT` | Dirección de CriptoUNAMBadges | `courses/auto-certificate` |
-| `PUMA_TOKEN` | Dirección de PUMAToken | ídem |
 | `BADGES_METADATA_BASE` | Base de la metadata del badge | ídem |
-| `CERT_PUMA_REWARD` | PUMA a entregar al certificar (opcional) | ídem |
 
 ### La regla del prefijo `VITE_`
 
@@ -72,9 +69,8 @@ secreto. Dos consecuencias que ya nos tocaron:
   organizadores estaban dentro del bundle publicado. No abría el panel (el
   servidor manda), pero decía a quién había que suplantar para entrar. La
   allowlist vive ahora solo en `ADMIN_EMAILS`, y el navegador pregunta por
-  `GET /api/admin/lists?list=perfil`. Ese endpoint acepta las dos identidades:
-  correo para los organizadores del hackathon y wallet (`ADMIN_WALLETS`) para el
-  panel de recompensas, donde el permiso real es un rol on-chain.
+  `GET /api/admin/lists?list=perfil`.
+  Solo se entra por correo; ninguna wallet da permisos.
 * **`VITE_TELEGRAM_BOT_TOKEN` debe quedarse vacía.** El código que la lee corre
   en el navegador (`src/api/telegram.ts`), así que rellenarla publica el token
   del bot. Hoy está vacía: por eso los avisos a Telegram no salen. Arreglarlo es

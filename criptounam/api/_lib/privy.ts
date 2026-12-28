@@ -90,11 +90,12 @@ export async function authenticate(
 /**
  * Exige que la wallet que manda el cliente sea de verdad suya.
  *
- * Sin esto, cualquiera podría pedir el certificado (y la recompensa en PUMA)
+ * Sin esto, cualquiera podría pedir el certificado
  * de la wallet de otra persona con solo escribir su dirección en el body.
  */
 export function assertWalletOwned(user: AuthedUser, wallet: string): void {
   const target = wallet.toLowerCase()
+  if (WALLETS_RETIRADAS.includes(target)) throw new HttpError(403, 'Esa wallet está retirada')
   if (!user.wallets.includes(target)) {
     throw new HttpError(403, 'Esa wallet no está enlazada a tu cuenta')
   }
@@ -113,30 +114,19 @@ export function isAdminEmail(email: string | null): boolean {
 }
 
 /**
- * Wallets de administración (`ADMIN_WALLETS`, coma-separado).
- *
- * El panel de PUMA existe para repartir recompensas y drops, y ahí la identidad
- * del admin es la wallet: los permisos que cuentan son los roles on-chain
- * (AccessControl), no un correo. Si la API solo mirara `ADMIN_EMAILS`, quien
- * entra con wallet vería el panel y recibiría 403 al pedir los datos.
+ * Wallets que el proyecto dejó de usar. No dan acceso a nada, y una cuenta que
+ * las tenga enlazadas tampoco puede entrar como organizador: con ellas se puede
+ * iniciar sesión en esa cuenta aunque el correo sea de un organizador.
  */
-export function adminWallets(): string[] {
-  return (process.env.ADMIN_WALLETS || '')
-    .split(',')
-    .map((w) => w.trim().toLowerCase())
-    .filter(Boolean)
+const WALLETS_RETIRADAS = ['0x04bef5bf293bb01d4946dbcfaaec9a5140316217']
+
+export function tieneWalletRetirada(user: AuthedUser): boolean {
+  return user.wallets.some((w) => WALLETS_RETIRADAS.includes(w))
 }
 
-/** True si alguna de las wallets enlazadas a la cuenta está en la allowlist. */
-export function isAdminWallet(user: AuthedUser): boolean {
-  const permitidas = adminWallets()
-  if (permitidas.length === 0) return false
-  return user.wallets.some((w) => permitidas.includes(w))
-}
-
-/** Organizador por correo o wallet: las dos vías valen. */
+/** Organizador: solo por correo. Las wallets ya no dan permisos en la API. */
 export function isAdmin(user: AuthedUser): boolean {
-  return isAdminEmail(user.email) || isAdminWallet(user)
+  return isAdminEmail(user.email) && !tieneWalletRetirada(user)
 }
 
 /**
@@ -159,9 +149,12 @@ export async function cuentaDePrivy(privyId: string): Promise<{ email: string | 
   return { email: await correoDePrivy(privyId).catch(() => null), creada: creada && !isNaN(+creada) ? creada : null }
 }
 
-/** Verifica token + perfil y exige estar en alguna de las dos allowlists. */
+/** Verifica token + perfil y exige estar en la allowlist de correos. */
 export async function requireAdmin(req: any): Promise<AuthedUser> {
   const user = await authenticate(req, { withProfile: true })
+  if (isAdminEmail(user.email) && tieneWalletRetirada(user)) {
+    throw new HttpError(403, 'Tu cuenta tiene enlazada una wallet retirada. Desenlázala para recuperar el acceso.')
+  }
   if (!isAdmin(user)) {
     throw new HttpError(403, 'Acceso restringido a organizadores')
   }

@@ -1,5 +1,8 @@
 # CriptoUNAM
 
+> **Estado (dic 2026):** recompensas, pagos en $PUMA y emisión de certificados están retirados del sitio hasta desplegar
+> los contratos nuevos. Lo que sigue sobre PUMA v2, Drops y roles en Fuji es histórico.
+
 Sitio web y plataforma educativa Web3 de CriptoUNAM. Construido con **Vite + React + TypeScript**, integrado con **Avalanche C-Chain** (mainnet) / **Fuji** (testnet) vía **wagmi + viem + Reown AppKit**, persistencia en **Supabase**, y stack de contratos propios en Solidity (Foundry).
 
 - **Documentación:** [docs/](../docs/)

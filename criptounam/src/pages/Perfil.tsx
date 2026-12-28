@@ -721,7 +721,7 @@ const Perfil: React.FC = () => {
                         {completo ? (
                           <>
                             <FontAwesomeIcon icon={faAward} />
-                            Ver certificado NFT
+                            Repasar curso
                           </>
                         ) : (
                           <>
@@ -798,7 +798,7 @@ const Perfil: React.FC = () => {
                 style={{ fontSize: '2rem', color: '#94a3b8', marginBottom: '0.75rem' }}
               />
               <p style={{ color: '#cbd5e1', marginBottom: '1rem' }}>
-                Aún no tienes credenciales. Termina un curso y tu certificado aparecerá aquí.
+                Aún no tienes credenciales. Estamos renovando los certificados; tu avance en los cursos sí queda guardado.
               </p>
               <Link to="/cursos" className="puma-btn puma-btn--gold">
                 <FontAwesomeIcon icon={faGraduationCap} />
@@ -939,7 +939,7 @@ const Perfil: React.FC = () => {
               {
                 icon: faGraduationCap,
                 title: 'Continuar cursos',
-                desc: 'Termínalos para tu certificado NFT.',
+                desc: 'Retoma donde te quedaste.',
                 to: '/cursos',
                 gradient: 'linear-gradient(135deg, #a78bfa, #7c3aed)',
               },

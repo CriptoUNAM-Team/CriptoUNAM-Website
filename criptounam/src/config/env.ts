@@ -44,24 +44,14 @@ export const ENV_CONFIG = {
   EMAIL_TEMPLATE_NEWSLETTER: 'newsletter_template',
   EMAIL_TEMPLATE_NOTIFICATION: 'notification_template',
 
-  // Fallbacks = set v2 desplegado en Avalanche Fuji (43113). Son contratos públicos
-  // de testnet (no secretos), así que sirven de default cuando Vercel/entorno no
-  // define las VITE_*. Para mainnet, sobreescribir con las env vars correspondientes.
-  PUMA_TOKEN_ADDRESS:
-    str(import.meta.env.VITE_PUMA_TOKEN_ADDRESS) || '0xF5F8b95cA7708f092a6D70751A4BE1545472Ee1F',
+  // Credenciales ya emitidas (Avalanche Fuji, 43113). Solo se leen para mostrarlas
+  // en el perfil; no hay emisión hasta desplegar los contratos nuevos.
   BADGES_CONTRACT_ADDRESS:
     str(import.meta.env.VITE_BADGES_CONTRACT_ADDRESS) || '0x44F13D4ECd24515beFB64924A7483E2C0Fb768b2',
-  DROPS_CONTRACT_ADDRESS:
-    str(import.meta.env.VITE_DROPS_CONTRACT_ADDRESS) || '0x98BfbdBfE5626c391f56B324b01B00f310A70370',
   /** Endpoint serverless que firma mints del Badge desde la wallet MINTER. Vacío = no disponible. */
   BADGES_CLAIM_ENDPOINT: str(import.meta.env.VITE_BADGES_CLAIM_ENDPOINT),
   /** Base URL para metadata IPFS/HTTP de los badges (ej. ipfs://CID/ o https://criptounam.xyz/badges/). */
   BADGES_METADATA_BASE: str(import.meta.env.VITE_BADGES_METADATA_BASE),
-  /** Endpoint serverless que ejecuta burnReward para confirmar pago de curso en PUMA. */
-  /** @deprecated La UI lista todas las misiones desde el contrato; puedes dejar vacío. */
-  PUMA_WELCOME_MISSION_ID: str(import.meta.env.VITE_PUMA_WELCOME_MISSION_ID),
-  PUMA_TOKEN_DECIMALS: num(import.meta.env.VITE_PUMA_TOKEN_DECIMALS, 18),
-  PUMA_REWARD_RATE: num(import.meta.env.VITE_PUMA_REWARD_RATE, 100),
 
   LIKE_COOLDOWN: num(import.meta.env.VITE_LIKE_COOLDOWN, 5000),
   MAX_LIKES_PER_USER: num(import.meta.env.VITE_MAX_LIKES_PER_USER, 100),

@@ -92,8 +92,7 @@ const CourseEnrollPreview: React.FC<Props> = ({
       totalCapitulos > 0 ? ` en ${totalCapitulos} capítulos` : ''
     }`,
     'Cuestionarios al final de cada lección',
-    'Certificado NFT soulbound on-chain al completar',
-    'Acceso de por vida — el curso vive en tu wallet',
+    'Acceso de por vida — el curso queda en tu cuenta',
   ]
   if (curso.examenFinal && curso.examenFinal.length > 0) {
     incluye.splice(2, 0, `Examen final de ${curso.examenFinal.length} preguntas`)
@@ -434,8 +433,7 @@ const CourseEnrollPreview: React.FC<Props> = ({
                 lineHeight: 1.55,
               }}
             >
-              Solo necesitamos tu nombre y correo para emitir tu certificado al completar el
-              curso.
+              Solo necesitamos tu nombre y correo para guardar tu avance.
             </p>
 
             <form onSubmit={handleConfirmar}>
@@ -572,7 +570,7 @@ const CourseEnrollPreview: React.FC<Props> = ({
                 }}
               >
                 <FontAwesomeIcon icon={faShieldHalved} style={{ marginRight: 6 }} />
-                Sin firma ni wallet. Solo usamos tu nombre y correo para emitir tu certificado y
+                Sin firma ni wallet. Solo usamos tu nombre y correo para guardar tu avance y
                 recordar tus próximas inscripciones.
               </p>
             </form>

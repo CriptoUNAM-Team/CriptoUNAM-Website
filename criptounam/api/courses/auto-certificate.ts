@@ -13,6 +13,7 @@
  *   4. Registra en curso_certificados con tokenId y txHash.
  *
  * Variables de entorno (configurar en Vercel, NUNCA con prefijo VITE_):
+ *   CERTIFICADOS_ACTIVOS      — "si" para emitir; sin ella, el endpoint responde 503
  *   MINTER_PRIVATE_KEY        — wallet con MINTER_ROLE (Badges)
  *   AVAX_RPC_URL              — RPC de Avalanche C-Chain (ej. https://api.avax.network/ext/bc/C/rpc)
  *   BADGES_CONTRACT           — dirección de CriptoUNAMBadges
@@ -77,6 +78,11 @@ export default async function handler(req: any, res: any) {
   if (req.method === 'OPTIONS') return res.status(200).end()
   if (req.method !== 'POST') {
     return jsonError(res, 405, 'Method not allowed')
+  }
+
+  // Emisión en pausa hasta desplegar los contratos nuevos.
+  if (process.env.CERTIFICADOS_ACTIVOS !== 'si') {
+    return jsonError(res, 503, 'La emisión de certificados está en pausa')
   }
 
   // ---- 0. parse body ----

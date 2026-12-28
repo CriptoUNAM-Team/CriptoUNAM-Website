@@ -24,7 +24,7 @@ const NewsletterEntry = lazy(() => import('./pages/NewsletterEntry'))
 const Eventos = lazy(() => import('./pages/Eventos'))
 const ProyectosDestacados = lazy(() => import('./pages/ProyectosDestacados'))
 const YearInReview = lazy(() => import('./pages/YearInReview'))
-const AdminPuma = lazy(() => import('./pages/AdminPuma'))
+const AdminSuscripciones = lazy(() => import('./pages/AdminSuscripciones'))
 const AdminNewsletter = lazy(() => import('./pages/AdminNewsletter'))
 const Juegos = lazy(() => import('./pages/Juegos'))
 const HackathonLanding = lazy(() => import('./pages/hackathon/HackathonLanding'))
@@ -102,7 +102,8 @@ const AppContent = () => {
           <Route path="/recompensas/misiones" element={<Navigate to="/perfil" replace />} />
           <Route path="/misiones" element={<Navigate to="/perfil" replace />} />
           <Route path="/embajadores" element={<Navigate to="/perfil" replace />} />
-          <Route path="/admin/puma" element={<AdminPuma />} />
+          <Route path="/admin/suscripciones" element={<AdminSuscripciones />} />
+          <Route path="/admin/puma" element={<Navigate to="/admin/suscripciones" replace />} />
           <Route path="/admin/newsletter" element={<AdminNewsletter />} />
           <Route path="/claim" element={<Navigate to="/perfil" replace />} />
           <Route path="/claim/:kindSlug" element={<Navigate to="/perfil" replace />} />

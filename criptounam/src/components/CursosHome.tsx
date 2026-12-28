@@ -113,7 +113,7 @@ const CursosHome: React.FC = () => (
     <div className="mt-10 flex flex-col items-center justify-between gap-6 border-t border-goya-amber/20 pt-8 sm:flex-row">
       <p className="m-0 inline-flex items-center gap-3 text-sm text-slate-300">
         <Award size={18} aria-hidden="true" className="shrink-0 text-goya-amber" />
-        Al terminar cada curso recibes tu certificado on-chain.
+        Avanza a tu ritmo: tu progreso queda guardado en tu perfil.
       </p>
       <Link
         to="/cursos"

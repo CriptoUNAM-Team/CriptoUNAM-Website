@@ -1052,7 +1052,7 @@ const RegistroCurso = () => {
                       }}
                     >
                       {examenAprobado
-                        ? 'Ya demostraste comprensión global del curso. Puedes reclamar tu certificado NFT.'
+                        ? 'Ya demostraste comprensión global del curso.'
                         : 'Pon a prueba lo que aprendiste con 10 preguntas que cruzan todo el curso. Necesitas 8 de 10 para aprobar; las opciones cambian de orden cada intento.'}
                     </p>
                   </div>

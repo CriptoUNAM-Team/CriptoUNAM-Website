@@ -30,8 +30,8 @@ interface EtapaRuta {
 const ETAPAS_RUTA: EtapaRuta[] = [
   {
     verbo: 'Aprende',
-    titulo: 'Cursos gratuitos',
-    cuerpo: 'Blockchain, Solidity, DeFi y NFTs desde cero. Sin costo y con certificado on-chain al terminar.',
+    titulo: 'Cursos',
+    cuerpo: 'Blockchain, Solidity, DeFi y NFTs desde cero. A tu ritmo y hechos por la comunidad.',
     etiqueta: 'Cursos · desde cero',
     to: '/cursos',
     cta: 'Ver cursos',
@@ -53,10 +53,10 @@ const ETAPAS_RUTA: EtapaRuta[] = [
     cta: 'Ver ganadores',
   },
   {
-    verbo: 'Gana',
-    titulo: 'Certificados',
-    cuerpo: 'Cada curso que terminas queda como certificado on-chain, a tu nombre y en tu perfil.',
-    etiqueta: 'Certificados · on-chain',
+    verbo: 'Avanza',
+    titulo: 'Tu perfil',
+    cuerpo: 'Tus cursos, tus eventos y tu equipo de hackathon, en un solo lugar.',
+    etiqueta: 'Perfil · tu avance',
     to: '/perfil',
     cta: 'Ver mi perfil',
   },

@@ -1,4 +1,4 @@
-> ⚠️ **Histórico.** Describe el backend Express de `pinata-backend/`, que ya se borró del repo (sigue en el historial de git). Hoy los permisos de admin viven en `criptounam/api/_lib/privy.ts` (`ADMIN_EMAILS` / `ADMIN_WALLETS`) y en los roles on-chain.
+> ⚠️ **Histórico.** Describe el backend Express de `pinata-backend/`, que ya se borró del repo (sigue en el historial de git). Hoy los permisos de admin viven en `criptounam/api/_lib/privy.ts` (`ADMIN_EMAILS`); ninguna wallet da permisos.
 
 # Sistema de Administración - CriptoUNAM
 
@@ -35,7 +35,7 @@ Las wallets autorizadas se configuran en:
 ```typescript
 // Frontend
 export const ADMIN_WALLETS = [
-  '0x04BEf5bF293BB01d4946dBCfaaeC9a5140316217'.toLowerCase(),
+  '0x…'.toLowerCase(),
   // Agregar más wallets aquí
 ];
 ```
@@ -43,7 +43,7 @@ export const ADMIN_WALLETS = [
 ```javascript
 // Backend
 const ADMIN_WALLETS = [
-  '0x04BEf5bF293BB01d4946dBCfaaeC9a5140316217'.toLowerCase(),
+  '0x…'.toLowerCase(),
   // Agregar más wallets aquí
 ];
 ```

@@ -187,7 +187,7 @@ export function bienvenidaCuenta(opts: { suscribirUrl?: string }): Plantilla {
     <p>Ya tienes cuenta en la comunidad blockchain de la UNAM. Con ella guardas tu progreso y tus certificados en un solo lugar.</p>
     <p style="color:${PAPER};font-weight:bold;margin:22px 0 4px">Por dónde empezar</p>
     ${pasos([
-      `${enlace('/cursos', 'Cursos')}: aprende desde cero y obtén tu certificado on-chain al terminar.`,
+      `${enlace('/cursos', 'Cursos')}: aprende desde cero, a tu ritmo.`,
       `${enlace('/eventos', 'Eventos')}: talleres, charlas y hackathones en CU y en línea.`,
       `${enlace('/perfil', 'Tu perfil')}: revisa tu avance y tus certificados.`,
     ])}
