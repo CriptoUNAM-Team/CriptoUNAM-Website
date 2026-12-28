@@ -184,12 +184,11 @@ export function bienvenidaCuenta(opts: { suscribirUrl?: string }): Plantilla {
   const cuerpo = `
     ${etiqueta('CUENTA CREADA')}
     <h2 style="color:${PAPER};margin:0 0 16px;font-size:26px">Bienvenido a CriptoUNAM</h2>
-    <p>Ya tienes cuenta en la comunidad blockchain de la UNAM. Con ella guardas tu progreso, tus certificados y tus recompensas en un solo lugar.</p>
+    <p>Ya tienes cuenta en la comunidad blockchain de la UNAM. Con ella guardas tu progreso y tus certificados en un solo lugar.</p>
     <p style="color:${PAPER};font-weight:bold;margin:22px 0 4px">Por dónde empezar</p>
     ${pasos([
       `${enlace('/cursos', 'Cursos')}: aprende desde cero y obtén tu certificado on-chain al terminar.`,
       `${enlace('/eventos', 'Eventos')}: talleres, charlas y hackathones en CU y en línea.`,
-      `${enlace('/recompensas', 'Recompensas')}: completa misiones y gana $PUMA.`,
       `${enlace('/perfil', 'Tu perfil')}: revisa tu avance y tus certificados.`,
     ])}
     ${
@@ -208,7 +207,7 @@ export function bienvenidaCuenta(opts: { suscribirUrl?: string }): Plantilla {
     html: layout({
       titulo: subject,
       cuerpo,
-      previa: 'Cursos, eventos, recompensas en $PUMA y tu perfil en un solo lugar',
+      previa: 'Cursos, eventos y tu perfil en un solo lugar',
       encabezado: cabecera('bienvenida', 'Bienvenido a CriptoUNAM'),
     }),
     text: [
@@ -217,8 +216,7 @@ export function bienvenidaCuenta(opts: { suscribirUrl?: string }): Plantilla {
       'Por dónde empezar:',
       `1. Cursos: ${base}/cursos`,
       `2. Eventos: ${base}/eventos`,
-      `3. Recompensas: ${base}/recompensas`,
-      `4. Tu perfil: ${base}/perfil`,
+      `3. Tu perfil: ${base}/perfil`,
       ...(opts.suscribirUrl ? ['', `Newsletter semanal (opcional): ${opts.suscribirUrl}`] : []),
       '',
       SEGURIDAD_TXT,

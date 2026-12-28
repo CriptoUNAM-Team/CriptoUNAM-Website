@@ -259,9 +259,9 @@ const AdminPuma: React.FC = () => {
       >
         {/* breadcrumb */}
         <div className="puma-fade-in" style={{ marginBottom: '1rem' }}>
-          <Link to="/recompensas" className="puma-breadcrumb">
+          <Link to="/perfil" className="puma-breadcrumb">
             <FontAwesomeIcon icon={faArrowLeft} />
-            Recompensas
+            Mi perfil
           </Link>
         </div>
 

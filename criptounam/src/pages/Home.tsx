@@ -62,17 +62,17 @@ import axios from "axios";
 import ProjectCard from "../components/ProjectCard";
 import StatsSection from "../components/StatsSection";
 import EventsCarousel from "../components/EventsCarousel";
-import { eventosData, eventosLumaPresenciales } from "../data/eventosData";
 import { fotosComunidadLanding } from "../data/fotosComunidadLanding";
 import { proyectosHacksData } from "../data/proyectosHacksData";
 import ProyectosInsignia from "../components/ProyectosInsignia";
-import { cursosData } from "../constants/cursosData";
 import Reveal from "../components/Reveal";
 import Seccion from "../components/goya/Seccion";
+import FotosRotativas from "../components/goya/FotosRotativas";
+import { FOTOS_GOYA_PORTADA } from "../data/fotosGoya";
 import Multitud from "../components/goya/Multitud";
 import Caminantes from "../components/goya/Caminantes";
-import CampusScroll from "../components/CampusScroll";
-import PumaToken from "../components/PumaToken";
+import CampusCU from "../components/CampusCU";
+import CursosHome from "../components/CursosHome";
 import BitacoraEventos from "../components/BitacoraEventos";
 import RutaBuilder from "../components/RutaBuilder";
 import CifraViva from "../components/CifraViva";
@@ -83,7 +83,6 @@ import FranjaAliados from "../components/FranjaAliados";
 import LoQueHacemos from "../components/LoQueHacemos";
 import EventoBitgetNavidad from "../components/navidad/EventoBitgetNavidad";
 import CuentaBitget from "../components/CuentaBitget";
-import PumasPixel from "../components/navidad/PumasPixel";
 
 interface RegistrationForm {
   nombre: string;
@@ -519,46 +518,7 @@ const Home = () => {
   >([]);
   const [networkName, setNetworkName] = useState<string>("");
   const [networkLogo, setNetworkLogo] = useState<string>("");
-  const [cursosHome, setCursosHome] = useState<any[]>([]);
-  const [eventosHome, setEventosHome] = useState<any[]>([]);
   const [newslettersHome, setNewslettersHome] = useState<any[]>([]);
-  // Evento próximo destacado: Goya Hack en la Facultad de Ingeniería.
-  // Nombre, fechas y duración salen de HACKATHON_INFO: escritas a mano, la
-  // fecha se quedó en "21 - 24" cuando el evento pasó a ser del 22 al 26.
-  const hackathonUnamHome = {
-    id: "hackathon-unam-home",
-    title: `${HACKATHON_INFO.brand} · Facultad de Ingeniería`,
-    date: `${FECHAS_CARTEL.rango} Septiembre, 2026`,
-    time: HACKATHON_INFO.event,
-    location: "Facultad de Ingeniería UNAM · CDMX",
-    image: "/images/semanadie/sponsorship/hackathon-unamxhacks.png",
-    description:
-      HACKATHON_INFO.finalizado
-        ? "Hackathon finalizado. Conoce a los ganadores de cada track y los proyectos entregados."
-        : `${HACKATHON_INFO.horas} horas construyendo con IA, blockchain e impacto social en la Facultad de Ingeniería. ¡Premios y aceleración!`,
-    isUpcoming: !HACKATHON_INFO.finalizado,
-  };
-  // Eventos: primero de eventosData (con imagen), si no hay, solo compufest[1] desde Luma en el carrusel del home
-  const eventosLumaHome = eventosLumaPresenciales.filter(
-    (e) => e.id === "luma-compufest-1",
-  );
-  const eventosCarousel = [
-    hackathonUnamHome,
-    ...(eventosData.filter((e) => e.isUpcoming).length > 0
-      ? eventosData.filter((e) => e.isUpcoming).slice(0, 3)
-      : eventosLumaHome.map((e) => ({
-          id: e.id,
-          title: e.title,
-          date: "Próximamente",
-          time: "",
-          location: "Ver evento en Luma",
-          image: "/images/LogosCriptounam2.svg",
-          description: e.description || "",
-          isUpcoming: true,
-          lumaEventId: e.lumaEventId,
-        }))),
-  ];
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -1032,23 +992,6 @@ const Home = () => {
   ];
 
   useEffect(() => {
-    const fetchCursosYEventos = async () => {
-      try {
-        // Temporalmente deshabilitado para evitar errores de CORS
-        // const cursosRes = await axios.get<any[]>(API_ENDPOINTS.CURSOS);
-        // setCursosHome(Array.isArray(cursosRes.data) ? cursosRes.data.slice(0, 4) : []);
-        // const eventosRes = await axios.get<any[]>(API_ENDPOINTS.EVENTOS);
-        // setEventosHome(Array.isArray(eventosRes.data) ? eventosRes.data.filter((e:any)=>e.tipo==='proximo').slice(0, 4) : []);
-
-        // Datos de ejemplo para evitar errores
-        setCursosHome([]);
-        setEventosHome([]);
-      } catch (e) {
-        setCursosHome([]);
-        setEventosHome([]);
-      }
-    };
-
     const fetchNewsletters = () => {
       // Ordenar por fecha (más recientes primero) y tomar las 3 primeras
       const MESES_ES: Record<string, number> = {
@@ -1086,15 +1029,10 @@ const Home = () => {
       setNewslettersHome(ordenadas);
     };
 
-    fetchCursosYEventos();
     fetchNewsletters();
   }, []);
 
 
-  const cursosVisibles = (cursosHome.length > 0 ? cursosHome : cursosData).slice(
-    0,
-    3,
-  );
   const noticiasVisibles = newslettersHome.slice(0, 3);
   // Los insignia (SEYF y UTONOMA) van en su propia ficha grande, arriba.
   const startupsVisibles = proyectosHacksData.filter((p) => !p.insignia).slice(0, 4);
@@ -1208,6 +1146,10 @@ const Home = () => {
               </Reveal>
             </div>
 
+            <FotosRotativas
+              fotos={FOTOS_GOYA_PORTADA}
+              className="aspect-[4/3] w-full lg:w-[52%] lg:shrink-0"
+            />
           </div>
         </div>
       </section>
@@ -1230,19 +1172,9 @@ const Home = () => {
       <RutaBuilder />
 
       {/* ==================================================================
-          CAMPUS — el workspace pixel-art, sala por sala (sección fija).
+          CAMPUS — Ciudad Universitaria en pixel art, solo la imagen.
           ================================================================== */}
-      <CampusScroll />
-
-      {/* ==================================================================
-          TOKEN $PUMA — lo que se gana en el campus y en la comunidad.
-          ================================================================== */}
-      <PumaToken />
-
-      {/* ==================================================================
-          LA MANADA — pumas pixel-art alrededor del emblema.
-          ================================================================== */}
-      <PumasPixel />
+      <CampusCU />
 
       {/* ==================================================================
           LOGROS
@@ -1283,136 +1215,9 @@ const Home = () => {
       </Seccion>
 
       {/* ==================================================================
-          CURSOS
+          CURSOS — ruta de tres pasos y un curso por red.
           ================================================================== */}
-      <Seccion
-        centrado
-        rotulo="Cursos"
-        titulo="Empieza por aquí"
-        intro="Cursos completos y gratuitos, con certificado on-chain al terminar."
-      >
-        <div className="grid gap-5 md:grid-cols-3">
-          {cursosVisibles.map((c: any, i: number) => (
-            <Reveal
-              key={c.id ?? c.titulo}
-              as="article"
-              delay={180 + i * 110}
-              className="goya-panel goya-panel-hover h-full"
-            >
-              <div className="flex h-full flex-col">
-                <div className="relative h-40 overflow-hidden">
-                  <img
-                    src={c.imagen}
-                    alt={c.titulo}
-                    loading="lazy"
-                    className="h-full w-full object-cover opacity-60 transition-opacity duration-500 hover:opacity-85"
-                  />
-                  <div
-                    className="pointer-events-none absolute inset-0"
-                    style={{
-                      background:
-                        "linear-gradient(to top, rgba(4,7,14,0.96) 10%, rgba(4,7,14,0.35) 60%, transparent 100%)",
-                    }}
-                    aria-hidden="true"
-                  />
-                  {c.nivel && (
-                    <span className="absolute left-4 top-4 bg-goya-amber px-2.5 py-1 font-mono text-[9px] font-bold uppercase tracking-label text-goya-void">
-                      {c.nivel}
-                    </span>
-                  )}
-                </div>
-
-                <div className="flex flex-1 flex-col p-6">
-                  <h3 className="font-display text-lg uppercase leading-tight tracking-wide text-goya-paper">
-                    {c.titulo}
-                  </h3>
-                  <p className="mt-3 flex-1 text-sm leading-relaxed text-slate-400">
-                    {c.descripcion}
-                  </p>
-                  <div className="mt-5 flex items-center justify-between gap-3 border-t border-goya-amber/15 pt-4">
-                    <span className="font-mono text-[10px] uppercase tracking-label text-slate-500">
-                      {c.duracion ?? "A tu ritmo"}
-                    </span>
-                    <span className="font-mono text-[10px] font-bold uppercase tracking-label text-goya-amber">
-                      {c.precio === 0 ? "Gratis" : `${c.precioPuma} $PUMA`}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-
-        <Reveal as="div" delay={420} className="mt-12 flex justify-center">
-          <Link
-            to="/cursos"
-            className="goya-cut inline-flex items-center gap-2 border border-goya-amber/40 px-6 py-3 font-mono text-[11px] uppercase tracking-label text-goya-paper no-underline transition-colors duration-300 hover:border-goya-amber hover:text-goya-amber"
-            style={{ ["--cut" as string]: "9px" }}
-          >
-            Ver todos los cursos
-          </Link>
-        </Reveal>
-      </Seccion>
-
-      {/* ==================================================================
-          EVENTOS
-          ================================================================== */}
-      <Seccion
-        centrado
-        rotulo="Agenda"
-        titulo="Próximos eventos"
-        intro="Meetups, talleres y sesiones presenciales. La mayoría en Ciudad Universitaria."
-      >
-        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {eventosCarousel.slice(0, 3).map((e: any, i: number) => (
-            <Reveal
-              key={e.id}
-              as="article"
-              delay={180 + i * 110}
-              className="goya-panel goya-panel-hover h-full"
-            >
-              <div className="relative flex min-h-[280px] flex-col justify-end overflow-hidden">
-                <img
-                  src={e.image}
-                  alt={e.title}
-                  loading="lazy"
-                  className="absolute inset-0 h-full w-full object-cover opacity-45 grayscale transition-all duration-500 hover:opacity-70 hover:grayscale-0"
-                />
-                <div
-                  className="pointer-events-none absolute inset-0"
-                  style={{
-                    background:
-                      "linear-gradient(to top, rgba(4,7,14,0.97) 14%, rgba(4,7,14,0.6) 52%, rgba(17,36,65,0.2) 100%)",
-                  }}
-                  aria-hidden="true"
-                />
-                <div className="relative p-6">
-                  <span className="font-mono text-[10px] uppercase tracking-label text-goya-amber">
-                    {e.date}
-                    {e.time ? ` · ${e.time}` : ""}
-                  </span>
-                  <h3 className="mt-2 font-display text-base uppercase leading-tight tracking-wide text-goya-paper">
-                    {e.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-400">
-                    {e.location}
-                  </p>
-                </div>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-
-        <Reveal as="div" delay={420} className="mt-12 flex justify-center">
-          <Link
-            to="/eventos"
-            className="goya-cut inline-flex items-center gap-2 border border-goya-amber/40 px-6 py-3 font-mono text-[11px] uppercase tracking-label text-goya-paper no-underline transition-colors duration-300 hover:border-goya-amber hover:text-goya-amber"
-            style={{ ["--cut" as string]: "9px" }}
-          >
-            Ver todos los eventos
-          </Link>
-        </Reveal>
-      </Seccion>
+      <CursosHome />
 
       {/* ==================================================================
           STARTUPS
@@ -1633,7 +1438,9 @@ const Home = () => {
                 </div>
                 <div className="flex flex-1 flex-col p-6">
                   <span className="font-mono text-[10px] uppercase tracking-label text-goya-amber">
-                    {n.fecha}
+                    {/^\d{4}-\d{2}-\d{2}$/.test(n.fecha)
+                      ? new Date(`${n.fecha}T12:00:00`).toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" })
+                      : n.fecha}
                   </span>
                   <h3 className="mt-2 flex-1 font-display text-base uppercase leading-tight tracking-wide text-goya-paper">
                     {n.titulo}

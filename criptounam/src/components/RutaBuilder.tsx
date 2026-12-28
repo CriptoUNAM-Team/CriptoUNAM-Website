@@ -54,11 +54,11 @@ const ETAPAS_RUTA: EtapaRuta[] = [
   },
   {
     verbo: 'Gana',
-    titulo: 'Recompensas $PUMA',
-    cuerpo: 'Misiones, sesiones y hackathones pagan en $PUMA. Canjéalo por cursos premium y acceso a eventos.',
-    etiqueta: '$PUMA · Avalanche',
-    to: '/recompensas',
-    cta: 'Gana $PUMA',
+    titulo: 'Certificados',
+    cuerpo: 'Cada curso que terminas queda como certificado on-chain, a tu nombre y en tu perfil.',
+    etiqueta: 'Certificados · on-chain',
+    to: '/perfil',
+    cta: 'Ver mi perfil',
   },
   {
     verbo: 'Lanza',
@@ -308,7 +308,7 @@ const Escena: React.FC<{ paso: number; avance: RefObject<number> }> = ({ paso, a
           <rect x="120" y="100" width="360" height="280" fill="none" stroke={PAPEL} strokeOpacity="0.25" strokeDasharray="6 6" />
         </g>
 
-        {/* 4 · Gana: la moneda $PUMA en órbita */}
+        {/* 4 · Gana: una moneda en órbita */}
         <g transform={en(3)} style={capa(3)}>
           <circle cx={CENTRO[0]} cy={CENTRO[1]} r="120" fill={`url(#h${id})`} />
           <g className="ruta-orbita" style={{ transformOrigin: `${CENTRO[0]}px ${CENTRO[1]}px` }}>

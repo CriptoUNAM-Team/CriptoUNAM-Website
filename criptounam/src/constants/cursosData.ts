@@ -42,8 +42,6 @@ export interface Curso {
   imagen: string;
   descripcion: string;
   precio: number;
-  /** Precio del curso en $PUMA. Si es undefined o 0 → curso gratuito (solo firma). */
-  precioPuma?: number;
   /**
    * Identificador de cohorte/versión del curso para el certificado on-chain.
    * Se usa para construir el `ref` único en CriptoUNAMBadges (kind=CourseCompletion).
@@ -95,7 +93,6 @@ export const cursosData: Curso[] = [
     descripcion:
       "Curso tipo libro: desde antes de Satoshi hasta contratos inteligentes. Contexto histórico, whitepaper, bloques, minería, consenso, Ethereum y referencias bibliográficas.",
     precio: 0,
-    precioPuma: 500,
     estudiantes: 1200,
     rating: 4.8,
     categorias: ["Blockchain", "Tecnología", "Fundamentos"],
@@ -110,7 +107,6 @@ export const cursosData: Curso[] = [
     imagen: IMAGES.CURSOS.SMART_CONTRACTS,
     descripcion: "Desarrolla contratos inteligentes en la red Ethereum.",
     precio: 0,
-    precioPuma: 1500,
     estudiantes: 800,
     rating: 4.9,
     categorias: ["Ethereum", "Desarrollo", "Smart Contracts"],
@@ -127,7 +123,6 @@ export const cursosData: Curso[] = [
     descripcion:
       "Aprende protocolos DeFi, métricas de rendimiento y un marco práctico de gestión de riesgo.",
     precio: 0,
-    precioPuma: 5000,
     estudiantes: 600,
     rating: 4.7,
     categorias: ["DeFi", "Finanzas", "Trading"],

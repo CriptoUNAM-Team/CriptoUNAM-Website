@@ -279,9 +279,6 @@ const Navbar = () => {
     if (path === '/eventos') {
       return location.pathname === '/eventos' || location.pathname === '/comunidad'
     }
-    if (path === '/recompensas') {
-      return location.pathname === '/recompensas' || location.pathname.startsWith('/recompensas/') || location.pathname === '/juegos' || location.pathname.startsWith('/juegos/')
-    }
     if (path === '/perfil') {
       return location.pathname === '/perfil' || location.pathname.startsWith('/perfil/')
     }

@@ -7,6 +7,7 @@ import Backdrop from '../../components/goya/Backdrop'
 import Nav from '../../components/hackathon/goya/Nav'
 import Hero from '../../components/hackathon/goya/Hero'
 import Ganadores from '../../components/hackathon/goya/Ganadores'
+import Memoria from '../../components/hackathon/goya/Memoria'
 import Donde from '../../components/hackathon/goya/Donde'
 import SedeCIA from '../../components/hackathon/goya/SedeCIA'
 import PremiosTracks from '../../components/hackathon/goya/PremiosTracks'
@@ -89,6 +90,8 @@ const HackathonLanding: React.FC = () => {
             <>
               <Ganadores />
               <PixelSeparador formas={['diamante', 'anillo', 'escalera']} tono="text-goya-amber/35" />
+              <Memoria />
+              <PixelSeparador formas={['cruz', 'columnas', 'orbita']} tono="text-goya-paper/35" />
             </>
           )}
           <Donde />

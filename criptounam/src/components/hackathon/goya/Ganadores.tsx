@@ -2,6 +2,8 @@ import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, ArrowUpRight, Medal, Trophy } from 'lucide-react'
 import { PODIOS_GOYA, RESUMEN_GOYA, type LugarGanador } from '../../../data/ganadoresGoya'
+import { FOTO_POR_TRACK, fotoGoyaGrande } from '../../../data/fotosGoya'
+import FotoPixel from '../../goya/FotoPixel'
 import Reveal from '../../Reveal'
 import Seccion from '../../goya/Seccion'
 
@@ -91,6 +93,7 @@ const TarjetaGanador: React.FC<{ g: LugarGanador }> = ({ g }) => {
 const Ganadores: React.FC = () => {
   const [trackId, setTrackId] = useState(PODIOS_GOYA[0].id)
   const track = PODIOS_GOYA.find((t) => t.id === trackId) ?? PODIOS_GOYA[0]
+  const foto = FOTO_POR_TRACK[track.id]
 
   return (
     <Seccion
@@ -136,15 +139,24 @@ const Ganadores: React.FC = () => {
         <p className="font-mono text-[11px] uppercase tracking-label text-goya-amber">{track.rotulo}</p>
         {track.nota && <p className="mt-2 max-w-2xl text-sm text-slate-500">{track.nota}</p>}
 
-        <div
-          key={track.id}
-          className={`mt-5 grid gap-4 ${
-            track.ganadores.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3'
-          }`}
-        >
-          {track.ganadores.map((g) => (
-            <TarjetaGanador key={`${track.id}-${g.lugar}`} g={g} />
-          ))}
+        {/* Los premiados y, al lado, la foto de su premiación. */}
+        <div key={track.id} className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+          {foto && (
+            <figure
+              className="goya-cut relative m-0 aspect-[4/3] overflow-hidden bg-goya-navy lg:aspect-auto lg:min-h-[520px]"
+              style={{ ['--cut' as string]: '20px' }}
+            >
+              <FotoPixel src={fotoGoyaGrande(foto.id)} alt={foto.pie} foco={foto.foco} />
+              <figcaption className="absolute bottom-0 left-0 bg-goya-amber px-4 py-2 font-mono text-[10px] font-bold uppercase tracking-label text-goya-void sm:text-[11px]">
+                {foto.pie}
+              </figcaption>
+            </figure>
+          )}
+          <div className="grid gap-4">
+            {track.ganadores.map((g) => (
+              <TarjetaGanador key={`${track.id}-${g.lugar}`} g={g} />
+            ))}
+          </div>
         </div>
       </div>
 

@@ -7,14 +7,10 @@ import { cursosData, getLeccionesFlat, type Curso } from '../constants/cursosDat
 import Reveal from '../components/Reveal'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
-  faBook,
-  faGraduationCap,
   faClock,
-  faCoins,
   faAward,
   faArrowRight,
   faMagnifyingGlass,
-  faGift,
   faCheckCircle,
   faSeedling,
   faLayerGroup,
@@ -139,15 +135,13 @@ const Cursos = () => {
   }, [filtroNivel, busqueda, categoriaSeleccionada])
 
   const totalCursos = CURSOS_VISIBLES.length
-  const cursosGratis = CURSOS_VISIBLES.filter((c) => !c.precioPuma || c.precioPuma === 0).length
-  const cursosPago = totalCursos - cursosGratis
+  const totalLeccionesCatalogo = CURSOS_VISIBLES.reduce((n, c) => n + getLeccionesFlat(c).length, 0)
 
   const NIVELES = ['todos', 'principiante', 'intermedio', 'avanzado']
 
   const cifras = [
     { valor: String(totalCursos), etiqueta: 'Cursos' },
-    { valor: String(cursosGratis), etiqueta: 'Gratuitos' },
-    { valor: String(cursosPago), etiqueta: 'Con $PUMA' },
+    { valor: String(totalLeccionesCatalogo), etiqueta: 'Lecciones' },
   ]
 
   return (
@@ -284,7 +278,6 @@ const Cursos = () => {
         ) : (
           <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             {cursosFiltrados.map((curso: Curso, idx) => {
-              const tienePuma = !!curso.precioPuma && curso.precioPuma > 0
               const inscripcion = inscripciones[curso.id]
               const completadas = inscripcion?.lecciones_completadas?.length || 0
               const totalLecciones = getLeccionesFlat(curso).length
@@ -383,19 +376,8 @@ const Cursos = () => {
                         )}
                       </div>
 
-                      {/* Precio + entrada al curso */}
-                      <div className="mt-5 flex items-center justify-between gap-3">
-                        <span className="font-mono text-[11px] font-bold uppercase tracking-label text-goya-amber">
-                          {tienePuma ? (
-                            <span className="inline-flex items-center gap-1.5">
-                              <FontAwesomeIcon icon={faCoins} style={{ fontSize: '0.65rem' }} />
-                              {curso.precioPuma?.toLocaleString('en-US')} $PUMA
-                            </span>
-                          ) : (
-                            'Gratis'
-                          )}
-                        </span>
-
+                      {/* Entrada al curso */}
+                      <div className="mt-5 flex items-center justify-end gap-3">
                         <Link
                           to={`/registro-curso/${curso.id}`}
                           className="goya-cut group inline-flex items-center gap-2 bg-goya-amber px-5 py-2.5 font-mono text-[10px] font-bold uppercase tracking-label text-goya-void no-underline transition-colors duration-300 hover:bg-goya-paper"

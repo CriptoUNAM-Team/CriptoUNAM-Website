@@ -24,7 +24,6 @@ const NewsletterEntry = lazy(() => import('./pages/NewsletterEntry'))
 const Eventos = lazy(() => import('./pages/Eventos'))
 const ProyectosDestacados = lazy(() => import('./pages/ProyectosDestacados'))
 const YearInReview = lazy(() => import('./pages/YearInReview'))
-const Recompensas = lazy(() => import('./pages/Recompensas'))
 const AdminPuma = lazy(() => import('./pages/AdminPuma'))
 const AdminNewsletter = lazy(() => import('./pages/AdminNewsletter'))
 const Juegos = lazy(() => import('./pages/Juegos'))
@@ -99,15 +98,15 @@ const AppContent = () => {
           <Route path="/newsletter/:id" element={<NewsletterEntry />} />
           <Route path="/proyectos" element={<ProyectosDestacados />} />
           <Route path="/eventos" element={<Eventos />} />
-          <Route path="/recompensas" element={<Recompensas />} />
-          <Route path="/recompensas/misiones" element={<Navigate to="/recompensas" replace />} />
-          <Route path="/misiones" element={<Navigate to="/recompensas" replace />} />
-          <Route path="/embajadores" element={<Navigate to="/recompensas" replace />} />
+          <Route path="/recompensas" element={<Navigate to="/perfil" replace />} />
+          <Route path="/recompensas/misiones" element={<Navigate to="/perfil" replace />} />
+          <Route path="/misiones" element={<Navigate to="/perfil" replace />} />
+          <Route path="/embajadores" element={<Navigate to="/perfil" replace />} />
           <Route path="/admin/puma" element={<AdminPuma />} />
           <Route path="/admin/newsletter" element={<AdminNewsletter />} />
-          <Route path="/claim" element={<Navigate to="/recompensas" replace />} />
-          <Route path="/claim/:kindSlug" element={<Navigate to="/recompensas" replace />} />
-          <Route path="/claim/:kindSlug/:ref" element={<Navigate to="/recompensas" replace />} />
+          <Route path="/claim" element={<Navigate to="/perfil" replace />} />
+          <Route path="/claim/:kindSlug" element={<Navigate to="/perfil" replace />} />
+          <Route path="/claim/:kindSlug/:ref" element={<Navigate to="/perfil" replace />} />
           <Route path="/perfil" element={<Perfil />} />
           <Route path="/registro-curso/:id" element={<RegistroCurso />} />
           <Route path="/juegos" element={<Juegos />} />

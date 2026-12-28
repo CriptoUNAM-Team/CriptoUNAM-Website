@@ -9,7 +9,6 @@ import {
   faStar,
   faBookOpen,
   faCheck,
-  faCoins,
   faTimes,
   faArrowRight,
   faShieldHalved,
@@ -17,14 +16,13 @@ import {
 import type { Curso } from '../../constants/cursosData'
 import { getLeccionesFlat } from '../../constants/cursosData'
 import { obtenerPerfilUsuario } from '../../services/progresoCurso.service'
-import CoursePumaPayment from './CoursePumaPayment'
 
 type Props = {
   curso: Curso
   walletAddress?: string
   firmando: boolean
   errorInscripcion?: string | null
-  /** Llamado cuando el usuario confirma (gratis: tras firma; pago: tras burn) */
+  /** Llamado cuando el usuario confirma */
   onConfirmar: (datos: { nombre: string; email: string }) => Promise<void> | void
 }
 
@@ -43,12 +41,9 @@ const CourseEnrollPreview: React.FC<Props> = ({
   const [email, setEmail] = useState('')
   const [touched, setTouched] = useState(false)
   const [cargandoPerfil, setCargandoPerfil] = useState(false)
-  const [pagoListo, setPagoListo] = useState(false)
 
   const totalLecciones = getLeccionesFlat(curso).length
   const totalCapitulos = curso.capitulos?.length ?? 0
-  const precioPuma = curso.precioPuma ?? 0
-  const esPago = precioPuma > 0
 
   // Autofill desde el perfil del usuario (última inscripción con datos)
   useEffect(() => {
@@ -84,17 +79,10 @@ const CourseEnrollPreview: React.FC<Props> = ({
     setModalAbierto(false)
   }
 
-  const handleConfirmarGratis = async (e: React.FormEvent) => {
+  const handleConfirmar = async (e: React.FormEvent) => {
     e.preventDefault()
     setTouched(true)
     if (!formularioValido) return
-    await onConfirmar({ nombre: nombre.trim(), email: email.trim() })
-  }
-
-  // Para curso de pago: el form de datos se valida primero,
-  // luego se muestra el botón de pago; tras burn se llama onConfirmar.
-  const datosListos = formularioValido && pagoListo === false
-  const handlePagoConfirmado = async () => {
     await onConfirmar({ nombre: nombre.trim(), email: email.trim() })
   }
 
@@ -160,19 +148,6 @@ const CourseEnrollPreview: React.FC<Props> = ({
                   {cat}
                 </span>
               ))}
-              {esPago && (
-                <span
-                  className="puma-chip"
-                  style={{
-                    fontSize: '0.72rem',
-                    background: 'linear-gradient(90deg, #F4D03F, #D4AF37)',
-                    color: '#0a0a0a',
-                    fontWeight: 700,
-                  }}
-                >
-                  <FontAwesomeIcon icon={faCoins} /> {precioPuma.toLocaleString('en-US')} $PUMA
-                </span>
-              )}
             </div>
             <h1
               style={{
@@ -226,8 +201,8 @@ const CourseEnrollPreview: React.FC<Props> = ({
             background:
               'linear-gradient(160deg, rgba(212,175,55,0.08), rgba(20,20,30,0.92))',
             border: '1.5px solid rgba(212,175,55,0.35)',
-            display: 'grid',
-            gridTemplateColumns: 'auto 1fr auto',
+            display: 'flex',
+            flexWrap: 'wrap',
             alignItems: 'center',
             gap: 16,
           }}
@@ -249,7 +224,7 @@ const CourseEnrollPreview: React.FC<Props> = ({
               style={{ color: '#0a0a0a', fontSize: '1.6rem' }}
             />
           </div>
-          <div style={{ minWidth: 0 }}>
+          <div style={{ flex: '1 1 200px', minWidth: 0 }}>
             <p
               style={{
                 color: '#cbd5e1',
@@ -258,9 +233,7 @@ const CourseEnrollPreview: React.FC<Props> = ({
                 lineHeight: 1.5,
               }}
             >
-              {esPago
-                ? `Paga ${precioPuma.toLocaleString('en-US')} $PUMA con tu wallet y empieza el curso.`
-                : 'Inscríbete en menos de un minuto con tu correo. Es gratis y sin wallet.'}
+              Inscríbete en menos de un minuto con tu correo. No necesitas wallet.
             </p>
           </div>
           <button
@@ -271,6 +244,7 @@ const CourseEnrollPreview: React.FC<Props> = ({
               fontSize: '1rem',
               fontWeight: 700,
               whiteSpace: 'nowrap',
+              flex: '1 0 auto',
             }}
             onClick={handleAbrirModal}
           >
@@ -464,7 +438,7 @@ const CourseEnrollPreview: React.FC<Props> = ({
               curso.
             </p>
 
-            <form onSubmit={esPago ? (e) => e.preventDefault() : handleConfirmarGratis}>
+            <form onSubmit={handleConfirmar}>
               <label style={{ display: 'block', marginBottom: 14 }}>
                 <span
                   style={{
@@ -567,58 +541,25 @@ const CourseEnrollPreview: React.FC<Props> = ({
                 </div>
               )}
 
-              {/* CTA: gratis vs pago */}
-              {esPago ? (
-                <>
-                  {!datosListos ? (
-                    <button
-                      type="button"
-                      className="primary-button"
-                      style={{
-                        width: '100%',
-                        padding: '1rem',
-                        fontSize: '1rem',
-                        fontWeight: 700,
-                      }}
-                      onClick={() => {
-                        setTouched(true)
-                        if (formularioValido) setPagoListo(true)
-                      }}
-                      disabled={firmando}
-                    >
-                      Continuar al pago <FontAwesomeIcon icon={faArrowRight} />
-                    </button>
-                  ) : (
-                    <CoursePumaPayment
-                      cursoId={curso.id}
-                      cursoTitulo={curso.titulo}
-                      precioPuma={precioPuma}
-                      isBusy={firmando}
-                      onPaid={handlePagoConfirmado}
-                    />
-                  )}
-                </>
-              ) : (
-                <button
-                  type="submit"
-                  className="primary-button"
-                  style={{
-                    width: '100%',
-                    padding: '1rem',
-                    fontSize: '1rem',
-                    fontWeight: 700,
-                  }}
-                  disabled={firmando}
-                >
-                  {firmando ? (
-                    'Inscribiendo…'
-                  ) : (
-                    <>
-                      Inscribirme gratis <FontAwesomeIcon icon={faArrowRight} />
-                    </>
-                  )}
-                </button>
-              )}
+              <button
+                type="submit"
+                className="primary-button"
+                style={{
+                  width: '100%',
+                  padding: '1rem',
+                  fontSize: '1rem',
+                  fontWeight: 700,
+                }}
+                disabled={firmando}
+              >
+                {firmando ? (
+                  'Inscribiendo…'
+                ) : (
+                  <>
+                    Inscribirme <FontAwesomeIcon icon={faArrowRight} />
+                  </>
+                )}
+              </button>
 
               <p
                 style={{

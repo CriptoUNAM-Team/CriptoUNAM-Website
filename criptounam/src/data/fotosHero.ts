@@ -20,6 +20,8 @@ const POR_MES: [mes: string, cantidad: number][] = [
   ['octubre', 11],
   ['noviembre', 10],
   ['diciembre', 2],
+  // GOYA HACK 2026
+  ['goya', 10],
 ]
 
 const EMBLEMA = '/images/emblema-criptounam.png'

@@ -2,16 +2,12 @@ import React from 'react'
 import SEOHead from '../components/SEOHead'
 import PageHero from '../components/PageHero'
 import PumaRunnerGame from '../components/Puma/PumaRunnerGame'
-import PumaPausedBanner from '../components/Puma/PumaPausedBanner'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   faGamepad,
   faTrophy,
-  faBolt,
-  faCoins,
   faKeyboard,
   faShieldHalved,
-  faShareAlt
 } from '@fortawesome/free-solid-svg-icons'
 import '../styles/global.css'
 
@@ -20,43 +16,27 @@ const Juegos: React.FC = () => {
     <>
       <SEOHead
         title="Arcade CriptoUNAM - Cyber Puma Runner"
-        description="Juega Cyber Puma Runner, alcanza el puntaje más alto y reclama tokens $PUMA directamente en la blockchain."
+        description="Juega Cyber Puma Runner, esquiva los cortafuegos y alcanza el puntaje más alto."
         image="/images/Equipo/puma_avatar_1.png"
         url="https://criptounam.xyz/juegos"
         type="website"
       />
 
       <div style={{ padding: '0.5rem clamp(0.5rem, 3vw, 1rem) 3.5rem' }}>
-        <div style={{ maxWidth: 960, margin: '0 auto' }}>
-          <PumaPausedBanner />
-        </div>
-
         <PageHero
           icon={faGamepad}
           iconColor="#2563EB"
           iconGradient="linear-gradient(135deg, #2563EB, #F4D03F)"
           eyebrow="Web3 Arcade"
           title="Cyber Puma Runner"
-          description="Demuestra tu agilidad en nuestro minijuego arcade. Recolecta monedas PUMA, esquiva los cortafuegos y desbloquea transacciones de recompensa en Avalanche Fuji."
+          description="Demuestra tu agilidad en nuestro minijuego arcade. Recolecta monedas, esquiva los cortafuegos y supera tu récord."
           accentRgba="rgba(37, 99, 235, 0.12)"
           stats={[
-            {
-              icon: faCoins,
-              label: 'Recompensas',
-              value: 'Up to 210 PUMA',
-              color: '#F4D03F',
-            },
             {
               icon: faTrophy,
               label: 'Rango Máximo',
               value: 'Maestro Cripto',
               color: '#60a5fa',
-            },
-            {
-              icon: faBolt,
-              label: 'Red Web3',
-              value: 'Avalanche Fuji',
-              color: '#4ade80',
             },
           ]}
         />
@@ -128,7 +108,7 @@ const Juegos: React.FC = () => {
                   P
                 </div>
                 <div style={{ fontSize: '0.88rem', color: '#cbd5e1' }}>
-                  <strong style={{ color: '#F4D03F' }}>Moneda PUMA:</strong> Aumenta +50 puntos tu marcador y acumula tu botín virtual de la partida.
+                  <strong style={{ color: '#F4D03F' }}>Moneda:</strong> Aumenta +50 puntos tu marcador y acumula tu botín virtual de la partida.
                 </div>
               </div>
 
@@ -138,15 +118,6 @@ const Juegos: React.FC = () => {
                 </div>
                 <div style={{ fontSize: '0.88rem', color: '#cbd5e1' }}>
                   <strong style={{ color: '#60a5fa' }}>Escudo Web3:</strong> Te otorga invulnerabilidad durante 5 segundos y destruye cualquier obstáculo que toques.
-                </div>
-              </div>
-
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <div style={{ width: 36, height: 36, borderRadius: '50%', background: 'rgba(74, 222, 128, 0.2)', border: '1px solid #4ade80', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#4ade80', flexShrink: 0 }}>
-                  <FontAwesomeIcon icon={faBolt} />
-                </div>
-                <div style={{ fontSize: '0.88rem', color: '#cbd5e1' }}>
-                  <strong style={{ color: '#4ade80' }}>Cobro On-Chain:</strong> Al superar 500, 1,500 y 3,000 puntos puedes reclamar tokens PUMA al contrato.
                 </div>
               </div>
             </div>

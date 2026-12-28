@@ -5,7 +5,6 @@ import {
   faWandMagicSparkles,
   faCalendarCheck,
   faMedal,
-  faCoins,
   faRocket,
   faChevronLeft,
   faChevronRight,
@@ -32,9 +31,8 @@ const STEPS: Step[] = [
     title: 'Bienvenido a tu perfil CriptoUNAM',
     body: (
       <>
-        Aquí ves todo lo que vas construyendo en la comunidad: tu balance{' '}
-        <strong style={{ color: '#F4D03F' }}>$PUMA</strong>, tus credenciales NFT, cursos
-        completos, eventos asistidos y misiones activas. Es tu identidad on-chain.
+        Aquí ves todo lo que vas construyendo en la comunidad: tus credenciales NFT,
+        cursos completos y eventos asistidos. Es tu identidad on-chain.
       </>
     ),
   },
@@ -47,8 +45,8 @@ const STEPS: Step[] = [
       <>
         Inscríbete a <strong>eventos presenciales</strong> y{' '}
         <strong>sesiones de embajadores</strong> desde{' '}
-        <Link to="/eventos" style={{ color: '#F4D03F' }}>Eventos</Link>. Al asistir recibes un{' '}
-        <strong>código único</strong> que luego canjeas para acuñar tu POAP y tus $PUMA.
+        <Link to="/eventos" style={{ color: '#F4D03F' }}>Eventos</Link>. Al asistir puedes recibir
+        tu credencial NFT.
       </>
     ),
   },
@@ -67,33 +65,14 @@ const STEPS: Step[] = [
     ),
   },
   {
-    icon: faCoins,
-    iconColor: '#0a0a0a',
-    iconBg: 'linear-gradient(135deg, #F4D03F, #D4AF37)',
-    title: 'Recompensas $PUMA',
-    body: (
-      <>
-        $PUMA es el token de reputación de la comunidad. Lo ganas asistiendo a eventos,
-        completando cursos y reclamando <strong>misiones</strong>. Tu <strong>XP</strong>{' '}
-        acumulado sube tu nivel — entra a{' '}
-        <Link to="/recompensas/misiones" style={{ color: '#F4D03F' }}>Misiones</Link> para
-        reclamar las que tengas abiertas.
-      </>
-    ),
-  },
-  {
     icon: faRocket,
     iconColor: '#fff',
     iconBg: 'linear-gradient(135deg, #a78bfa, #7c3aed)',
     title: 'Empieza ahora',
     body: (
       <>
-        ¿Tienes un código de evento o sesión? Ve a{' '}
-        <Link to="/claim" style={{ color: '#F4D03F' }}>Reclamar</Link>. ¿Sin código? Explora{' '}
-        <Link to="/eventos" style={{ color: '#F4D03F' }}>Eventos</Link>,{' '}
-        <Link to="/cursos" style={{ color: '#F4D03F' }}>Cursos</Link> o las{' '}
-        <Link to="/recompensas/misiones" style={{ color: '#F4D03F' }}>Misiones</Link>{' '}
-        activas.
+        Explora los <Link to="/cursos" style={{ color: '#F4D03F' }}>Cursos</Link> y los{' '}
+        <Link to="/eventos" style={{ color: '#F4D03F' }}>Eventos</Link> de la comunidad.
       </>
     ),
   },

@@ -4,12 +4,10 @@ import { useAccount } from 'wagmi'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   faGraduationCap,
-  faAward,
   faLock,
   faExternalLinkAlt,
   faCheckCircle,
   faShieldHalved,
-  faArrowRight,
   faSpinner,
 } from '@fortawesome/free-solid-svg-icons'
 import ENV_CONFIG from '../../config/env'
@@ -88,7 +86,7 @@ const CourseCertificateCTA: React.FC<Props> = ({
     attempted.current = true
     setAutoMint({ state: 'pending' })
 
-    // El endpoint acuña el NFT y reparte PUMA: exige el token de Privy y
+    // El endpoint acuña el NFT: exige el token de Privy y
     // comprueba que la wallet sea de quien pide. `cohorteRef` y
     // `totalLecciones` los resuelve el servidor desde el catálogo.
     apiFetch<{ tokenId?: string; txHash?: string }>('/courses/auto-certificate', {
@@ -352,8 +350,8 @@ const CourseCertificateCTA: React.FC<Props> = ({
           <div className="puma-alert puma-alert--warn" style={{ marginTop: '1rem' }}>
             <FontAwesomeIcon icon={faShieldHalved} style={{ marginTop: 3 }} />
             <span style={{ wordBreak: 'break-word' }}>
-              No pudimos emitir tu certificado automáticamente ({autoMint.message}). Puedes intentar
-              el reclamo manual.
+              No pudimos emitir tu certificado automáticamente ({autoMint.message}). Recarga la
+              página para volver a intentarlo.
             </span>
           </div>
           <div
@@ -364,16 +362,7 @@ const CourseCertificateCTA: React.FC<Props> = ({
               marginTop: '1rem',
             }}
           >
-            <Link
-              to={`/claim/curso/${badgeRef}`}
-              className="puma-btn puma-btn--gold"
-              style={{ flex: '1 1 auto', justifyContent: 'center' }}
-            >
-              <FontAwesomeIcon icon={faAward} />
-              Reclamar manualmente
-              <FontAwesomeIcon icon={faArrowRight} style={{ fontSize: '0.78rem' }} />
-            </Link>
-            <Link to="/claim" className="puma-btn puma-btn--ghost" style={{ flex: '0 0 auto' }}>
+            <Link to="/perfil" className="puma-btn puma-btn--ghost" style={{ flex: '0 0 auto' }}>
               Mi colección
             </Link>
           </div>
@@ -390,16 +379,7 @@ const CourseCertificateCTA: React.FC<Props> = ({
             marginTop: '1.25rem',
           }}
         >
-          <Link
-            to={`/claim/curso/${badgeRef}`}
-            className="puma-btn puma-btn--gold"
-            style={{ flex: '1 1 auto', justifyContent: 'center' }}
-          >
-            <FontAwesomeIcon icon={faAward} />
-            Reclamar mi certificado NFT
-            <FontAwesomeIcon icon={faArrowRight} style={{ fontSize: '0.78rem' }} />
-          </Link>
-          <Link to="/claim" className="puma-btn puma-btn--ghost" style={{ flex: '0 0 auto' }}>
+          <Link to="/perfil" className="puma-btn puma-btn--ghost" style={{ flex: '0 0 auto' }}>
             Mi colección
           </Link>
         </div>

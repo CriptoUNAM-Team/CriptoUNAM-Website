@@ -18,6 +18,65 @@ export interface NewsletterEntryItem {
 
 export const newsletterData: NewsletterEntryItem[] = [
   {
+    id: 'recuento-2026-12-28',
+    titulo: 'Lo que pasó hoy en el mundo, y cómo nos toca',
+    autor: 'CriptoUNAM',
+    fecha: '2026-12-28',
+    imagen: '/images/correo/semanal.png',
+    tags: ['Noticias', 'Internacional', 'Bitcoin', 'Comunidad'],
+    contenido: `Lo más importante del 28 de diciembre en el mundo y lo que nos toca de cerca. Lo lees en tres minutos.
+
+## Siete noticias para entender el día
+
+1. **Cuba rompe relaciones con EE.UU.** Washington bombardeó un astillero militar en La Habana porque, según dice, ahí se fabricaban drones de ataque. Cuba lo niega. México condenó el ataque.
+
+2. **China advierte que responderá por los chips.** EE.UU. limitará más la venta de chips avanzados a partir de enero.
+
+3. **Ucrania: terminó la tregua de Navidad.** Los ataques rusos dejaron al menos 12 muertos, según el conteo del domingo.
+
+4. **Medio Oriente sigue en tensión.** Se incendiaron más barcos petroleros en el estrecho de Ormuz y el petróleo ronda los 90 dólares por barril.
+
+5. **Serbia: gana el candidato del movimiento estudiantil.** Radomir Saičić obtuvo cerca de 85% de los votos, con poca participación.
+
+6. **Congo: el ébola supera las 7,000 muertes.** No hay vacuna aprobada para esta variante.
+
+7. **México, rumbo a 2027.** Economistas esperan que la economía crezca entre 1.8% y 2%, y que los precios suban cerca de 4%.
+
+**Cómo te toca:** estas tensiones mueven el precio del petróleo, de los chips y de las inversiones. Hoy las bolsas de EE.UU. bajaron y Bitcoin también bajó.
+
+*Fuente:* [Al Jazeera](https://www.aljazeera.com/news/2026/12/28/cuba-warns-it-will-respond-forcefully-to-any-further-us-attacks) · [BNN Bloomberg / Reuters](https://www.bnnbloomberg.ca/business/international/2026/12/23/china-weighs-broader-rare-earth-export-curbs-in-showdown-over-us-chip-bill-sources-say-reuters-exclusive/) · [CBC / AP](https://www.cbc.ca/news/world/russia-ukraine-attacks-drones-9.7475319) · [EFE en Infobae](https://www.infobae.com/america/agencias/2026/12/28/temas-del-dia-de-internacional-del-lunes-28-de-diciembre-1200-gmt/) · [Euronews](https://www.euronews.com/2026/12/28/student-movement-backed-radomir-saicic-wins-serbian-presidency-vows-to-be-president-for-al) · [PBS](https://www.pbs.org/newshour/health/congos-fastest-growing-ebola-outbreak-tops-7000-deaths-as-violence-hinders-response) · [Expansión](https://expansion.mx/economia/2026/12/28/mexico-2027-inflacion-presiones-fiscales-tmec)
+
+## Si en una videollamada te piden instalar algo, cuelga
+
+Un contacto te manda la liga de una llamada. Ves su cara, pero “falla el audio” y te pide instalar un arreglo. La cara era un video grabado, su cuenta estaba robada y el arreglo es un virus. El FBI atribuye a esta operación norcoreana más de 400 millones de dólares robados en cripto.
+
+**Qué hacer:** no instales nada durante una llamada y confirma por teléfono que de verdad hablas con esa persona.
+
+*Fuente:* [Unchained, con datos del WSJ](https://www.yahoo.com/news/world/articles/separate-north-korean-group-hacked-101021594.html)
+
+## Ecuador y Bitcoin
+
+**Ecuador quiere pagar con dólares digitales.** Su Asamblea aprobó una reforma para usar stablecoins en pagos y remesas. El presidente tiene 30 días para objetarla. Antes de usar una, revisa quién la emite y qué la respalda.
+
+**Bitcoin: unos frenan y otros compran.** Strategy no compró la semana de Navidad, pero a los fondos de Bitcoin de EE.UU. les entraron 282 millones de dólares el 24 de diciembre. Aun así, en el mes llevaban unos 1,700 millones de salidas.
+
+*Fuente:* [CoinMarketCap](https://coinmarketcap.com/academy/es/article/ecuador-stablecoins-payment-system-reform-vote) · [Cointelegraph](https://cointelegraph.com/news/strategy-skips-bitcoin-buy-243m-strc-repurchase) · [Cryptopolitan](https://www.cryptopolitan.com/bitcoin-etfs-holiday-week-green-282m-inflow/)
+
+## Un hackathon en línea en enero
+
+El Solana Latam Hackathon es del 22 al 25 de enero, por Zoom. Puedes entrar por tu cuenta o en equipo de hasta tres personas, y hay 5,000 USDC en premios. El registro cierra el 21 de enero. Lo organiza WayLearn.
+
+*Fuente:* [Registro y bases en Luma](https://luma.com/0297qcl0)
+
+## PaperPay: leer un artículo científico por 50 centavos de dólar
+
+Un artículo académico puede costar casi 40 dólares. El equipo Stroops propuso pagar solo por el que vas a leer, con USDC en la red Stellar, y ganó el tercer lugar del track Stellar en GOYA HACK. Por ahora es una demostración con dinero de prueba.
+
+*Fuente:* [Ficha del proyecto](https://criptounam.xyz/hackathon/proyectos/2e37ca56-1b03-4c92-89c2-118979ae1785)
+
+Contenido educativo, no es asesoría financiera: invertir en criptoactivos implica riesgo de pérdida.`,
+  },
+  {
     id: 'intro-blockchain-2024',
     titulo: 'Introducción a Blockchain en la UNAM: El Comienzo de una Nueva Era',
     autor: 'CriptoUNAM',

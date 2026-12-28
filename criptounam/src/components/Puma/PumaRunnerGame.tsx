@@ -1,67 +1,15 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react'
-import { useAccount, useConfig, useWriteContract, useWaitForTransactionReceipt } from 'wagmi'
-import { formatEther } from 'viem'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   faGamepad,
   faTrophy,
-  faCoins,
-  faBolt,
   faPlay,
   faRedo,
   faVolumeUp,
   faVolumeMute,
-  faCheckCircle,
-  faShieldHalved,
-  faWandMagicSparkles,
-  faExclamationTriangle,
-  faAward,
-  faExternalLinkAlt
 } from '@fortawesome/free-solid-svg-icons'
-import { usePumaMissionClaims } from '../../hooks/usePumaMissions'
-import { pumaCompleteMissionAbi, type PumaMissionRow } from '../../constants/pumaTokenAbi'
-import { useEnsureNetwork } from '../../hooks/useEnsureNetwork'
-import { useWallet } from '../../context/WalletContext'
-import { useAdmin } from '../../hooks/useAdmin'
-import ENV_CONFIG from '../../config/env'
 import '../../styles/puma-animations.css'
 
-const tokenAddr = ENV_CONFIG.PUMA_TOKEN_ADDRESS as `0x${string}`
-const explorerBase = ENV_CONFIG.EXPLORER_URL || 'https://testnet.snowtrace.io'
-
-// Definición de las 3 Misiones / Niveles Web3 del Juego
-export const PUMA_RUNNER_MISSIONS: PumaMissionRow[] = [
-  {
-    missionId: 'PUMA-RUNNER-NOVATO',
-    title: 'Puma Runner 🥉 Novato Cripto (500 pts)',
-    reward: 10n * 10n ** 18n, // 10 PUMA
-    active: true,
-    deadline: 0n,
-    exists: true,
-  },
-  {
-    missionId: 'PUMA-RUNNER-HACKER',
-    title: 'Puma Runner 🥈 Hacker UNAM (1,500 pts)',
-    reward: 50n * 10n ** 18n, // 50 PUMA
-    active: true,
-    deadline: 0n,
-    exists: true,
-  },
-  {
-    missionId: 'PUMA-RUNNER-MAESTRO',
-    title: 'Puma Runner 🥇 Cyber Maestro (3,000 pts)',
-    reward: 150n * 10n ** 18n, // 150 PUMA
-    active: true,
-    deadline: 0n,
-    exists: true,
-  },
-]
-
-const SCORE_THRESHOLDS = {
-  'PUMA-RUNNER-NOVATO': 500,
-  'PUMA-RUNNER-HACKER': 1500,
-  'PUMA-RUNNER-MAESTRO': 3000,
-}
 
 // Sonidos retro sintetizados con Web Audio API
 class SoundFx {
@@ -159,12 +107,6 @@ const sfx = new SoundFx()
 
 const PumaRunnerGame: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
-  const { isConnected, connectWallet } = useWallet()
-  const { address } = useAccount()
-  const wagmiConfig = useConfig()
-  const { ensure: ensureTargetChain, targetChainId } = useEnsureNetwork()
-  const targetChain = wagmiConfig.chains.find((c) => c.id === targetChainId)
-  const { isAdmin } = useAdmin()
 
   // Estados del juego
   const [gameState, setGameState] = useState<'START' | 'PLAYING' | 'GAMEOVER'>('START')
@@ -177,22 +119,6 @@ const PumaRunnerGame: React.FC = () => {
   })
   const [coinsCollected, setCoinsCollected] = useState<number>(0)
   const [isMuted, setIsMuted] = useState<boolean>(false)
-
-  // Consultar reclamos en blockchain
-  const { data: claimedMap, refetch: refetchClaims } = usePumaMissionClaims(PUMA_RUNNER_MISSIONS, address)
-
-  // Hook de escritura para reclamar
-  const { writeContract, data: txHash, isPending: isSendingTx, error: writeError, reset } = useWriteContract()
-  const { isLoading: isConfirming, isSuccess: txSuccess } = useWaitForTransactionReceipt({ hash: txHash })
-
-  useEffect(() => {
-    if (txSuccess) {
-      refetchClaims()
-      reset()
-    }
-  }, [txSuccess, refetchClaims, reset])
-
-  const busy = isSendingTx || isConfirming
 
   const toggleMute = () => {
     sfx.muted = !sfx.muted
@@ -614,20 +540,6 @@ const PumaRunnerGame: React.FC = () => {
     setGameState('PLAYING')
   }, [])
 
-  // Reclamar misión en blockchain
-  const claimMissionReward = async (missionId: string) => {
-    if (!targetChain || !address) return
-    if (!(await ensureTargetChain())) return
-    writeContract({
-      address: tokenAddr,
-      abi: pumaCompleteMissionAbi,
-      functionName: 'completeMission',
-      args: [missionId],
-      chain: targetChain,
-      account: address,
-    })
-  }
-
   return (
     <div className="puma-card puma-card--featured puma-fade-in-up" style={{ padding: 'clamp(1rem, 3vw, 2rem)' }}>
       {/* Cabecera del Juego */}
@@ -653,7 +565,7 @@ const PumaRunnerGame: React.FC = () => {
               Cyber Puma Runner
             </h2>
             <p style={{ color: '#94a3b8', margin: 0, fontSize: '0.85rem' }}>
-              Esquiva obstáculos web3, recolecta PUMA y desbloquea recompensas reales en blockchain.
+              Esquiva obstáculos web3, recolecta monedas y supera tu récord.
             </p>
           </div>
         </div>
@@ -716,147 +628,15 @@ const PumaRunnerGame: React.FC = () => {
               {score >= 3000
                 ? '🔥 ¡Increíble! Has alcanzado el rango de Maestro Cripto.'
                 : score >= 1500
-                ? '⚡ ¡Excelente corrida Hacker! Reclama tu recompensa Nivel 2.'
+                ? '⚡ ¡Excelente corrida Hacker!'
                 : score >= 500
-                ? '✨ ¡Buen comienzo Novato! Ya puedes reclamar tu primer premio.'
-                : 'Sigue intentando para alcanzar los 500 puntos y desbloquear tokens $PUMA reales.'}
+                ? '✨ ¡Buen comienzo Novato!'
+                : 'Sigue intentando para alcanzar los 500 puntos.'}
             </div>
             <button onClick={startGame} className="puma-btn puma-btn--blue" style={{ padding: '0.7rem 1.8rem', fontSize: '1rem', borderRadius: 30 }}>
               <FontAwesomeIcon icon={faRedo} />
               JUGAR DE NUEVO
             </button>
-          </div>
-        )}
-      </div>
-
-      {/* Sección de Recompensa en Blockchain (Los 3 Niveles) */}
-      <div style={{ marginTop: '2.5rem', borderTop: '1px solid rgba(212,175,55,0.2)', paddingTop: '1.5rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: '1rem' }}>
-          <FontAwesomeIcon icon={faAward} style={{ fontSize: '1.3rem', color: '#F4D03F' }} />
-          <h3 style={{ fontFamily: 'Chakra Petch', color: '#fff', margin: 0, fontSize: '1.2rem' }}>
-            Recompensas Web3 Desbloqueadas
-          </h3>
-        </div>
-        <p style={{ color: '#94a3b8', fontSize: '0.9rem', marginBottom: '1.5rem' }}>
-          Tus mejores puntuaciones te permiten reclamar tokens $PUMA reales directamente al contrato inteligente en Avalanche Fuji. ¡Una vez superado el puntaje, el botón de cobro se habilitará!
-        </p>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem' }}>
-          {PUMA_RUNNER_MISSIONS.map((mission, idx) => {
-            const threshold = SCORE_THRESHOLDS[mission.missionId as keyof typeof SCORE_THRESHOLDS]
-            const isUnlocked = highScore >= threshold
-            const isClaimed = claimedMap?.[mission.missionId] === true
-            const canClaim = isConnected && isUnlocked && !isClaimed
-
-            return (
-              <div
-                key={mission.missionId}
-                className={`puma-card ${isUnlocked ? 'puma-glow' : ''}`}
-                style={{
-                  padding: '1.2rem',
-                  borderRadius: 14,
-                  background: isUnlocked ? 'rgba(37, 99, 235, 0.12)' : 'rgba(20, 20, 30, 0.5)',
-                  border: isUnlocked ? '1px solid #2563EB' : '1px solid rgba(255,255,255,0.08)',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between',
-                  position: 'relative',
-                  overflow: 'hidden'
-                }}
-              >
-                <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-                    <span className="puma-chip puma-chip--gold" style={{ fontSize: '0.75rem' }}>
-                      <FontAwesomeIcon icon={faCoins} />
-                      +{formatEther(mission.reward)} PUMA
-                    </span>
-                    <span className={`puma-chip ${isClaimed ? 'puma-chip--green' : isUnlocked ? 'puma-chip--blue' : 'puma-chip--amber'}`} style={{ fontSize: '0.7rem' }}>
-                      {isClaimed ? 'Reclamado' : isUnlocked ? 'Desbloqueado' : `Meta: ${threshold} pts`}
-                    </span>
-                  </div>
-
-                  <h4 style={{ color: '#fff', fontFamily: 'Chakra Petch', fontSize: '0.95rem', margin: '0.5rem 0' }}>
-                    {mission.title}
-                  </h4>
-                  <p style={{ color: '#94a3b8', fontSize: '0.8rem', margin: '0 0 1rem' }}>
-                    {isClaimed
-                      ? 'Recompensa acreditada a tu wallet.'
-                      : isUnlocked
-                      ? '¡Has superado el puntaje requerido! Haz clic para reclamar en blockchain.'
-                      : `Alcanza ${threshold} puntos en una partida para desbloquear.`}
-                  </p>
-                </div>
-
-                <div>
-                  {!isConnected ? (
-                    <button
-                      type="button"
-                      onClick={() => connectWallet()}
-                      className="puma-btn puma-btn--ghost"
-                      style={{ width: '100%', justifyContent: 'center', fontSize: '0.85rem' }}
-                    >
-                      <FontAwesomeIcon icon={faWandMagicSparkles} />
-                      Conectar Wallet
-                    </button>
-                  ) : isClaimed ? (
-                    <button
-                      type="button"
-                      disabled
-                      className="puma-btn puma-btn--ghost"
-                      style={{ width: '100%', justifyContent: 'center', opacity: 0.6, fontSize: '0.85rem' }}
-                    >
-                      <FontAwesomeIcon icon={faCheckCircle} />
-                      Cobrado en Blockchain
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => claimMissionReward(mission.missionId)}
-                      disabled={!canClaim || busy}
-                      className={canClaim ? 'puma-btn puma-btn--gold' : 'puma-btn puma-btn--ghost'}
-                      style={{ width: '100%', justifyContent: 'center', fontSize: '0.85rem' }}
-                    >
-                      <FontAwesomeIcon icon={faBolt} />
-                      {busy ? 'Minteando…' : 'Reclamar PUMA'}
-                    </button>
-                  )}
-                </div>
-              </div>
-            )
-          })}
-        </div>
-
-        {writeError && (
-          <div className="puma-alert puma-alert--error" style={{ marginTop: '1rem' }}>
-            <FontAwesomeIcon icon={faExclamationTriangle} style={{ marginRight: 8 }} />
-            <span>{writeError.message.slice(0, 200)}</span>
-          </div>
-        )}
-
-        {txSuccess && (
-          <div className="puma-alert puma-alert--success puma-pop-in" style={{ marginTop: '1rem' }}>
-            <FontAwesomeIcon icon={faCheckCircle} style={{ fontSize: '1.2rem' }} />
-            <div>
-              <strong style={{ color: '#bbf7d0' }}>¡Transacción Confirmada!</strong>
-              <p style={{ margin: '0.2rem 0 0', fontSize: '0.88rem' }}>
-                Tus tokens $PUMA han sido minteados en tu wallet.{' '}
-                {txHash && (
-                  <a href={`${explorerBase}/tx/${txHash}`} target="_blank" rel="noreferrer" style={{ color: '#86efac', fontWeight: 600 }}>
-                    Ver en Explorer <FontAwesomeIcon icon={faExternalLinkAlt} style={{ fontSize: '0.7rem' }} />
-                  </a>
-                )}
-              </p>
-            </div>
-          </div>
-        )}
-
-        {/* Nota para Administradores de CriptoUNAM */}
-        {isAdmin && (
-          <div className="puma-alert puma-alert--warn" style={{ marginTop: '1.5rem', fontSize: '0.85rem' }}>
-            <FontAwesomeIcon icon={faShieldHalved} style={{ marginTop: 2 }} />
-            <div>
-              <strong>Panel Admin - Nota de Configuración:</strong> Para que los usuarios puedan reclamar estas 3 misiones del juego sin error, asegúrate de registrarlas una vez en el contrato <code>PUMAToken</code> ejecutando <code>createMission</code> con los IDs: <code>PUMA-RUNNER-NOVATO</code> (10 PUMA), <code>PUMA-RUNNER-HACKER</code> (50 PUMA) y <code>PUMA-RUNNER-MAESTRO</code> (150 PUMA).
-            </div>
           </div>
         )}
       </div>

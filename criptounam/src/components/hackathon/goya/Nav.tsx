@@ -5,7 +5,7 @@ import { useCountdown } from '../../../hooks/useCountdown'
 import PixelG from '../../goya/PixelG'
 
 const ENLACES = [
-  ...(HACKATHON_INFO.finalizado ? [{ href: '#ganadores', label: 'Ganadores' }] : []),
+  ...(HACKATHON_INFO.finalizado ? [{ href: '#ganadores', label: 'Ganadores' }, { href: '#memoria', label: 'Fotos' }] : []),
   { href: '#premios', label: 'Premios' },
   { href: '#tangem', label: 'Tangem' },
   { href: '#talleres', label: 'Talleres' },

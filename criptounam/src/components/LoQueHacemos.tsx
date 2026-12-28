@@ -12,6 +12,7 @@ type Bloque = {
 
 const B = '/images/bitacora'
 const C = '/images/campus'
+const G = '/images/goya-hack'
 
 const BLOQUES: Bloque[] = [
   {
@@ -31,11 +32,11 @@ const BLOQUES: Bloque[] = [
     bajada: 'Equipos que construyen en un fin de semana lo que otros planean en un año.',
     enlace: { to: '/hackathon', texto: 'Ver Goya Hack' },
     fotos: [
-      { src: `${B}/enero-1.jpg`, alt: 'Escenario del hackathon' },
+      { src: `${G}/construir-2-m.webp`, alt: 'Un equipo programando en Goya Hack' },
       { src: `${B}/julio-1.jpg`, alt: 'Equipos programando' },
-      { src: `${B}/octubre-1.jpg`, alt: 'Sesión de trabajo en un café' },
+      { src: `${G}/auditorio-1-m.webp`, alt: 'El auditorio lleno durante Goya Hack' },
       { src: `${B}/mayo-1.jpg`, alt: 'Ganadores con sus reconocimientos' },
-      { src: `${B}/julio-2.jpg`, alt: 'Sticker de CriptoUNAM en una conferencia' },
+      { src: `${G}/premiacion-1-m.webp`, alt: 'Equipos premiados de Goya Hack' },
     ],
   },
   {
