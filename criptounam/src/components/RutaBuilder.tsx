@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useId, useRef, useState, type RefObject 
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import Reveal from './Reveal'
+import { CONTRATOS_ACTIVOS } from '../config/contratos'
 import { Rotulo } from './goya/adornos'
 import { BITMAP_G, BITMAP_MONEDA } from './goya/bitmaps'
 
@@ -52,14 +53,23 @@ const ETAPAS_RUTA: EtapaRuta[] = [
     to: '/hackathon',
     cta: 'Ver ganadores',
   },
-  {
-    verbo: 'Avanza',
-    titulo: 'Tu perfil',
-    cuerpo: 'Tus cursos, tus eventos y tu equipo de hackathon, en un solo lugar.',
-    etiqueta: 'Perfil · tu avance',
-    to: '/perfil',
-    cta: 'Ver mi perfil',
-  },
+  CONTRATOS_ACTIVOS
+    ? {
+        verbo: 'Gana',
+        titulo: 'Recompensas $PUMA',
+        cuerpo: 'Misiones, sesiones y hackathones pagan en $PUMA. Canjéalo por cursos premium y acceso a eventos.',
+        etiqueta: '$PUMA · Avalanche',
+        to: '/recompensas',
+        cta: 'Gana $PUMA',
+      }
+    : {
+        verbo: 'Avanza',
+        titulo: 'Tu perfil',
+        cuerpo: 'Tus cursos, tus eventos y tu equipo de hackathon, en un solo lugar.',
+        etiqueta: 'Perfil · tu avance',
+        to: '/perfil',
+        cta: 'Ver mi perfil',
+      },
   {
     verbo: 'Lanza',
     titulo: 'Tu startup',

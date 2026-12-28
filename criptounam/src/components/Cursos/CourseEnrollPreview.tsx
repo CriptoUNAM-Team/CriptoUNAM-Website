@@ -9,12 +9,15 @@ import {
   faStar,
   faBookOpen,
   faCheck,
+  faCoins,
   faTimes,
   faArrowRight,
   faShieldHalved,
 } from '@fortawesome/free-solid-svg-icons'
 import type { Curso } from '../../constants/cursosData'
 import { getLeccionesFlat } from '../../constants/cursosData'
+import { CONTRATOS_ACTIVOS, precioPumaVigente } from '../../config/contratos'
+import CoursePumaPayment from './CoursePumaPayment'
 import { obtenerPerfilUsuario } from '../../services/progresoCurso.service'
 
 type Props = {
@@ -41,9 +44,12 @@ const CourseEnrollPreview: React.FC<Props> = ({
   const [email, setEmail] = useState('')
   const [touched, setTouched] = useState(false)
   const [cargandoPerfil, setCargandoPerfil] = useState(false)
+  const [pagoListo, setPagoListo] = useState(false)
 
   const totalLecciones = getLeccionesFlat(curso).length
   const totalCapitulos = curso.capitulos?.length ?? 0
+  const precioPuma = precioPumaVigente(curso)
+  const esPago = precioPuma > 0
 
   // Autofill desde el perfil del usuario (última inscripción con datos)
   useEffect(() => {
@@ -86,12 +92,16 @@ const CourseEnrollPreview: React.FC<Props> = ({
     await onConfirmar({ nombre: nombre.trim(), email: email.trim() })
   }
 
+  // Curso con precio: primero los datos, luego el pago; al confirmarse, la inscripción.
+  const handlePagoConfirmado = () => onConfirmar({ nombre: nombre.trim(), email: email.trim() })
+
   // Bullets de "qué incluye" derivados de la data
   const incluye: string[] = [
     `${totalLecciones} ${totalLecciones === 1 ? 'lección' : 'lecciones'} interactivas${
       totalCapitulos > 0 ? ` en ${totalCapitulos} capítulos` : ''
     }`,
     'Cuestionarios al final de cada lección',
+    ...(CONTRATOS_ACTIVOS ? ['Certificado NFT soulbound on-chain al completar'] : []),
     'Acceso de por vida — el curso queda en tu cuenta',
   ]
   if (curso.examenFinal && curso.examenFinal.length > 0) {
@@ -147,6 +157,19 @@ const CourseEnrollPreview: React.FC<Props> = ({
                   {cat}
                 </span>
               ))}
+              {esPago && (
+                <span
+                  className="puma-chip"
+                  style={{
+                    fontSize: '0.72rem',
+                    background: 'linear-gradient(90deg, #F4D03F, #D4AF37)',
+                    color: '#0a0a0a',
+                    fontWeight: 700,
+                  }}
+                >
+                  <FontAwesomeIcon icon={faCoins} /> {precioPuma.toLocaleString('en-US')} $PUMA
+                </span>
+              )}
             </div>
             <h1
               style={{
@@ -232,7 +255,9 @@ const CourseEnrollPreview: React.FC<Props> = ({
                 lineHeight: 1.5,
               }}
             >
-              Inscríbete en menos de un minuto con tu correo. No necesitas wallet.
+              {esPago
+                ? `Paga ${precioPuma.toLocaleString('en-US')} $PUMA con tu wallet y empieza el curso.`
+                : 'Inscríbete en menos de un minuto con tu correo. No necesitas wallet.'}
             </p>
           </div>
           <button
@@ -436,7 +461,7 @@ const CourseEnrollPreview: React.FC<Props> = ({
               Solo necesitamos tu nombre y correo para guardar tu avance.
             </p>
 
-            <form onSubmit={handleConfirmar}>
+            <form onSubmit={esPago ? (e) => e.preventDefault() : handleConfirmar}>
               <label style={{ display: 'block', marginBottom: 14 }}>
                 <span
                   style={{
@@ -539,25 +564,57 @@ const CourseEnrollPreview: React.FC<Props> = ({
                 </div>
               )}
 
-              <button
-                type="submit"
-                className="primary-button"
-                style={{
-                  width: '100%',
-                  padding: '1rem',
-                  fontSize: '1rem',
-                  fontWeight: 700,
-                }}
-                disabled={firmando}
-              >
-                {firmando ? (
-                  'Inscribiendo…'
-                ) : (
-                  <>
-                    Inscribirme <FontAwesomeIcon icon={faArrowRight} />
-                  </>
-                )}
-              </button>
+              {esPago ? (
+                <>
+                  {!(pagoListo && formularioValido) ? (
+                    <button
+                      type="button"
+                      className="primary-button"
+                      style={{
+                        width: '100%',
+                        padding: '1rem',
+                        fontSize: '1rem',
+                        fontWeight: 700,
+                      }}
+                      onClick={() => {
+                        setTouched(true)
+                        if (formularioValido) setPagoListo(true)
+                      }}
+                      disabled={firmando}
+                    >
+                      Continuar al pago <FontAwesomeIcon icon={faArrowRight} />
+                    </button>
+                  ) : (
+                    <CoursePumaPayment
+                      cursoId={curso.id}
+                      cursoTitulo={curso.titulo}
+                      precioPuma={precioPuma}
+                      isBusy={firmando}
+                      onPaid={handlePagoConfirmado}
+                    />
+                  )}
+                </>
+              ) : (
+                <button
+                  type="submit"
+                  className="primary-button"
+                  style={{
+                    width: '100%',
+                    padding: '1rem',
+                    fontSize: '1rem',
+                    fontWeight: 700,
+                  }}
+                  disabled={firmando}
+                >
+                  {firmando ? (
+                    'Inscribiendo…'
+                  ) : (
+                    <>
+                      Inscribirme <FontAwesomeIcon icon={faArrowRight} />
+                    </>
+                  )}
+                </button>
+              )}
 
               <p
                 style={{

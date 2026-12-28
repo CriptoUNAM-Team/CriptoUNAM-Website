@@ -1,3 +1,4 @@
+import { CONTRATOS_ACTIVOS } from '../config/contratos'
 import { useState, useEffect, useMemo } from 'react'
 import { useAccount } from 'wagmi'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -1052,7 +1053,7 @@ const RegistroCurso = () => {
                       }}
                     >
                       {examenAprobado
-                        ? 'Ya demostraste comprensión global del curso.'
+                        ? `Ya demostraste comprensión global del curso.${CONTRATOS_ACTIVOS ? ' Puedes reclamar tu certificado NFT.' : ''}`
                         : 'Pon a prueba lo que aprendiste con 10 preguntas que cruzan todo el curso. Necesitas 8 de 10 para aprobar; las opciones cambian de orden cada intento.'}
                     </p>
                   </div>

@@ -73,6 +73,8 @@ import Multitud from "../components/goya/Multitud";
 import Caminantes from "../components/goya/Caminantes";
 import CampusCU from "../components/CampusCU";
 import CursosHome from "../components/CursosHome";
+import PumaToken from "../components/PumaToken";
+import { CONTRATOS_ACTIVOS } from "../config/contratos";
 import BitacoraEventos from "../components/BitacoraEventos";
 import RutaBuilder from "../components/RutaBuilder";
 import CifraViva from "../components/CifraViva";
@@ -1170,6 +1172,8 @@ const Home = () => {
           QUÉ HACEMOS
           ================================================================== */}
       <RutaBuilder />
+
+      {CONTRATOS_ACTIVOS && <PumaToken />}
 
       {/* ==================================================================
           CAMPUS — Ciudad Universitaria en pixel art, solo la imagen.

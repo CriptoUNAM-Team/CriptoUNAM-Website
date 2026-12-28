@@ -8,6 +8,8 @@
 // —incluidas las de sistema de Vercel y la vieja `VITE_ADMIN_EMAILS`—.
 // Escritas una a una, Vite solo incrusta las que de verdad se leen.
 
+import { direccionContrato } from './contratos'
+
 function str(v: unknown): string {
   return typeof v === 'string' && v.trim() !== '' ? v.trim() : ''
 }
@@ -44,14 +46,18 @@ export const ENV_CONFIG = {
   EMAIL_TEMPLATE_NEWSLETTER: 'newsletter_template',
   EMAIL_TEMPLATE_NOTIFICATION: 'notification_template',
 
-  // Credenciales ya emitidas (Avalanche Fuji, 43113). Solo se leen para mostrarlas
-  // en el perfil; no hay emisión hasta desplegar los contratos nuevos.
-  BADGES_CONTRACT_ADDRESS:
-    str(import.meta.env.VITE_BADGES_CONTRACT_ADDRESS) || '0x44F13D4ECd24515beFB64924A7483E2C0Fb768b2',
+  // Sin valores por defecto: las direcciones llegan solo por variables de entorno
+  // y únicamente cuando CONTRATOS_ACTIVOS está encendido (ver ./contratos).
+  PUMA_TOKEN_ADDRESS: direccionContrato(import.meta.env.VITE_PUMA_TOKEN_ADDRESS),
+  BADGES_CONTRACT_ADDRESS: direccionContrato(import.meta.env.VITE_BADGES_CONTRACT_ADDRESS),
+  DROPS_CONTRACT_ADDRESS: direccionContrato(import.meta.env.VITE_DROPS_CONTRACT_ADDRESS),
   /** Endpoint serverless que firma mints del Badge desde la wallet MINTER. Vacío = no disponible. */
   BADGES_CLAIM_ENDPOINT: str(import.meta.env.VITE_BADGES_CLAIM_ENDPOINT),
   /** Base URL para metadata IPFS/HTTP de los badges (ej. ipfs://CID/ o https://criptounam.xyz/badges/). */
   BADGES_METADATA_BASE: str(import.meta.env.VITE_BADGES_METADATA_BASE),
+  PUMA_WELCOME_MISSION_ID: str(import.meta.env.VITE_PUMA_WELCOME_MISSION_ID),
+  PUMA_TOKEN_DECIMALS: num(import.meta.env.VITE_PUMA_TOKEN_DECIMALS, 18),
+  PUMA_REWARD_RATE: num(import.meta.env.VITE_PUMA_REWARD_RATE, 100),
 
   LIKE_COOLDOWN: num(import.meta.env.VITE_LIKE_COOLDOWN, 5000),
   MAX_LIKES_PER_USER: num(import.meta.env.VITE_MAX_LIKES_PER_USER, 100),

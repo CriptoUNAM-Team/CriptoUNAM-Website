@@ -5,6 +5,7 @@ import {
   faWandMagicSparkles,
   faCalendarCheck,
   faMedal,
+  faCoins,
   faRocket,
   faChevronLeft,
   faChevronRight,
@@ -12,6 +13,7 @@ import {
   faArrowRight,
   IconDefinition,
 } from '@fortawesome/free-solid-svg-icons'
+import { CONTRATOS_ACTIVOS } from '../config/contratos'
 
 const STORAGE_KEY = 'criptounam_profile_tutorial_dismissed'
 
@@ -31,7 +33,7 @@ const STEPS: Step[] = [
     title: 'Bienvenido a tu perfil CriptoUNAM',
     body: (
       <>
-        Aquí ves todo lo que vas construyendo en la comunidad: tus credenciales NFT,
+        Aquí ves todo lo que vas construyendo en la comunidad: tus credenciales,
         cursos completos y eventos asistidos. Es tu identidad on-chain.
       </>
     ),
@@ -56,11 +58,38 @@ const STEPS: Step[] = [
     title: 'POAPs y credenciales NFT',
     body: (
       <>
-        Las credenciales que ya recibiste siguen en <strong>Mi colección NFT</strong>. La emisión
-        de nuevas está en pausa mientras las renovamos.
+        {CONTRATOS_ACTIVOS ? (
+          <>
+            Cada asistencia, curso terminado o certificación se acuña como un{' '}
+            <strong>NFT soulbound</strong> en Avalanche Fuji: no se vende ni se transfiere — es tu
+            reputación. Aparecen en <strong>Mi colección NFT</strong>, clasificadas por tipo
+            (eventos, embajadores, certificados).
+          </>
+        ) : (
+          <>La emisión de credenciales está en pausa mientras las renovamos. Tu avance en los cursos sí queda guardado.</>
+        )}
       </>
     ),
   },
+  ...(CONTRATOS_ACTIVOS
+    ? [
+        {
+          icon: faCoins,
+          iconColor: '#0a0a0a',
+          iconBg: 'linear-gradient(135deg, #F4D03F, #D4AF37)',
+          title: 'Recompensas $PUMA',
+          body: (
+            <>
+              $PUMA es el token de reputación de la comunidad. Lo ganas asistiendo a eventos,
+              completando cursos y reclamando <strong>misiones</strong>. Tu <strong>XP</strong>{' '}
+              acumulado sube tu nivel — entra a{' '}
+              <Link to="/recompensas/misiones" style={{ color: '#F4D03F' }}>Misiones</Link> para
+              reclamar las que tengas abiertas.
+            </>
+          ),
+        },
+      ]
+    : []),
   {
     icon: faRocket,
     iconColor: '#fff',

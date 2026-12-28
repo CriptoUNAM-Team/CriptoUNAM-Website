@@ -13,16 +13,18 @@
  *   4. Registra en curso_certificados con tokenId y txHash.
  *
  * Variables de entorno (configurar en Vercel, NUNCA con prefijo VITE_):
- *   CERTIFICADOS_ACTIVOS      — "si" para emitir; sin ella, el endpoint responde 503
+ *   CONTRATOS_ACTIVOS         — "si" para emitir; sin ella, el endpoint responde 503
  *   MINTER_PRIVATE_KEY        — wallet con MINTER_ROLE (Badges)
  *   AVAX_RPC_URL              — RPC de Avalanche C-Chain (ej. https://api.avax.network/ext/bc/C/rpc)
  *   BADGES_CONTRACT           — dirección de CriptoUNAMBadges
  *   SUPABASE_URL              — URL del proyecto Supabase
  *   SUPABASE_SERVICE_ROLE_KEY — service role key (bypassa RLS)
+ *   PUMA_TOKEN                — opcional, token de recompensas
+ *   CERT_PUMA_REWARD          — opcional, cantidad a entregar con el certificado. Default: 0.
  *   BADGES_METADATA_BASE      — base URL para metadata (ej. ipfs://CID/ o https://criptounam.xyz/badges/)
  */
 
-import { createWalletClient, createPublicClient, http, isAddress, decodeEventLog } from 'viem'
+import { createWalletClient, createPublicClient, http, parseEther, isAddress, decodeEventLog } from 'viem'
 import { privateKeyToAccount } from 'viem/accounts'
 import { avalanche, avalancheFuji } from 'viem/chains'
 import { createClient } from '@supabase/supabase-js'
@@ -30,6 +32,12 @@ import { authenticate, assertWalletOwned } from '../_lib/privy.js'
 import { enforceRateLimit } from '../_lib/ratelimit.js'
 import { setCors, sendError, readBody } from '../_lib/http.js'
 import { totalLeccionesDeCurso, cohorteDeCurso } from '../_lib/cursos.js'
+
+/** Contratos dados de baja: no se firma nada hacia ellos aunque sigan en las variables. */
+const CONTRATOS_RETIRADOS = [
+  '0xf5f8b95ca7708f092a6d70751a4be1545472ee1f',
+  '0x44f13d4ecd24515befb64924a7483e2c0fb768b2',
+]
 
 const BADGE_KIND_COURSE = 0 // CourseCompletion en CriptoUNAMBadges
 
@@ -60,6 +68,20 @@ const badgesAbi = [
   },
 ] as const
 
+const pumaAbi = [
+  {
+    type: 'function',
+    name: 'mintReward',
+    stateMutability: 'nonpayable',
+    inputs: [
+      { name: 'to', type: 'address' },
+      { name: 'amount', type: 'uint256' },
+      { name: 'reason', type: 'string' },
+    ],
+    outputs: [],
+  },
+] as const
+
 type Body = {
   wallet?: string
   cursoId?: string
@@ -81,7 +103,7 @@ export default async function handler(req: any, res: any) {
   }
 
   // Emisión en pausa hasta desplegar los contratos nuevos.
-  if (process.env.CERTIFICADOS_ACTIVOS !== 'si') {
+  if (process.env.CONTRATOS_ACTIVOS !== 'si') {
     return jsonError(res, 503, 'La emisión de certificados está en pausa')
   }
 
@@ -121,6 +143,8 @@ export default async function handler(req: any, res: any) {
     MINTER_PRIVATE_KEY,
     AVAX_RPC_URL,
     BADGES_CONTRACT,
+    PUMA_TOKEN,
+    CERT_PUMA_REWARD,
     SUPABASE_URL,
     SUPABASE_SERVICE_ROLE_KEY,
     BADGES_METADATA_BASE,
@@ -128,6 +152,9 @@ export default async function handler(req: any, res: any) {
 
   if (!MINTER_PRIVATE_KEY || !AVAX_RPC_URL || !BADGES_CONTRACT) {
     return jsonError(res, 500, 'Backend mal configurado (faltan envs on-chain)')
+  }
+  if (CONTRATOS_RETIRADOS.includes(BADGES_CONTRACT.toLowerCase())) {
+    return jsonError(res, 503, 'El contrato configurado está dado de baja')
   }
   if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
     return jsonError(res, 500, 'Backend mal configurado (faltan envs Supabase)')
@@ -224,7 +251,27 @@ export default async function handler(req: any, res: any) {
     }
   }
 
-  // ---- 6. Persistir en Supabase ----
+  // ---- 6. Drop opcional de PUMA ----
+  let pumaTxHash: `0x${string}` | null = null
+  const pumaRewardAmount = CERT_PUMA_REWARD || '0'
+  try {
+    const wei = parseEther(pumaRewardAmount)
+    if (wei > 0n && PUMA_TOKEN && !CONTRATOS_RETIRADOS.includes(PUMA_TOKEN.toLowerCase())) {
+      pumaTxHash = await walletClient.writeContract({
+        chain,
+        address: PUMA_TOKEN as `0x${string}`,
+        abi: pumaAbi,
+        functionName: 'mintReward',
+        args: [wallet as `0x${string}`, wei, `Certificado: ${cursoTitulo || cursoId}`],
+      })
+      await publicClient.waitForTransactionReceipt({ hash: pumaTxHash })
+    }
+  } catch (e: any) {
+    // No bloqueamos: el NFT ya se emitió. Sólo registramos.
+    console.error('PUMA drop opcional falló:', e?.shortMessage || e?.message)
+  }
+
+  // ---- 7. Persistir en Supabase ----
   const { error: upsertErr } = await supabase.from('curso_certificados').upsert(
     {
       wallet_address: wallet,
@@ -245,6 +292,7 @@ export default async function handler(req: any, res: any) {
     ok: true,
     tokenId,
     txHash,
+    pumaTxHash,
     badgeRef,
   })
 }

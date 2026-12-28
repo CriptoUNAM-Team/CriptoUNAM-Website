@@ -1,3 +1,4 @@
+import { CONTRATOS_ACTIVOS } from './config/contratos'
 import React, { useEffect, lazy, Suspense } from 'react'
 import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from 'react-router-dom'
 import { HelmetProvider } from 'react-helmet-async'
@@ -24,6 +25,8 @@ const NewsletterEntry = lazy(() => import('./pages/NewsletterEntry'))
 const Eventos = lazy(() => import('./pages/Eventos'))
 const ProyectosDestacados = lazy(() => import('./pages/ProyectosDestacados'))
 const YearInReview = lazy(() => import('./pages/YearInReview'))
+const Recompensas = lazy(() => import('./pages/Recompensas'))
+const AdminPuma = lazy(() => import('./pages/AdminPuma'))
 const AdminSuscripciones = lazy(() => import('./pages/AdminSuscripciones'))
 const AdminNewsletter = lazy(() => import('./pages/AdminNewsletter'))
 const Juegos = lazy(() => import('./pages/Juegos'))
@@ -98,16 +101,16 @@ const AppContent = () => {
           <Route path="/newsletter/:id" element={<NewsletterEntry />} />
           <Route path="/proyectos" element={<ProyectosDestacados />} />
           <Route path="/eventos" element={<Eventos />} />
-          <Route path="/recompensas" element={<Navigate to="/perfil" replace />} />
-          <Route path="/recompensas/misiones" element={<Navigate to="/perfil" replace />} />
-          <Route path="/misiones" element={<Navigate to="/perfil" replace />} />
-          <Route path="/embajadores" element={<Navigate to="/perfil" replace />} />
+          <Route path="/recompensas" element={CONTRATOS_ACTIVOS ? <Recompensas /> : <Navigate to="/perfil" replace />} />
+          <Route path="/recompensas/misiones" element={<Navigate to="/recompensas" replace />} />
+          <Route path="/misiones" element={<Navigate to="/recompensas" replace />} />
+          <Route path="/embajadores" element={<Navigate to="/recompensas" replace />} />
           <Route path="/admin/suscripciones" element={<AdminSuscripciones />} />
-          <Route path="/admin/puma" element={<Navigate to="/admin/suscripciones" replace />} />
+          <Route path="/admin/puma" element={CONTRATOS_ACTIVOS ? <AdminPuma /> : <Navigate to="/admin/suscripciones" replace />} />
           <Route path="/admin/newsletter" element={<AdminNewsletter />} />
-          <Route path="/claim" element={<Navigate to="/perfil" replace />} />
-          <Route path="/claim/:kindSlug" element={<Navigate to="/perfil" replace />} />
-          <Route path="/claim/:kindSlug/:ref" element={<Navigate to="/perfil" replace />} />
+          <Route path="/claim" element={<Navigate to="/recompensas" replace />} />
+          <Route path="/claim/:kindSlug" element={<Navigate to="/recompensas" replace />} />
+          <Route path="/claim/:kindSlug/:ref" element={<Navigate to="/recompensas" replace />} />
           <Route path="/perfil" element={<Perfil />} />
           <Route path="/registro-curso/:id" element={<RegistroCurso />} />
           <Route path="/juegos" element={<Juegos />} />

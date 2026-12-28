@@ -5,6 +5,7 @@ import { resolveLearnerId } from '../utils/learnerIdentity'
 import { Link } from 'react-router-dom'
 import { cursosData, getLeccionesFlat, type Curso } from '../constants/cursosData'
 import Reveal from '../components/Reveal'
+import { CONTRATOS_ACTIVOS, precioPumaVigente } from '../config/contratos'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   faClock,
@@ -277,6 +278,7 @@ const Cursos = () => {
         ) : (
           <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             {cursosFiltrados.map((curso: Curso, idx) => {
+              const precio = precioPumaVigente(curso)
               const inscripcion = inscripciones[curso.id]
               const completadas = inscripcion?.lecciones_completadas?.length || 0
               const totalLecciones = getLeccionesFlat(curso).length
@@ -372,7 +374,10 @@ const Cursos = () => {
                       </div>
 
                       {/* Entrada al curso */}
-                      <div className="mt-5 flex items-center justify-end gap-3">
+                      <div className="mt-5 flex items-center justify-between gap-3">
+                        <span className="font-mono text-[11px] font-bold uppercase tracking-label text-goya-amber">
+                          {CONTRATOS_ACTIVOS && (precio > 0 ? `${precio.toLocaleString('en-US')} $PUMA` : 'Gratis')}
+                        </span>
                         <Link
                           to={`/registro-curso/${curso.id}`}
                           className="goya-cut group inline-flex items-center gap-2 bg-goya-amber px-5 py-2.5 font-mono text-[10px] font-bold uppercase tracking-label text-goya-void no-underline transition-colors duration-300 hover:bg-goya-paper"

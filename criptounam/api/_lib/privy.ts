@@ -118,7 +118,10 @@ export function isAdminEmail(email: string | null): boolean {
  * las tenga enlazadas tampoco puede entrar como organizador: con ellas se puede
  * iniciar sesión en esa cuenta aunque el correo sea de un organizador.
  */
-const WALLETS_RETIRADAS = ['0x04bef5bf293bb01d4946dbcfaaec9a5140316217']
+const WALLETS_RETIRADAS = [
+  '0x04bef5bf293bb01d4946dbcfaaec9a5140316217',
+  '0x2101bb1cb94c5295244a0e6dfe74e390b45bd5fe',
+]
 
 export function tieneWalletRetirada(user: AuthedUser): boolean {
   return user.wallets.some((w) => WALLETS_RETIRADAS.includes(w))

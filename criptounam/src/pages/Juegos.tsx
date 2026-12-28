@@ -1,6 +1,8 @@
 import React from 'react'
 import SEOHead from '../components/SEOHead'
 import PageHero from '../components/PageHero'
+import PumaPausedBanner from '../components/Puma/PumaPausedBanner'
+import { CONTRATOS_ACTIVOS } from '../config/contratos'
 import PumaRunnerGame from '../components/Puma/PumaRunnerGame'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
@@ -43,6 +45,7 @@ const Juegos: React.FC = () => {
 
         {/* Contenedor Principal del Juego */}
         <section style={{ maxWidth: 1000, margin: '0 auto 2rem' }}>
+          {CONTRATOS_ACTIVOS && <PumaPausedBanner />}
           <PumaRunnerGame />
         </section>
 

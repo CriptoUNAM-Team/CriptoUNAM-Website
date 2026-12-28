@@ -1,20 +1,28 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useAccount, useChainId } from 'wagmi'
+import { useAccount, useReadContract, useChainId } from 'wagmi'
+import { isAddress, formatEther, zeroAddress } from 'viem'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   faWallet,
+  faCoins,
   faStar,
   faAward,
   faMedal,
   faGraduationCap,
   faCalendarCheck,
+  faUsers,
+  faClock,
   faArrowRight,
   faTrophy,
+  faExternalLinkAlt,
   faCopy,
   faCheck,
   faLock,
   faWandMagicSparkles,
+  faChartLine,
+  faGift,
+  faFire,
   faCircleQuestion,
 } from '@fortawesome/free-solid-svg-icons'
 import SEOHead from '../components/SEOHead'
@@ -22,6 +30,9 @@ import ProfileTutorial from '../components/ProfileTutorial'
 import PerfilHackathonPanel from '../components/hackathon/PerfilHackathonPanel'
 import { useWallet } from '../context/WalletContext'
 import ENV_CONFIG from '../config/env'
+import { CONTRATOS_ACTIVOS } from '../config/contratos'
+import { formatPumaAmount, formatPumaCompact } from '../utils/pumaFormat'
+import { pumaTokenAbi, type PumaRewardRecord } from '../constants/pumaTokenAbi'
 import {
   badgesContractConfigured,
   useBadgesOf,
@@ -40,6 +51,8 @@ import {
 import { cursosData, getLeccionesFlat, cursoBadgeRef } from '../constants/cursosData'
 import '../styles/global.css'
 
+const tokenAddr = ENV_CONFIG.PUMA_TOKEN_ADDRESS as `0x${string}`
+const tokenConfigured = isAddress(tokenAddr) && tokenAddr !== zeroAddress
 const explorerBase = ENV_CONFIG.EXPLORER_URL || 'https://arbiscan.io'
 
 /* ============================================================
@@ -156,6 +169,41 @@ const Perfil: React.FC = () => {
   const openTutorial = () => setTutorialForceOpen(true)
   const closeTutorial = () => setTutorialForceOpen(false)
 
+  /* ----- PUMA on-chain ----- */
+  const { data: userInfo } = useReadContract({
+    address: tokenConfigured && address ? tokenAddr : undefined,
+    abi: pumaTokenAbi,
+    functionName: 'getUserInfo',
+    args: address ? [address] : undefined,
+    chainId: ENV_CONFIG.CHAIN_ID,
+    query: { enabled: tokenConfigured && !!address },
+  })
+  const userTuple = userInfo as [bigint, bigint, bigint, bigint] | undefined
+  const pumaBalance = userTuple?.[0] ?? 0n
+  const pumaLevel = userTuple?.[1] ?? 0n
+  const pumaExperience = userTuple?.[2] ?? 0n
+
+  const { data: pumaBadgesOnChain = [] } = useReadContract({
+    address: tokenConfigured && address ? tokenAddr : undefined,
+    abi: pumaTokenAbi,
+    functionName: 'getUserBadges',
+    args: address ? [address] : undefined,
+    chainId: ENV_CONFIG.CHAIN_ID,
+    query: { enabled: tokenConfigured && !!address },
+  })
+  const pumaBadges = pumaBadgesOnChain as string[]
+
+  const { data: pumaRewardsOnChain = [] } = useReadContract({
+    address: tokenConfigured && address ? tokenAddr : undefined,
+    abi: pumaTokenAbi,
+    functionName: 'getUserRewards',
+    args: address ? [address] : undefined,
+    chainId: ENV_CONFIG.CHAIN_ID,
+    query: { enabled: tokenConfigured && !!address },
+  })
+  const pumaRewards = (pumaRewardsOnChain as PumaRewardRecord[]) ?? []
+  const recentRewards = [...pumaRewards].reverse().slice(0, 6)
+
   /* ----- NFTs CriptoUNAMBadges ----- */
   const { data: badges = [], isLoading: badgesLoading } = useBadgesOf(address)
   const badgesByKind = useMemo(() => {
@@ -251,7 +299,7 @@ const Perfil: React.FC = () => {
               Tu perfil te espera
             </h2>
             <p style={{ color: '#cbd5e1', marginBottom: '1.5rem', lineHeight: 1.6 }}>
-              Inicia sesión para acceder a tu perfil, ver tus credenciales NFT, cursos completados,
+              Inicia sesión para acceder a tu perfil, ver tus credenciales, cursos completados,
               sesiones de embajadores y eventos.
             </p>
             <button
@@ -390,6 +438,12 @@ const Perfil: React.FC = () => {
                   marginBottom: '0.6rem',
                 }}
               >
+                {CONTRATOS_ACTIVOS && (
+                <span className="puma-chip puma-chip--gold">
+                  <FontAwesomeIcon icon={faStar} />
+                  Nivel {pumaLevel.toString()}
+                </span>
+                )}
                 <span className="puma-chip puma-chip--blue">
                   Avalanche {chainId === 43114 ? 'C-Chain' : chainId === 43113 ? 'Fuji' : `chain ${chainId}`}
                 </span>
@@ -457,6 +511,55 @@ const Perfil: React.FC = () => {
             </div>
           </div>
 
+          {/* XP bar */}
+          {tokenConfigured && (
+            <div style={{ marginTop: '1.5rem', padding: '0 1.25rem 1.25rem' }}>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  marginBottom: 6,
+                  fontSize: '0.78rem',
+                  color: '#94a3b8',
+                }}
+              >
+                <span>Experiencia on-chain</span>
+                <span style={{ color: '#F4D03F', fontWeight: 600 }}>
+                  {Number(formatEther(pumaExperience)).toFixed(0)} XP
+                </span>
+              </div>
+              <div
+                style={{
+                  height: 8,
+                  borderRadius: 999,
+                  background: 'rgba(255,255,255,0.1)',
+                  overflow: 'hidden',
+                }}
+              >
+                <div
+                  style={{
+                    width: `${Math.min(
+                      100,
+                      (Number(formatEther(pumaExperience)) % 1000) / 10
+                    )}%`,
+                    height: '100%',
+                    background: 'linear-gradient(90deg, #F4D03F, #D4AF37)',
+                    transition: 'width 0.6s ease',
+                  }}
+                />
+              </div>
+              <p
+                style={{
+                  color: '#94a3b8',
+                  fontSize: '0.72rem',
+                  marginTop: 6,
+                  marginBottom: 0,
+                }}
+              >
+                1000 PUMA acumulados ≈ 1 nivel
+              </p>
+            </div>
+          )}
         </header>
 
         {/* ============================================================
@@ -479,6 +582,21 @@ const Perfil: React.FC = () => {
             gap: '1rem',
           }}
         >
+          {CONTRATOS_ACTIVOS && (
+          <div className="puma-stat" style={{ '--i': 0 } as React.CSSProperties}>
+            <FontAwesomeIcon icon={faCoins} className="puma-stat__icon" />
+            <div className="puma-stat__label">Balance $PUMA</div>
+            {/* Compacto para que un balance de ocho cifras no rebase la tarjeta;
+                el valor exacto queda en el title. */}
+            <div
+              className="puma-stat__value"
+              title={tokenConfigured ? `${formatPumaAmount(pumaBalance)} PUMA` : undefined}
+            >
+              {tokenConfigured ? formatPumaCompact(pumaBalance) : '—'}
+            </div>
+            <div className="puma-stat__hint">disponibles</div>
+          </div>
+          )}
           <div className="puma-stat" style={{ '--i': 1 } as React.CSSProperties}>
             <FontAwesomeIcon icon={faGraduationCap} className="puma-stat__icon" />
             <div className="puma-stat__label">Cursos completos</div>
@@ -510,6 +628,87 @@ const Perfil: React.FC = () => {
             <div className="puma-stat__hint">off-chain</div>
           </div>
         </section>
+
+        {/* ============================================================
+            CENTRO DE RECOMPENSAS Y MISIONES (Exclusivo en Perfil)
+            ============================================================ */}
+        {CONTRATOS_ACTIVOS && (
+        <section
+          className="puma-card puma-glow"
+          style={{
+            maxWidth: 1100,
+            margin: '0 auto 2.5rem',
+            padding: '1.4rem 1.6rem',
+            borderRadius: 18,
+            background: 'linear-gradient(135deg, rgba(212,175,55,0.18) 0%, rgba(30,25,10,0.85) 100%)',
+            border: '1.5px solid #F4D03F',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '1.25rem',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+            <div
+              style={{
+                width: 54,
+                height: 54,
+                borderRadius: 14,
+                background: 'linear-gradient(135deg, #F4D03F, #D4AF37)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#0a0a0a',
+                fontSize: '1.6rem',
+                boxShadow: '0 0 20px rgba(244, 208, 63, 0.5)',
+              }}
+            >
+              <FontAwesomeIcon icon={faGift} />
+            </div>
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                <h3 style={{ fontFamily: 'Chakra Petch', color: '#fff', margin: 0, fontSize: '1.25rem' }}>
+                  Centro de Recompensas $PUMA
+                </h3>
+                <span className="puma-chip puma-chip--gold" style={{ fontSize: '0.72rem' }}>
+                  EXCLUSIVO MIEMBROS
+                </span>
+              </div>
+              <p style={{ color: '#cbd5e1', margin: '0.35rem 0 0', fontSize: '0.92rem', maxWidth: 620, lineHeight: 1.5 }}>
+                Completa misiones, reclama tus tokens y accede al grifo (faucet) y códigos de drop de tus talleres y eventos en un solo lugar.
+              </p>
+            </div>
+          </div>
+          <div style={{ display: 'flex', gap: '0.85rem', flexWrap: 'wrap' }}>
+            <Link
+              to="/recompensas"
+              className="puma-btn puma-btn--gold"
+              style={{ padding: '0.75rem 1.5rem', fontSize: '0.95rem', fontWeight: 700, textDecoration: 'none' }}
+            >
+              <FontAwesomeIcon icon={faGift} /> Ver Recompensas y Drops
+            </Link>
+            <Link
+              to="/recompensas/misiones"
+              style={{
+                color: '#F4D03F',
+                background: 'rgba(212,175,55,0.12)',
+                border: '1px solid rgba(212,175,55,0.4)',
+                padding: '0.75rem 1.3rem',
+                borderRadius: 12,
+                fontSize: '0.95rem',
+                fontWeight: 600,
+                textDecoration: 'none',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+              }}
+            >
+              <FontAwesomeIcon icon={faCoins} /> Misiones Activas
+            </Link>
+          </div>
+        </section>
+        )}
 
         {/* ============================================================
             CURSOS INSCRITOS / EN PROGRESO
@@ -709,7 +908,7 @@ const Perfil: React.FC = () => {
                       </div>
 
                       <Link
-                        to={`/registro-curso/${curso.id}`}
+                        to={completo && CONTRATOS_ACTIVOS ? `/claim/curso/${badgeRef}` : `/registro-curso/${curso.id}`}
                         className={completo ? 'puma-btn puma-btn--ghost' : 'puma-btn puma-btn--gold'}
                         style={{
                           width: '100%',
@@ -721,7 +920,7 @@ const Perfil: React.FC = () => {
                         {completo ? (
                           <>
                             <FontAwesomeIcon icon={faAward} />
-                            Repasar curso
+                            {CONTRATOS_ACTIVOS ? 'Ver certificado NFT' : 'Repasar curso'}
                           </>
                         ) : (
                           <>
@@ -782,8 +981,8 @@ const Perfil: React.FC = () => {
           </div>
 
           {!badgesContractConfigured && (
-            <div className="puma-alert puma-alert--warn">
-              El contrato de credenciales aún no está enlazado en esta red.
+            <div className="puma-alert puma-alert--info">
+              Las credenciales están en pausa mientras las renovamos. Tu avance en los cursos sí queda guardado.
             </div>
           )}
 
@@ -798,11 +997,12 @@ const Perfil: React.FC = () => {
                 style={{ fontSize: '2rem', color: '#94a3b8', marginBottom: '0.75rem' }}
               />
               <p style={{ color: '#cbd5e1', marginBottom: '1rem' }}>
-                Aún no tienes credenciales. Estamos renovando los certificados; tu avance en los cursos sí queda guardado.
+                Aún no tienes credenciales. Reclama tu primer POAP en{' '}
+                <code style={{ color: '#F4D03F' }}>/claim</code> o termina un curso.
               </p>
-              <Link to="/cursos" className="puma-btn puma-btn--gold">
-                <FontAwesomeIcon icon={faGraduationCap} />
-                Ver cursos
+              <Link to="/claim" className="puma-btn puma-btn--gold">
+                <FontAwesomeIcon icon={faGift} />
+                Ir a Reclamar
               </Link>
             </div>
           )}
@@ -912,6 +1112,160 @@ const Perfil: React.FC = () => {
         </section>
 
         {/* ============================================================
+            HISTORIAL PUMA + INSIGNIAS ON-CHAIN
+            ============================================================ */}
+        {CONTRATOS_ACTIVOS && (
+        <section
+          style={{
+            maxWidth: 1100,
+            margin: '0 auto 2.5rem',
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))',
+            gap: '1.25rem',
+            alignItems: 'start',
+          }}
+        >
+          <div className="puma-card puma-fade-in-up">
+            <h3
+              style={{
+                color: '#fff',
+                fontFamily: 'Chakra Petch',
+                fontSize: '1.05rem',
+                margin: '0 0 1rem',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 10,
+              }}
+            >
+              <FontAwesomeIcon icon={faChartLine} style={{ color: '#F4D03F' }} />
+              Últimos $PUMA recibidos
+            </h3>
+            {recentRewards.length === 0 ? (
+              <p style={{ color: '#94a3b8', fontSize: '0.9rem', margin: 0 }}>
+                Cuando recibas $PUMA por misiones, sesiones o cursos, aparecerá aquí.
+              </p>
+            ) : (
+              <ul
+                style={{
+                  listStyle: 'none',
+                  padding: 0,
+                  margin: 0,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 10,
+                }}
+              >
+                {recentRewards.map((r, i) => (
+                  <li
+                    key={`${r.timestamp}-${i}`}
+                    style={{
+                      padding: '0.7rem 0.85rem',
+                      borderRadius: 10,
+                      background: 'rgba(0,0,0,0.3)',
+                      border: '1px solid rgba(212,175,55,0.18)',
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        gap: 8,
+                        marginBottom: 3,
+                      }}
+                    >
+                      <span
+                        style={{
+                          color: '#F4D03F',
+                          fontFamily: 'Chakra Petch',
+                          fontWeight: 700,
+                          fontSize: '0.95rem',
+                        }}
+                      >
+                        +{Number(formatEther(r.amount)).toFixed(2)} PUMA
+                      </span>
+                      <span style={{ color: '#777', fontSize: '0.72rem' }}>
+                        <FontAwesomeIcon icon={faClock} style={{ marginRight: 4 }} />
+                        {new Date(Number(r.timestamp) * 1000).toLocaleDateString()}
+                      </span>
+                    </div>
+                    <div
+                      style={{
+                        color: '#94a3b8',
+                        fontSize: '0.82rem',
+                        lineHeight: 1.4,
+                      }}
+                    >
+                      {r.reason}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <div className="puma-card puma-fade-in-up" style={{ animationDelay: '120ms' }}>
+            <h3
+              style={{
+                color: '#fff',
+                fontFamily: 'Chakra Petch',
+                fontSize: '1.05rem',
+                margin: '0 0 1rem',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 10,
+              }}
+            >
+              <FontAwesomeIcon icon={faFire} style={{ color: '#fb923c' }} />
+              Insignias on-chain
+            </h3>
+            {pumaBadges.length === 0 ? (
+              <p style={{ color: '#94a3b8', fontSize: '0.9rem', margin: 0 }}>
+                Aún no tienes insignias registradas en el contrato PUMA.
+              </p>
+            ) : (
+              <ul
+                style={{
+                  listStyle: 'none',
+                  padding: 0,
+                  margin: 0,
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: 8,
+                }}
+              >
+                {pumaBadges.map((badge, i) => (
+                  <li key={`${badge}-${i}`}>
+                    <span
+                      className="puma-chip puma-chip--gold"
+                      style={{ fontSize: '0.82rem' }}
+                    >
+                      <FontAwesomeIcon icon={faMedal} />
+                      {badge}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <a
+              href={`${explorerBase}/address/${address}`}
+              target="_blank"
+              rel="noreferrer"
+              className="puma-btn puma-btn--ghost"
+              style={{
+                marginTop: '1.25rem',
+                fontSize: '0.85rem',
+                padding: '0.5rem 0.9rem',
+              }}
+            >
+              <FontAwesomeIcon icon={faExternalLinkAlt} />
+              Ver mi wallet en el explorer
+            </a>
+          </div>
+        </section>
+        )}
+
+        {/* ============================================================
             ACCIONES RÁPIDAS
             ============================================================ */}
         <section style={{ maxWidth: 1100, margin: '0 auto' }}>
@@ -936,10 +1290,17 @@ const Perfil: React.FC = () => {
             }}
           >
             {[
+              ...(CONTRATOS_ACTIVOS ? [{
+                icon: faGift,
+                title: 'Reclamar PUMA + POAP',
+                desc: 'Si tienes un código de sesión o evento.',
+                to: '/claim',
+                gradient: 'linear-gradient(135deg, #F4D03F, #D4AF37)',
+              }] : []),
               {
                 icon: faGraduationCap,
                 title: 'Continuar cursos',
-                desc: 'Retoma donde te quedaste.',
+                desc: CONTRATOS_ACTIVOS ? 'Termínalos para tu certificado NFT.' : 'Retoma donde te quedaste.',
                 to: '/cursos',
                 gradient: 'linear-gradient(135deg, #a78bfa, #7c3aed)',
               },
@@ -950,6 +1311,13 @@ const Perfil: React.FC = () => {
                 to: '/eventos',
                 gradient: 'linear-gradient(135deg, #60a5fa, #2563eb)',
               },
+              ...(CONTRATOS_ACTIVOS ? [{
+                icon: faUsers,
+                title: 'Misiones activas',
+                desc: 'Reclama PUMA de misiones abiertas.',
+                to: '/recompensas/misiones',
+                gradient: 'linear-gradient(135deg, #4ade80, #16a34a)',
+              }] : []),
             ].map((it, idx) => (
               <Link
                 key={it.title}
