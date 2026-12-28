@@ -1286,7 +1286,7 @@ const RegistroCurso = () => {
                   style={{ color: '#F4D03F', fontSize: '1.4rem', marginBottom: '0.4rem' }}
                 />
                 <p style={{ color: '#cbd5e1', fontSize: '0.78rem', margin: 0, lineHeight: 1.5 }}>
-                  Al completar el curso desbloqueas tu <strong style={{ color: '#F4D03F' }}>credencial NFT</strong> soulbound.
+                  Tu avance se guarda solo: puedes seguir después.
                 </p>
               </div>
             </div>

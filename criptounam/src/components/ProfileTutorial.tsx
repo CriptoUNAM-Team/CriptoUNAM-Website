@@ -45,8 +45,7 @@ const STEPS: Step[] = [
       <>
         Inscríbete a <strong>eventos presenciales</strong> y{' '}
         <strong>sesiones de embajadores</strong> desde{' '}
-        <Link to="/eventos" style={{ color: '#F4D03F' }}>Eventos</Link>. Al asistir puedes recibir
-        tu credencial NFT.
+        <Link to="/eventos" style={{ color: '#F4D03F' }}>Eventos</Link>.
       </>
     ),
   },
@@ -57,10 +56,8 @@ const STEPS: Step[] = [
     title: 'POAPs y credenciales NFT',
     body: (
       <>
-        Cada asistencia, curso terminado o certificación se acuña como un{' '}
-        <strong>NFT soulbound</strong> en Avalanche Fuji: no se vende ni se transfiere — es tu
-        reputación. Aparecen en <strong>Mi colección NFT</strong>, clasificadas por tipo
-        (eventos, embajadores, certificados).
+        Las credenciales que ya recibiste siguen en <strong>Mi colección NFT</strong>. La emisión
+        de nuevas está en pausa mientras las renovamos.
       </>
     ),
   },

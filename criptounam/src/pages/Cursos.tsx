@@ -8,7 +8,6 @@ import Reveal from '../components/Reveal'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   faClock,
-  faAward,
   faArrowRight,
   faMagnifyingGlass,
   faCheckCircle,
@@ -156,7 +155,7 @@ const Cursos = () => {
               delay={100}
               className="font-mono text-[11px] uppercase tracking-label text-goya-amber"
             >
-              Catálogo · Credencial NFT al terminar
+              Catálogo · Aprende a tu ritmo
             </Reveal>
 
             <Reveal
@@ -347,10 +346,6 @@ const Cursos = () => {
                         <span className="inline-flex items-center gap-1.5">
                           <FontAwesomeIcon icon={faListCheck} style={{ fontSize: '0.6rem' }} />
                           {totalLecciones} lecciones
-                        </span>
-                        <span className="inline-flex items-center gap-1.5 text-goya-amber/80">
-                          <FontAwesomeIcon icon={faAward} style={{ fontSize: '0.6rem' }} />
-                          NFT
                         </span>
                       </div>
 
