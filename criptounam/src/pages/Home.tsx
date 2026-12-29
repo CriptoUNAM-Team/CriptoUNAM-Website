@@ -1053,7 +1053,7 @@ const Home = () => {
       <FranjaAliados />
 
       {/* ==================================================================
-          TEMPORADA — taller CriptoUNAM × Bitget y posada de 4 años.
+          TEMPORADA — kits de merch de Bitget (se oculta sola en enero).
           ================================================================== */}
       <EventoBitgetNavidad />
 
@@ -1176,7 +1176,7 @@ const Home = () => {
       {CONTRATOS_ACTIVOS && <PumaToken />}
 
       {/* ==================================================================
-          CAMPUS — Ciudad Universitaria en pixel art, solo la imagen.
+          CAMPUS — Ciudad Universitaria en pixel art y entrada al workspace.
           ================================================================== */}
       <CampusCU />
 

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Reveal from '../Reveal'
+import LogoCriptoUNAM from '../goya/LogoCriptoUNAM'
 import { BITGET_REFERIDO } from '../../data/bitget'
 import { rifaService, type EstadoRifa } from '../../services/rifa.service'
 
@@ -44,40 +45,53 @@ const ActivacionNavidad: React.FC<{ activa: boolean }> = ({ activa }) => {
   const f = faltan(ACTIVACION.cierra - ahora)
 
   return (
-    <Reveal as="div" delay={300} className="nv-rifa nv-activacion mt-7">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="font-mono text-[11px] font-bold uppercase tracking-label text-goya-amber">
-          Activación navideña · ampliada al 31 de diciembre
-        </p>
-        {estado && estado.inscritos > 0 && (
-          <p className="font-mono text-[11px] uppercase tracking-label text-goya-paper/60">{estado.inscritos} participando</p>
-        )}
+    <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-center lg:gap-16">
+      <div className="min-w-0">
+        <Reveal as="div" delay={80} className="flex items-center gap-4">
+          <LogoCriptoUNAM className="h-10 w-auto" />
+          <span aria-hidden="true" className="font-mono text-goya-paper/40">×</span>
+          <img src="/images/trading/bitget-logo.svg" alt="Bitget" width={512} height={155} loading="lazy" className="h-6 w-auto" />
+        </Reveal>
+
+        <h2 id="bitget-navidad-titulo" className="m-0 mt-6">
+          <Reveal
+            as="span"
+            delay={150}
+            className="block font-display text-3xl font-semibold uppercase leading-[1.02] tracking-tight text-goya-paper sm:text-4xl md:text-5xl"
+          >
+            Gana 1 de <span className="text-goya-amber">3 kits de merch</span> de Bitget
+          </Reveal>
+        </h2>
+
+        <Reveal as="div" delay={220} className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+          {abierta ? (
+            <div className="nv-cuenta" aria-label={`Faltan ${f.d} días, ${f.h} horas y ${f.m} minutos`}>
+              {[
+                [f.d, 'días'],
+                [f.h, 'horas'],
+                [f.m, 'min'],
+              ].map(([n, l]) => (
+                <span key={l as string}>
+                  <b className="font-display text-3xl leading-none text-goya-paper">{String(n).padStart(2, '0')}</b>
+                  <small className="font-mono text-[10px] uppercase tracking-label text-goya-paper/60">{l}</small>
+                </span>
+              ))}
+            </div>
+          ) : (
+            <p className="m-0 font-mono text-[11px] uppercase tracking-label text-goya-paper/70">
+              Inscripciones cerradas · sorteo en enero
+            </p>
+          )}
+          <p className="m-0 font-mono text-[11px] uppercase leading-relaxed tracking-label text-goya-paper/60">
+            {abierta && <>Hasta el 31 de diciembre</>}
+            {abierta && estado && estado.inscritos > 0 && <br />}
+            {estado && estado.inscritos > 0 && <>{estado.inscritos} participando</>}
+          </p>
+        </Reveal>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-end gap-x-6 gap-y-3">
-        <div>
-          <p className="font-display text-5xl font-semibold leading-none text-goya-amber">3 ×</p>
-          <p className="mt-1 font-display text-xl uppercase leading-tight tracking-wide text-goya-paper">Kits de merch de Bitget</p>
-        </div>
-        {abierta ? (
-          <div className="nv-cuenta" aria-label={`Faltan ${f.d} días, ${f.h} horas y ${f.m} minutos`}>
-            {[
-              [f.d, 'días'],
-              [f.h, 'horas'],
-              [f.m, 'min'],
-            ].map(([n, l]) => (
-              <span key={l as string}>
-                <b className="font-display text-3xl leading-none text-goya-paper">{String(n).padStart(2, '0')}</b>
-                <small className="font-mono text-[10px] uppercase tracking-label text-goya-paper/60">{l}</small>
-              </span>
-            ))}
-          </div>
-        ) : (
-          <p className="font-mono text-[11px] uppercase tracking-label text-goya-paper/70">Inscripciones cerradas · sorteo en enero</p>
-        )}
-      </div>
-
-      <ol className="mt-4 grid list-none gap-1.5 p-0 text-sm leading-relaxed text-slate-300">
+      <Reveal as="div" delay={280} className="nv-rifa nv-activacion">
+      <ol className="m-0 grid list-none gap-1.5 p-0 text-sm leading-relaxed text-slate-300">
         <li>
           <b className="text-goya-paper">1.</b> Abre tu cuenta de Bitget con el link de CriptoUNAM (si la abriste en el taller, ya la tienes).
         </li>
@@ -112,7 +126,8 @@ const ActivacionNavidad: React.FC<{ activa: boolean }> = ({ activa }) => {
       <p className="mt-3 text-[11px] leading-relaxed text-slate-400">
         Mayores de 18. Validamos con Bitget la cuenta y el trade. Operar implica riesgo de pérdida. Link de afiliado de CriptoUNAM.
       </p>
-    </Reveal>
+      </Reveal>
+    </div>
   )
 }
 
