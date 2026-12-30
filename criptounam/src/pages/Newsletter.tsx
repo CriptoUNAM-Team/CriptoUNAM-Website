@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { ArrowRight } from 'lucide-react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   faGraduationCap,
@@ -365,7 +366,7 @@ const Newsletter = () => {
                         onMouseEnter={(e) => e.currentTarget.style.borderBottomColor = '#D4AF37'}
                         onMouseLeave={(e) => e.currentTarget.style.borderBottomColor = 'transparent'}
                       >
-                        Leer artículo <i className="fas fa-arrow-right" />
+                        Leer artículo <ArrowRight size={14} aria-hidden="true" style={{ display: 'inline', verticalAlign: '-2px' }} />
                     </Link>
                 </div>
               </article>

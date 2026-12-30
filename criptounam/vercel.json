@@ -9,6 +9,10 @@
       "destination": "/api/trading"
     },
     {
+      "source": "/api/hub",
+      "destination": "/api/trading"
+    },
+    {
       "source": "/((?!api/.*|images/.*|assets/.*).*)",
       "destination": "/index.html"
     }

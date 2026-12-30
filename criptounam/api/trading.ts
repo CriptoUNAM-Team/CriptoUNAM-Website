@@ -6,6 +6,7 @@
  *  POST ?action=registro   { nombre, email, uid, track, usuario?, universidad? }  [público, rate limit]
  *  *    ?action=rifa-*     la rifa (ver _lib/rifa.ts). /api/rifa llega aquí por un rewrite
  *                          de vercel.json: así la rifa no gasta una de las 12 funciones.
+ *  *    ?action=hub-*      el Hub universitario (ver _lib/hub.ts), por /api/hub, igual que la rifa.
  *
  * El registro verifica con la API de afiliados de Bitget que el UID esté bajo
  * el link de CriptoUNAM (POST /api/v2/broker/customer-list con `uid`). Sin las
@@ -23,6 +24,7 @@ import { getSupabaseAdmin } from './_lib/supabase.js'
 import { enforceRateLimit } from './_lib/ratelimit.js'
 import { HttpError, setCors, sendError, readBody } from './_lib/http.js'
 import { manejarRifa } from './_lib/rifa.js'
+import { manejarHub } from './_lib/hub.js'
 import { sendEmail } from './_lib/email/client.js'
 import { inscripcionTorneo } from './_lib/email/templates.js'
 
@@ -171,6 +173,7 @@ export default async function handler(req: any, res: any) {
     if (req.method === 'GET' && action === 'stats') return await stats(res)
     if (req.method === 'POST' && action === 'registro') return await registro(req, res)
     if (await manejarRifa(req, res, action)) return
+    if (await manejarHub(req, res, action)) return
     throw new HttpError(404, 'Acción desconocida')
   } catch (err) {
     return sendError(res, err)

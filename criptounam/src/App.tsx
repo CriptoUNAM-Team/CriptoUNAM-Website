@@ -7,6 +7,7 @@ import Footer from './components/Footer'
 import Backdrop from './components/goya/Backdrop'
 import ScrollToTop from './components/ScrollToTop'
 import RouteFallback from './components/RouteFallback'
+import LimiteErrores from './components/LimiteErrores'
 import { registerServiceWorker, preloadCriticalResources } from './utils/optimization'
 import { runDiagnostics } from './utils/diagnostics'
 
@@ -19,6 +20,7 @@ const Home = lazy(() => import('./pages/Home'))
 const Cursos = lazy(() => import('./pages/Cursos'))
 const Comunidad = lazy(() => import('./pages/Comunidad'))
 const Perfil = lazy(() => import('./pages/Perfil'))
+const Hub = lazy(() => import('./pages/Hub'))
 const RegistroCurso = lazy(() => import('./pages/RegistroCurso'))
 const Newsletter = lazy(() => import('./pages/Newsletter'))
 const NewsletterEntry = lazy(() => import('./pages/NewsletterEntry'))
@@ -88,6 +90,7 @@ const AppContent = () => {
       <ScrollToTop />
       {!sinCromoGlobal && <Navbar />}
       <main style={{ position: 'relative', zIndex: 1 }}>
+        <LimiteErrores clave={location.pathname}>
         <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route path="/" element={esDominioTrading ? <TorneoTrading /> : <Home />} />
@@ -104,7 +107,8 @@ const AppContent = () => {
           <Route path="/recompensas" element={CONTRATOS_ACTIVOS ? <Recompensas /> : <Navigate to="/perfil" replace />} />
           <Route path="/recompensas/misiones" element={<Navigate to="/recompensas" replace />} />
           <Route path="/misiones" element={<Navigate to="/recompensas" replace />} />
-          <Route path="/embajadores" element={<Navigate to="/recompensas" replace />} />
+          <Route path="/hub" element={<Hub />} />
+          <Route path="/embajadores" element={<Navigate to="/hub" replace />} />
           <Route path="/admin/suscripciones" element={<AdminSuscripciones />} />
           <Route path="/admin/puma" element={CONTRATOS_ACTIVOS ? <AdminPuma /> : <Navigate to="/admin/suscripciones" replace />} />
           <Route path="/admin/newsletter" element={<AdminNewsletter />} />
@@ -132,6 +136,7 @@ const AppContent = () => {
           <Route path="/year-in-review" element={<YearInReview />} />
         </Routes>
         </Suspense>
+        </LimiteErrores>
       </main>
       {!sinCromoGlobal && <Footer />}
     </div>

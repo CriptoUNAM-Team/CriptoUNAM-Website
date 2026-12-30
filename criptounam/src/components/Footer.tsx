@@ -106,6 +106,7 @@ const Footer = () => {
 
   const enlaces = [
     { to: '/', label: 'Inicio' },
+    { to: '/hub', label: 'Hub universitario' },
     { to: '/cursos', label: 'Cursos' },
     { to: '/eventos', label: 'Eventos' },
     { to: '/hackathon', label: 'Hackathon' },

@@ -72,12 +72,12 @@ import { FOTOS_GOYA_PORTADA } from "../data/fotosGoya";
 import Multitud from "../components/goya/Multitud";
 import Caminantes from "../components/goya/Caminantes";
 import CampusCU from "../components/CampusCU";
+import NoticiasHome from '../components/NoticiasHome'
 import CursosHome from "../components/CursosHome";
 import PumaToken from "../components/PumaToken";
 import { CONTRATOS_ACTIVOS } from "../config/contratos";
 import BitacoraEventos from "../components/BitacoraEventos";
 import RutaBuilder from "../components/RutaBuilder";
-import CifraViva from "../components/CifraViva";
 import BandaCU from "../components/goya/BandaCU";
 import HeroCriptoUNAM from "../components/HeroCriptoUNAM";
 import ManifiestoScroll from "../components/ManifiestoScroll";
@@ -962,37 +962,6 @@ const Home = () => {
   ];
 
   // Estadísticas
-  const stats = [
-    {
-      icon: faUsers,
-      value: "500+",
-      label: "Miembros Activos",
-      description: "Estudiantes y profesionales en blockchain",
-      color: "#34D399",
-    },
-    {
-      icon: faGraduationCap,
-      value: "25+",
-      label: "Workshops Realizados",
-      description: "Talleres especializados en blockchain",
-      color: "#3B82F6",
-    },
-    {
-      icon: faTrophy,
-      value: "10+",
-      label: "Hackathones Ganados",
-      description: "Competencias y premios obtenidos",
-      color: "#F59E0B",
-    },
-    {
-      icon: faCode,
-      value: "30+",
-      label: "Proyectos Realizados",
-      description: "Aplicaciones y protocolos blockchain",
-      color: "#8B5CF6",
-    },
-  ];
-
   useEffect(() => {
     const fetchNewsletters = () => {
       // Ordenar por fecha (más recientes primero) y tomar las 3 primeras
@@ -1181,44 +1150,6 @@ const Home = () => {
       <CampusCU />
 
       {/* ==================================================================
-          LOGROS
-          ================================================================== */}
-      <Seccion
-        centrado
-        rotulo="Logros"
-        titulo="Lo que llevamos construido"
-        intro="Cifras que demuestran el impacto y el crecimiento de la comunidad."
-      >
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {stats.map((s, i) => (
-            <Reveal
-              key={s.label}
-              as="div"
-              delay={160 + i * 90}
-              className="goya-panel goya-panel-hover"
-            >
-              <div className="flex flex-col gap-3 p-6">
-                <FontAwesomeIcon
-                  icon={s.icon}
-                  style={{ color: "#E9AF3C", fontSize: "1.3rem" }}
-                />
-                <CifraViva
-                  valor={s.value}
-                  className="font-display text-4xl leading-none text-goya-paper"
-                />
-                <span className="font-mono text-[10px] uppercase tracking-label text-goya-amber">
-                  {s.label}
-                </span>
-                <span className="text-sm leading-relaxed text-slate-400">
-                  {s.description}
-                </span>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </Seccion>
-
-      {/* ==================================================================
           CURSOS — ruta de tres pasos y un curso por red.
           ================================================================== */}
       <CursosHome />
@@ -1331,8 +1262,11 @@ const Home = () => {
                   <div className="fotos-marquee-card" key={`${rowIdx}-${i}`}>
                     <img
                       src={foto.src}
-                      alt={foto.alt}
+                      alt={i < row.length ? foto.alt : ""}
+                      width={400}
+                      height={300}
                       loading="lazy"
+                      decoding="async"
                       onError={(e) => {
                         (e.target as HTMLImageElement).style.display = "none";
                       }}
@@ -1415,48 +1349,7 @@ const Home = () => {
         titulo="Últimas noticias"
         intro="Lo que publicamos sobre blockchain, IA y lo que pasa en la comunidad."
       >
-        <div className="grid gap-5 md:grid-cols-3">
-          {noticiasVisibles.map((n: any, i: number) => (
-            <Reveal
-              key={n.id}
-              as="article"
-              delay={180 + i * 110}
-              className="goya-panel goya-panel-hover h-full"
-            >
-              <Link to={`/newsletter/${n.id}`} className="flex h-full flex-col no-underline">
-                <div className="relative h-40 overflow-hidden">
-                  <img
-                    src={n.imagen}
-                    alt={n.titulo}
-                    loading="lazy"
-                    className="h-full w-full object-cover opacity-55 transition-opacity duration-500 hover:opacity-80"
-                  />
-                  <div
-                    className="pointer-events-none absolute inset-0"
-                    style={{
-                      background:
-                        "linear-gradient(to top, rgba(4,7,14,0.95) 10%, rgba(4,7,14,0.3) 60%, transparent 100%)",
-                    }}
-                    aria-hidden="true"
-                  />
-                </div>
-                <div className="flex flex-1 flex-col p-6">
-                  <span className="font-mono text-[10px] uppercase tracking-label text-goya-amber">
-                    {/^\d{4}-\d{2}-\d{2}$/.test(n.fecha)
-                      ? new Date(`${n.fecha}T12:00:00`).toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" })
-                      : n.fecha}
-                  </span>
-                  <h3 className="mt-2 flex-1 font-display text-base uppercase leading-tight tracking-wide text-goya-paper">
-                    {n.titulo}
-                  </h3>
-                  <span className="mt-4 font-mono text-[10px] uppercase tracking-label text-slate-400">
-                    Leer →
-                  </span>
-                </div>
-              </Link>
-            </Reveal>
-          ))}
-        </div>
+        <NoticiasHome noticias={noticiasVisibles} />
 
         {/* Suscripción */}
         <Reveal as="div" delay={420} className="goya-panel mt-12" style={{ ["--cut" as string]: "20px" }}>

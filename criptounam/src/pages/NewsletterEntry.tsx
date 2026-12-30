@@ -135,8 +135,14 @@ const NewsletterEntry = () => {
         >
           {entry.imagen && (
             <div style={{ width: '100%', height: 240, marginBottom: 20, borderRadius: 16, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.3)' }}>
-              <img src={entry.imagen} alt={entry.titulo} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+              <img src={entry.imagen} alt={entry.imagenAlt || entry.titulo} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
             </div>
+          )}
+          {entry.credito && (
+            <p style={{ margin: '-8px 0 20px', fontSize: 13, color: '#94A3B8' }}>
+              Foto, recortada: <a href={entry.credito.url} target="_blank" rel="noopener noreferrer" style={{ color: '#CBD5E1', textDecoration: 'underline' }}>{entry.credito.autor}</a>
+              {entry.credito.licencia && <> ({entry.credito.licenciaUrl ? <a href={entry.credito.licenciaUrl} target="_blank" rel="noopener noreferrer" style={{ color: '#CBD5E1', textDecoration: 'underline' }}>{entry.credito.licencia}</a> : entry.credito.licencia})</>}
+            </p>
           )}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
             <div style={{ display: 'flex', gap: '1.25rem', alignItems: 'center', marginBottom: 4, flexWrap: 'wrap' }}>

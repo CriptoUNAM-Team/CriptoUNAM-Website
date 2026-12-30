@@ -17,6 +17,7 @@ import {
   faGift,
   faUser,
   faLaptopCode,
+  faBuildingColumns,
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import LogoCriptoUNAM from './goya/LogoCriptoUNAM'
@@ -269,6 +270,7 @@ const Navbar = () => {
   // Datos de navegación (Juegos, Cursos y Recompensas no se muestran en el menú principal; Recompensas vive dentro de Perfil)
   const navigationItems = [
     { path: '/', icon: faHome, label: 'Inicio' },
+    { path: '/hub', icon: faBuildingColumns, label: 'Hub' },
     { path: '/hackathon', icon: faLaptopCode, label: 'Hackathon' },
     { path: '/eventos', icon: faCalendarAlt, label: 'Eventos' },
     { path: '/perfil', icon: faUser, label: 'Perfil' },

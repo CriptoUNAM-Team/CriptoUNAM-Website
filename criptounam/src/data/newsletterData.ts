@@ -6,6 +6,14 @@
  * Cada imagen debe llamarse igual que el `id` de la entrada (ej. intro-blockchain-2024.jpg).
  * Ver public/images/newsletter/README.md y docs/newsletter/GUIA_NEWSLETTER_AGENTE.md
  */
+/** Autoría de una foto con licencia libre: se muestra junto a las noticias. */
+export interface CreditoFoto {
+  autor: string
+  url: string
+  licencia?: string
+  licenciaUrl?: string
+}
+
 export interface NewsletterEntryItem {
   id: string
   titulo: string
@@ -13,6 +21,12 @@ export interface NewsletterEntryItem {
   autor: string
   fecha: string
   imagen: string
+  imagenAlt?: string
+  /** Qué noticia cuenta la foto. */
+  imagenPie?: string
+  credito?: CreditoFoto
+  /** Noticias de la edición que se asoman en la portada, cada una con su foto. */
+  destacadas?: { lugar: string; titulo: string; imagen: string; alt: string; credito?: CreditoFoto }[]
   tags?: string[]
 }
 
@@ -22,7 +36,33 @@ export const newsletterData: NewsletterEntryItem[] = [
     titulo: 'Lo que pasó hoy en el mundo, y cómo nos toca',
     autor: 'CriptoUNAM',
     fecha: '2026-12-28',
-    imagen: '/images/correo/semanal.png',
+    imagen: '/images/newsletter/2026-12-28/habana.webp',
+    imagenAlt: 'Vista de La Habana desde la bahía, con el Capitolio al centro',
+    imagenPie: 'Cuba rompe relaciones con Estados Unidos y México condena el ataque en La Habana.',
+    credito: { autor: 'Herbert wie', url: 'https://commons.wikimedia.org/wiki/File:Skyline_Malecon_Havanna.jpg', licencia: 'CC BY-SA 4.0', licenciaUrl: 'https://creativecommons.org/licenses/by-sa/4.0/deed.es' },
+    destacadas: [
+      {
+        lugar: 'China y EE.UU.',
+        titulo: 'China advierte que responderá por los chips',
+        imagen: '/images/newsletter/2026-12-28/chips.webp',
+        alt: 'Un chip visto de cerca, con sus conexiones doradas',
+        credito: { autor: 'Mister rf', url: 'https://commons.wikimedia.org/wiki/File:ICM7107x.jpg', licencia: 'CC BY-SA 4.0', licenciaUrl: 'https://creativecommons.org/licenses/by-sa/4.0/deed.es' },
+      },
+      {
+        lugar: 'Medio Oriente',
+        titulo: 'Ormuz sigue en tensión y el petróleo ronda los 90 dólares',
+        imagen: '/images/newsletter/2026-12-28/ormuz.webp',
+        alt: 'El estrecho de Ormuz desde el espacio',
+        credito: { autor: 'Agencia Espacial Europea (ESA)', url: 'https://commons.wikimedia.org/wiki/File:Strait_of_Hormuz.png' },
+      },
+      {
+        lugar: 'Ecuador',
+        titulo: 'La Asamblea aprueba pagar con dólares digitales',
+        imagen: '/images/newsletter/2026-12-28/ecuador.webp',
+        alt: 'Fachada de la Asamblea Nacional del Ecuador, en Quito',
+        credito: { autor: 'Asamblea Nacional del Ecuador', url: 'https://commons.wikimedia.org/wiki/File:FACHADA_ASAMBLEA_NACIONAL._QUITO,_10_DE_ENERO_2020.jpg', licencia: 'CC BY-SA 2.0', licenciaUrl: 'https://creativecommons.org/licenses/by-sa/2.0/deed.es' },
+      },
+    ],
     tags: ['Noticias', 'Internacional', 'Bitcoin', 'Comunidad'],
     contenido: `Lo más importante del 28 de diciembre en el mundo y lo que nos toca de cerca. Lo lees en tres minutos.
 
@@ -596,7 +636,7 @@ En CriptoUNAM tenemos cursos con guías paso a paso y cuestionarios para afianza
     titulo: 'Guía de Stellar y Novedades de Febrero 2026',
     autor: 'CriptoUNAM',
     fecha: '2026-02-01',
-    imagen: '/images/newsletter/year-review-2025.png',
+    imagen: '/images/cursos/pixel/stellar.webp',
     tags: ['Stellar', 'XLM', 'Guía', 'Febrero 2026', 'Blockchain'],
     contenido: `# Stellar (XLM): Guía Rápida y Qué Esperar en Febrero 2026
 
@@ -634,7 +674,7 @@ Si quieres profundizar en Stellar y Soroban, en CriptoUNAM preparamos talleres y
     "titulo": "Construímos un sistema de pagos para agentes de IA en Stellar y esto es lo que aprendí",
     "autor": "Edgadafi",
     "fecha": "2026-04-20",
-    "imagen": "/images/newsletter/pumax402-stellar-hackathon.png",
+    "imagen": "/images/newsletter/agente-paga.webp",
     "tags": [
       "Stellar",
       "Web3",

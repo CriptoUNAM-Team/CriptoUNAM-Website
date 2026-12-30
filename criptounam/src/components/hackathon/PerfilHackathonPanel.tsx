@@ -17,8 +17,9 @@ const GOLD = '#E9AF3C'
 
 /**
  * Panel de hackathon para el Perfil: credencial + estado de BUIDL.
+ * Con `soloParticipantes` no pinta nada para quien no se inscribió.
  */
-const PerfilHackathonPanel: React.FC = () => {
+const PerfilHackathonPanel: React.FC<{ soloParticipantes?: boolean }> = ({ soloParticipantes = false }) => {
   const { ready, isConnected } = useWallet()
   const [loading, setLoading] = useState(true)
   const [participant, setParticipant] = useState<Participant | null>(null)
@@ -57,6 +58,8 @@ const PerfilHackathonPanel: React.FC = () => {
   const wrap: React.CSSProperties = {
     marginBottom: '1.5rem',
   }
+
+  if (soloParticipantes && !participant) return null
 
   if (!ready || loading) {
     return (
