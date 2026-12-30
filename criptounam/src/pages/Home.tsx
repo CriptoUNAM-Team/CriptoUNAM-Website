@@ -1101,18 +1101,18 @@ const Home = () => {
 
               <Reveal as="div" delay={380} className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Link
-                  to={HACKATHON_INFO.finalizado ? "/hackathon#ganadores" : "/hackathon"}
+                  to={HACKATHON_INFO.finalizado ? "/hackathon/2026#ganadores" : "/hackathon"}
                   className="goya-cut inline-flex items-center justify-center bg-goya-amber px-6 py-3 font-mono text-[11px] font-bold uppercase tracking-label text-goya-void no-underline transition-colors duration-300 hover:bg-goya-paper"
                   style={{ ["--cut" as string]: "9px" }}
                 >
                   {HACKATHON_INFO.finalizado ? "Ver ganadores" : "Conoce Goya Hack"}
                 </Link>
                 <Link
-                  to={HACKATHON_INFO.finalizado ? "/hackathon/proyectos" : "/hackathon/dashboard"}
+                  to={HACKATHON_INFO.finalizado ? "/hackathon" : "/hackathon/dashboard"}
                   className="goya-cut inline-flex items-center justify-center border border-goya-amber/40 px-6 py-3 font-mono text-[11px] uppercase tracking-label text-goya-paper no-underline transition-colors duration-300 hover:border-goya-amber hover:text-goya-amber"
                   style={{ ["--cut" as string]: "9px" }}
                 >
-                  {HACKATHON_INFO.finalizado ? "Ver proyectos" : "Regístrate"}
+                  {HACKATHON_INFO.finalizado ? "Goya Hack 2027" : "Regístrate"}
                 </Link>
               </Reveal>
             </div>

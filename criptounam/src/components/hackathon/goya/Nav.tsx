@@ -1,7 +1,6 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
 import { HACKATHON_INFO } from '../../../data/hackathonInfo'
-import { useCountdown } from '../../../hooks/useCountdown'
 import PixelG from '../../goya/PixelG'
 
 const ENLACES = [
@@ -15,52 +14,26 @@ const ENLACES = [
   { href: '#faq', label: 'FAQ' },
 ]
 
-/** Barra fija de la landing: marca, anclas de sección, cuenta atrás y registro. */
-const Nav: React.FC = () => {
-  const { dias, terminado } = useCountdown(HACKATHON_INFO.startsAt)
-
-  return (
-    <header className="goya-nav-in fixed inset-x-0 top-0 z-50 border-b border-goya-amber/20 bg-goya-void/85 backdrop-blur-md">
-      <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-4 px-5 py-3 sm:px-8 md:px-12">
-        <Link to="/hackathon" className="flex shrink-0 items-center gap-2.5 no-underline">
-          <PixelG className="w-5 shrink-0 text-goya-amber" />
-          <span className="whitespace-nowrap font-display text-lg uppercase tracking-wide text-goya-paper sm:text-xl">
-            Goya Hack
-          </span>
-        </Link>
-
-        <nav className="hidden items-center gap-7 md:flex lg:gap-9">
-          {ENLACES.map((e) => (
-            <Link
-              key={e.href}
-              to={`/hackathon${e.href}`}
-              className="font-mono text-[11px] uppercase tracking-label text-slate-400 no-underline transition-colors duration-300 hover:text-goya-amber"
-            >
-              {e.label}
-            </Link>
-          ))}
-        </nav>
-
-        <div className="flex shrink-0 items-center gap-3 sm:gap-5">
-          {/* Solo desde lg: por debajo compite por espacio con los enlaces. */}
-          <span className="hidden items-center gap-2 lg:flex">
-            <span className="goya-blink inline-block h-1.5 w-1.5 bg-goya-amber" aria-hidden="true" />
-            <span className="whitespace-nowrap font-mono text-[11px] uppercase tracking-label text-slate-400">
-              {HACKATHON_INFO.finalizado ? 'Finalizado' : terminado ? 'En marcha' : `T-${dias} días`}
-            </span>
-          </span>
-
-          <Link
-            to={HACKATHON_INFO.finalizado ? '/hackathon/proyectos' : '/hackathon/dashboard'}
-            className="goya-cut bg-goya-amber px-4 py-2.5 font-mono text-[11px] font-bold uppercase tracking-label text-[#010004] no-underline transition-colors duration-300 hover:bg-goya-paper sm:px-5"
-            style={{ ['--cut' as string]: '8px' }}
-          >
-            {HACKATHON_INFO.finalizado ? 'Proyectos' : 'Regístrate'}
+/** Índice de la edición 2026, pegado debajo de la barra del sitio. */
+const Nav: React.FC = () => (
+  <nav aria-label="Goya Hack 2026" className="sticky top-[70px] z-40 border-b border-goya-amber/20 bg-goya-void/90 backdrop-blur-md">
+    <div className="mx-auto flex max-w-[1500px] items-center gap-6 px-5 sm:px-8 md:px-12">
+      <Link to="/hackathon/2026" className="flex shrink-0 items-center gap-2.5 py-3 no-underline">
+        <PixelG className="w-4 shrink-0 text-goya-amber" />
+        <span className="whitespace-nowrap font-display text-base uppercase tracking-wide text-goya-paper">2026</span>
+      </Link>
+      <div className="flex min-w-0 flex-1 items-center gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:justify-center lg:gap-8">
+        {ENLACES.map((e) => (
+          <Link key={e.href} to={`/hackathon/2026${e.href}`} className="shrink-0 py-3 font-mono text-[11px] uppercase tracking-label text-slate-300 no-underline transition-colors duration-300 hover:text-goya-amber">
+            {e.label}
           </Link>
-        </div>
+        ))}
       </div>
-    </header>
-  )
-}
+      <Link to="/hackathon" className="hidden shrink-0 bg-goya-amber px-4 py-2 font-mono text-[11px] font-bold uppercase tracking-label text-goya-void no-underline transition-colors duration-300 hover:bg-goya-paper sm:block">
+        Ver 2027
+      </Link>
+    </div>
+  </nav>
+)
 
 export default Nav

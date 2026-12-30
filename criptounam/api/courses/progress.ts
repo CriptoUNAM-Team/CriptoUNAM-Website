@@ -6,6 +6,9 @@
  *  POST { action: 'complete_lesson' }  → marcar lección completada     [auth]
  *  POST { action: 'recalc' }           → recalcular puntos             [auth]
  *  POST { action: 'register_certificate' } → registrar claim on-chain  [auth]
+ *  POST { action: 'nombre' }           → corregir mi nombre            [auth]
+ *  POST { action: 'constancia' }       → reenviarme la constancia      [auth]
+ *  GET  ?constancia=<id>[&pdf=1]       → verificar o bajar una constancia [público]
  *
  * Por qué existe: estas cuatro tablas se escribían desde el navegador con la
  * anon key y policies `USING (true)`, así que cualquiera podía leer los datos
@@ -20,7 +23,10 @@ import { authenticate, assertWalletOwned, type AuthedUser } from '../_lib/privy.
 import { getSupabaseAdmin } from '../_lib/supabase.js'
 import { enforceRateLimit } from '../_lib/ratelimit.js'
 import { setCors, sendError, readBody, HttpError } from '../_lib/http.js'
-import { totalLeccionesDeCurso, cursoExiste, cursoBadgeRef, cohorteDeCurso } from '../_lib/cursos.js'
+import { totalLeccionesDeCurso, cursoExiste, cursoBadgeRef, cohorteDeCurso, datosDeCurso } from '../_lib/cursos.js'
+import { constanciaPorId, enviarConstancia, responderConstancia } from '../_lib/constancia.js'
+import { avisar } from '../_lib/email/avisos.js'
+import { inscripcionCurso } from '../_lib/email/templates.js'
 
 const PUNTOS_POR_LECCION = 10
 const PUNTOS_CURSO_COMPLETO = 50
@@ -94,6 +100,19 @@ async function recalcularPuntos(wallet: string): Promise<number> {
   return total
 }
 
+function completo(cursoId: string, indices: number[] = []): boolean {
+  const total = totalLeccionesDeCurso(cursoId)
+  return total > 0 && new Set(indices.filter((i) => i < total)).size >= total
+}
+
+/** Id de la inscripción de esa wallet a ese curso. */
+async function inscripcionDe(wallet: string, cursoId: string): Promise<string | null> {
+  const { data, error } = await getSupabaseAdmin()
+    .from('curso_inscripciones').select('id').eq('wallet_address', wallet).eq('curso_id', cursoId).maybeSingle()
+  if (error) throw error
+  return data?.id ?? null
+}
+
 /** Todo lo que el front necesita de una wallet, en una sola llamada. */
 async function resumen(wallet: string) {
   const supabase = getSupabaseAdmin()
@@ -101,7 +120,7 @@ async function resumen(wallet: string) {
   const [inscripciones, progreso, puntos, certificados] = await Promise.all([
     supabase
       .from('curso_inscripciones')
-      .select('curso_id, inscrito_en, nombre_completo, email')
+      .select('id, curso_id, inscrito_en, nombre_completo, email')
       .eq('wallet_address', wallet)
       .order('inscrito_en', { ascending: false }),
     supabase.from('curso_progreso').select('curso_id, leccion_index').eq('wallet_address', wallet),
@@ -131,6 +150,7 @@ async function resumen(wallet: string) {
       nombre_completo: row.nombre_completo,
       email: row.email,
       lecciones_completadas: porCurso[String(row.curso_id)] ?? [],
+      constancia: completo(String(row.curso_id), porCurso[String(row.curso_id)]) ? row.id : null,
     })),
     progreso: porCurso,
     puntos: puntos.data?.puntos ?? 0,
@@ -146,6 +166,7 @@ export default async function handler(req: any, res: any) {
 
   try {
     await enforceRateLimit(req, { name: 'courses:progress', limit: 90, windowSeconds: 60 })
+    if (req.method === 'GET' && req.query?.constancia) return await responderConstancia(req, res)
     const user = await authenticate(req, { withProfile: true })
     const supabase = getSupabaseAdmin()
 
@@ -164,17 +185,47 @@ export default async function handler(req: any, res: any) {
 
     if (action === 'enroll') {
       const cursoId = cursoDe(body.curso_id ?? body.cursoId)
-      const { error } = await supabase.from('curso_inscripciones').upsert(
-        {
-          wallet_address: wallet,
-          curso_id: cursoId,
-          nombre_completo: texto(body.nombre, 120),
-          email: email(body.email),
-          inscrito_en: new Date().toISOString(),
-        },
-        { onConflict: 'wallet_address,curso_id' }
-      )
+      const datos = { nombre_completo: texto(body.nombre, 120), email: email(body.email) ?? user.email }
+      // Si ya estaba, no regresa ninguna fila: así solo la primera vez manda correo.
+      const { data: nuevas, error } = await supabase
+        .from('curso_inscripciones')
+        .upsert(
+          { wallet_address: wallet, curso_id: cursoId, ...datos, inscrito_en: new Date().toISOString() },
+          { onConflict: 'wallet_address,curso_id', ignoreDuplicates: true }
+        )
+        .select('id')
       if (error) throw error
+      if (!nuevas?.length) {
+        const { error: e2 } = await supabase.from('curso_inscripciones').update(Object.fromEntries(Object.entries(datos).filter(([, v]) => v))).eq('wallet_address', wallet).eq('curso_id', cursoId)
+        if (e2) throw e2
+        return res.status(200).json({ ok: true })
+      }
+      const curso = datosDeCurso(cursoId)!
+      const correo = await avisar(user.privyId, {
+        tipo: 'curso-inscripcion',
+        remitente: 'hub',
+        plantilla: inscripcionCurso({ nombre: datos.nombre_completo ?? '', cursoId, curso: curso.titulo, lecciones: curso.lecciones, primera: curso.primera }),
+        idempotencyKey: `curso:${nuevas[0].id}`,
+      })
+      return res.status(200).json({ ok: true, correo })
+    }
+
+    if (action === 'nombre') {
+      const nombre = texto(body.nombre, 120)
+      if (!nombre || nombre.length < 2) throw new HttpError(400, 'Escribe tu nombre')
+      const { error } = await supabase.from('curso_inscripciones').update({ nombre_completo: nombre }).eq('wallet_address', wallet)
+      if (error) throw error
+      return res.status(200).json({ ok: true })
+    }
+
+    if (action === 'constancia') {
+      await enforceRateLimit(req, { name: 'courses:constancia', limit: 4, windowSeconds: 3600, subject: user.privyId })
+      const id = await inscripcionDe(wallet, cursoDe(body.curso_id))
+      const d = id && (await constanciaPorId(id))
+      if (!d) throw new HttpError(400, 'Todavía te faltan lecciones de este curso')
+      if (!(await enviarConstancia(user.privyId, d, `constancia:${d.id}:${Math.floor(Date.now() / 60000)}`))) {
+        throw new HttpError(502, 'No pudimos mandarla. Revisa que tu cuenta tenga un correo o descárgala aquí.')
+      }
       return res.status(200).json({ ok: true })
     }
 
@@ -222,7 +273,19 @@ export default async function handler(req: any, res: any) {
       if (error) throw error
 
       const puntos = await recalcularPuntos(wallet)
-      return res.status(200).json({ ok: true, puntos })
+      if (!completo(cursoId, [...(previas ?? []).map((r: any) => r.leccion_index), indice])) {
+        return res.status(200).json({ ok: true, puntos })
+      }
+      // Era la última: va la constancia. Nada de esto debe deshacer la lección ya guardada.
+      let correo = false
+      try {
+        const id = await inscripcionDe(wallet, cursoId)
+        const d = id && (await constanciaPorId(id))
+        if (d) correo = await enviarConstancia(user.privyId, d, `constancia:${d.id}`)
+      } catch (e) {
+        console.error('constancia:', e)
+      }
+      return res.status(200).json({ ok: true, puntos, terminado: true, correo })
     }
 
     if (action === 'recalc') {

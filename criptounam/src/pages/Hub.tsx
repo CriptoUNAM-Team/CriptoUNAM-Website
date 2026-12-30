@@ -10,11 +10,16 @@ import PasosCapitulo from '../components/hub/PasosCapitulo'
 import Rangos from '../components/hub/Rangos'
 import Recorrido, { Placa } from '../components/hub/Recorrido'
 import Seccion from '../components/goya/Seccion'
+import { CAMPUS, CHARLA, CODIGO, COHETE } from '../components/hub/formas'
+import { ICONOS } from '../components/hub/Pixel'
 import Propuestas from '../components/hub/Propuestas'
 import { BOTON, BOTON_LINEA, CORTE } from '../components/hub/piezas'
 import { useMiHub } from '../hooks/useMiHub'
 import { hubApi, type EstadoHub } from '../services/hub.service'
 import { capitulo, ESCUELAS, MINIMO_CAPITULO } from '../data/hub'
+
+const FORMAS = [CAMPUS, CODIGO, COHETE, CHARLA]
+const PARADAS = ESCUELAS.map((e) => ({ ...e, iconos: ICONOS[e.id] }))
 
 /** Avance de una universidad hacia su capítulo: un cuadro por persona. */
 const Capitulo: React.FC<{ id: string; miembros: number }> = ({ id, miembros }) => {
@@ -142,6 +147,8 @@ const Hub: React.FC = () => {
         </>
       ) : (
         <Recorrido
+          formas={FORMAS}
+          paradas={PARADAS}
           portada={
             <>
               <h1 className="m-0 font-display text-[clamp(2.7rem,5.6vw,6rem)] font-bold uppercase leading-[0.9] tracking-[-0.03em] text-goya-paper">
@@ -156,7 +163,7 @@ const Hub: React.FC = () => {
         />
       )}
 
-      <Seccion id="ideas" centrado rotulo="Lo decide la comunidad" titulo="Ideas y votos" intro="Los miembros proponen talleres, proyectos y eventos. Los votos ayudan a decidir qué hacemos primero.">
+      <Seccion id="ideas" centrado rotulo="Lo decide la comunidad" titulo="Ideas y votos" intro="Los miembros proponen talleres, proyectos y eventos. Los votos ayudan a decidir qué hacemos primero." className="!pb-12">
         <Propuestas lista={datos?.propuestas ?? []} mio={mio} setMio={setMio} recargar={cargar} />
       </Seccion>
 

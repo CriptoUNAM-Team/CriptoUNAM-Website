@@ -21,6 +21,9 @@ import { getSupabaseAdmin } from './supabase.js'
 import { authenticate, requireAdmin } from './privy.js'
 import { enforceRateLimit } from './ratelimit.js'
 import { HttpError, readBody } from './http.js'
+import { avisar } from './email/avisos.js'
+import { bienvenidaHub } from './email/templates.js'
+import { ESCUELAS as ESCUELAS_HUB, UNIVERSIDADES as UNIVERSIDADES_HUB } from '../../src/data/hub.js'
 
 /** Mismas claves que src/data/hub.ts. */
 const UNIVERSIDADES = new Set([
@@ -142,6 +145,8 @@ async function guardar(req: any, res: any) {
   const escuelas = ESCUELAS.filter((e) => Array.isArray(b.escuelas) && b.escuelas.includes(e))
   if (!escuelas.length) throw new HttpError(400, 'Elige al menos una escuela del Hub')
 
+  const { data: antes, error: e0 } = await getSupabaseAdmin().from('hub_miembros').select('privy_id').eq('privy_id', privyId).maybeSingle()
+  if (e0) fallo('guardar', e0)
   const { data, error } = await getSupabaseAdmin()
     .from('hub_miembros')
     .upsert(
@@ -162,6 +167,19 @@ async function guardar(req: any, res: any) {
     .select(CAMPOS)
     .single()
   if (error) fallo('guardar', error)
+  if (!antes) {
+    const uni = UNIVERSIDADES_HUB.find((u) => u.id === universidad)
+    await avisar(privyId, {
+      tipo: 'hub-bienvenida',
+      remitente: 'hub',
+      plantilla: bienvenidaHub({
+        nombre: data.nombre,
+        universidad: data.otra || uni?.corto || universidad,
+        escuelas: ESCUELAS_HUB.filter((e) => escuelas.includes(e.id)).map((e) => e.nombre),
+      }),
+      idempotencyKey: `hub:${privyId}`,
+    })
+  }
   res.status(200).json({ miembro: data })
 }
 

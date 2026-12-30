@@ -19,12 +19,11 @@ import SedesSponsors from '../../components/hackathon/goya/SedesSponsors'
 import Actualizaciones from '../../components/hackathon/goya/Actualizaciones'
 import Faq from '../../components/hackathon/goya/Faq'
 import CierreCTA from '../../components/hackathon/goya/CierreCTA'
-import FooterGoya from '../../components/hackathon/goya/FooterGoya'
 import { PixelSeparador } from '../../components/goya/PixelFlow'
 import { goyaPointerGlow } from '../../lib/goyaAnime'
 
 /**
- * Landing de Goya Hack — motion layer con anime.js (hero, reveal, glow).
+ * Página de Goya Hack 2026 (/hackathon/2026) — motion layer con anime.js (hero, reveal, glow).
  */
 const HackathonLanding: React.FC = () => {
   const contenedor = useRevealOnScroll<HTMLDivElement>()
@@ -55,7 +54,7 @@ const HackathonLanding: React.FC = () => {
   }, [hash])
 
   return (
-    <div ref={scope} className="goya-scope relative min-h-screen overflow-x-hidden bg-goya-void font-sans">
+    <div ref={scope} className="goya-scope relative min-h-screen overflow-x-clip bg-goya-void font-sans">
       <SEOHead
         title="Goya Hack · Hackathon UNAM 2026"
         description={
@@ -83,7 +82,7 @@ const HackathonLanding: React.FC = () => {
       <div ref={contenedor} className="relative z-10">
         <Nav />
 
-        <main>
+        <div>
           <Hero />
           <PixelSeparador formas={['cruz', 'orbita', 'diamante']} tono="text-goya-paper/35" />
           {HACKATHON_INFO.finalizado && (
@@ -115,9 +114,7 @@ const HackathonLanding: React.FC = () => {
           <Faq />
           <PixelSeparador formas={['anillo', 'diamante', 'cruz']} tono="text-goya-paper/35" />
           <CierreCTA />
-        </main>
-
-        <FooterGoya />
+        </div>
       </div>
     </div>
   )

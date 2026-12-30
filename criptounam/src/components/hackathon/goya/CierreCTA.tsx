@@ -43,7 +43,7 @@ const ARCHIVO = [
     n: '01',
     titulo: 'Ganadores',
     cuerpo: 'Los podios de Stellar, Avalanche, IA, Contenido y Pollar, con el proyecto de cada equipo.',
-    to: '/hackathon#ganadores',
+    to: '/hackathon/2026#ganadores',
     cta: 'Ver ganadores',
   },
   {

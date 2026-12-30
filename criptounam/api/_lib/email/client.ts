@@ -92,6 +92,7 @@ export type SendOpts = {
   tags?: { name: string; value: string }[]
   /** URL https de baja: añade List-Unsubscribe (Gmail/Yahoo lo exigen en envíos masivos). */
   unsubscribeUrl?: string
+  adjuntos?: { nombre: string; tipo: string; datos: Buffer }[]
 }
 
 /**
@@ -116,6 +117,7 @@ export async function sendEmail(opts: SendOpts): Promise<{ id: string }> {
       text: opts.plantilla.text,
       headers,
       tags: opts.tags,
+      attachments: opts.adjuntos?.map((a) => ({ filename: a.nombre, contentType: a.tipo, content: a.datos })),
     },
     opts.idempotencyKey ? { idempotencyKey: opts.idempotencyKey } : undefined
   )

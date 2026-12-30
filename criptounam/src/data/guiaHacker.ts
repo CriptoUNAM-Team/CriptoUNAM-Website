@@ -56,7 +56,7 @@ export const GUIA_SECTIONS: GuiaSection[] = [
     icon: 'wallet',
     title: 'Requisito Tangem',
     texto:
-      'Obligatorio para todas las personas participantes, presenciales y en línea: descarga la app de Tangem desde el enlace de GOYA HACK —criptounam.xyz/hackathon#tangem, donde está el enlace y el QR—, crea tu wallet y activa la tarjeta en línea de TangemPay completando la verificación de identidad. Tiene que ser desde ese enlace: si instalas la app desde la App Store o Google Play la descarga no queda asociada al hackathon y el requisito no cuenta. Hazlo antes del kickoff, que la verificación tarda.',
+      'Obligatorio para todas las personas participantes, presenciales y en línea: descarga la app de Tangem desde el enlace de GOYA HACK —criptounam.xyz/hackathon/2026#tangem, donde está el enlace y el QR—, crea tu wallet y activa la tarjeta en línea de TangemPay completando la verificación de identidad. Tiene que ser desde ese enlace: si instalas la app desde la App Store o Google Play la descarga no queda asociada al hackathon y el requisito no cuenta. Hazlo antes del kickoff, que la verificación tarda.',
   },
   {
     id: 'que-llevar',

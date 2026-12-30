@@ -26,3 +26,11 @@ export function cohorteDeCurso(cursoId: string): string {
 export function cursoExiste(cursoId: string): boolean {
   return cursosData.some((c) => String(c.id) === String(cursoId))
 }
+
+/** Título y primera lección, para los correos y la constancia. */
+export function datosDeCurso(cursoId: string): { titulo: string; lecciones: number; primera: string } | null {
+  const curso = cursosData.find((c) => String(c.id) === String(cursoId))
+  if (!curso) return null
+  const lista = getLeccionesFlat(curso)
+  return { titulo: curso.titulo, lecciones: lista.length, primera: lista[0]?.titulo ?? '' }
+}

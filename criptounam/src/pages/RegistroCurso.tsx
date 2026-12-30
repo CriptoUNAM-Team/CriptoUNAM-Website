@@ -1,8 +1,8 @@
 import { CONTRATOS_ACTIVOS } from '../config/contratos'
 import { useState, useEffect, useMemo } from 'react'
-import { useAccount } from 'wagmi'
 import { useNavigate, useParams } from 'react-router-dom'
-import { resolveLearnerId, emailToLearnerId, setStoredLearnerId } from '../utils/learnerIdentity'
+import { useWallet } from '../context/WalletContext'
+import ConstanciaCurso from '../components/Cursos/ConstanciaCurso'
 import { toEmbedUrl } from '../utils/videoEmbed'
 import { sendTelegramMessage } from '../api/telegram'
 import { cursosData, type Curso, type Leccion, type Capitulo, getLeccionesFlat } from '../constants/cursosData'
@@ -35,19 +35,26 @@ import {
 import '../styles/global.css'
 
 const RegistroCurso = () => {
-  // status: 'connecting' | 'reconnecting' | 'connected' | 'disconnected'.
-  // Mientras es reconnecting/connecting (típico tras un refresh) NO mostramos
-  // el CTA de "Conectar wallet" ni el form de inscribirse — esperamos a wagmi.
-  const { address, status } = useAccount()
+  // El avance se guarda en la cuenta: sin sesión no hay inscripción. Quien entra
+  // con correo también tiene dirección, la que le crea su cuenta.
+  const { ready, isConnected, walletAddress, email, connectWallet } = useWallet()
+  const learnerId = isConnected && walletAddress ? walletAddress.toLowerCase() : null
+  // Si el servicio de cuentas tarda, se muestra el curso en vez de un cargador eterno.
+  const [lento, setLento] = useState(false)
+  useEffect(() => {
+    const t = setTimeout(() => setLento(true), 2500)
+    return () => clearTimeout(t)
+  }, [])
+  const esperando = !ready && !lento
   const { id } = useParams()
   const navigate = useNavigate()
   const [curso, setCurso] = useState<Curso | null>(null)
   const [loading, setLoading] = useState(true)
   const [inscrito, setInscrito] = useState(false)
   const [errorProgreso, setErrorProgreso] = useState<string | null>(null)
-  // Identidad del alumno: wallet conectada o, sin wallet, un id basado en el email
-  // (inscripción "email-first"). Se guarda en localStorage para sobrevivir refrescos.
-  const [learnerId, setLearnerId] = useState<string | null>(() => resolveLearnerId(address))
+  /** Sube cada vez que el servidor confirma el fin del curso, para volver a pedir la constancia. */
+  const [fin, setFin] = useState({ vez: 0, correo: false })
+  const [guardando, setGuardando] = useState(false)
   // Evita mostrar el form de "Inscribirse" mientras Supabase verifica si ya lo está.
   // Arranca en true para que el primer render no muestre el form por defecto.
   const [verificandoInscripcion, setVerificandoInscripcion] = useState(true)
@@ -70,24 +77,15 @@ const RegistroCurso = () => {
     setLoading(false)
   }, [id])
 
-  // Cuando la wallet conecta/desconecta, recalculamos la identidad activa
-  // (wallet tiene prioridad; sin wallet cae al id de email guardado).
-  useEffect(() => {
-    setLearnerId(resolveLearnerId(address))
-  }, [address])
-
   // Cargar inscripción y progreso desde Supabase según la identidad del alumno.
-  // Mientras wagmi rehidrata (status 'connecting' o 'reconnecting' tras un refresh)
-  // mantenemos verificandoInscripcion=true para no parpadear nada.
   useEffect(() => {
     if (!id) return
-    // wagmi todavía decidiendo el estado: esperamos.
-    if (status === 'connecting' || status === 'reconnecting') {
+    if (esperando) {
       setVerificandoInscripcion(true)
       return
     }
     if (!learnerId) {
-      // Sin identidad (ni wallet ni email guardado): mostramos el form de inscripción.
+      setInscrito(false)
       setVerificandoInscripcion(false)
       return
     }
@@ -110,7 +108,7 @@ const RegistroCurso = () => {
     return () => {
       cancelled = true
     }
-  }, [learnerId, id, status])
+  }, [learnerId, id, esperando])
 
   // Al cambiar de lección, volver a la primera pregunta del cuestionario.
   // Además, generamos (una sola vez) la semilla para barajear esa lección.
@@ -152,22 +150,16 @@ const RegistroCurso = () => {
     setErrorInscripcion(null)
     setFirmando(true)
     try {
-      // Identidad: wallet si está conectada; si no, un id derivado del email.
-      const identidad = address ? address.toLowerCase() : emailToLearnerId(datos.email)
-      // Sin wallet: persistimos el id para que el progreso sobreviva al refresco.
-      if (!address) setStoredLearnerId(identidad)
-      const notif = `🚀 Nuevo alumno inscrito en CriptoUNAM\nCurso: ${curso.titulo}\nWallet: ${address ?? '(sin wallet)'}\nNombre: ${datos.nombre}\nEmail: ${datos.email}`
-      await sendTelegramMessage(notif, '1608242541')
-      await inscripcionCurso({
-        walletAddress: identidad,
-        cursoId: id!,
-        nombre: datos.nombre,
-        email: datos.email,
-      })
-      setLearnerId(identidad)
+      if (!learnerId) throw new Error('Estamos terminando de preparar tu cuenta. Intenta otra vez en unos segundos.')
+      const r = await inscripcionCurso({ walletAddress: learnerId, cursoId: id!, nombre: datos.nombre, email: datos.email })
+      if ('error' in r) throw new Error(r.error)
       setInscrito(true)
-    } catch {
-      setErrorInscripcion('No se pudo completar. Intenta de nuevo.')
+      sendTelegramMessage(
+        `🚀 Nuevo alumno inscrito en CriptoUNAM\nCurso: ${curso.titulo}\nWallet: ${learnerId}\nNombre: ${datos.nombre}\nEmail: ${datos.email || '(sin correo)'}`,
+        '1608242541'
+      ).catch(() => {})
+    } catch (e) {
+      setErrorInscripcion(e instanceof Error ? e.message : 'No se pudo completar. Intenta de nuevo.')
     } finally {
       setFirmando(false)
     }
@@ -190,13 +182,18 @@ const RegistroCurso = () => {
       setErrorProgreso(null)
       setLeccionesCompletadas((prev) => [...prev, indice])
       if (learnerId && id) {
+        setGuardando(true)
         marcarLeccionCompletada({
           walletAddress: learnerId,
           cursoId: id,
           leccionIndex: indice,
           totalLecciones: leccionesFlat.length
         }).then((r) => {
-          if (!('error' in r)) return
+          setGuardando(false)
+          if (!('error' in r)) {
+            if (r.terminado) setFin((f) => ({ vez: f.vez + 1, correo: r.correo }))
+            return
+          }
           // El servidor no la guardó: deshacer para que la UI no mienta.
           setLeccionesCompletadas((prev) => prev.filter((i) => i !== indice))
           setErrorProgreso(r.error)
@@ -349,7 +346,10 @@ const RegistroCurso = () => {
       <div className="registro-curso-container" style={{ padding: '1.5rem 0 3rem' }}>
         <CourseEnrollPreview
           curso={curso}
-          walletAddress={address}
+          sesion={isConnected}
+          correoCuenta={email ?? ''}
+          onEntrar={connectWallet}
+          walletAddress={learnerId ?? undefined}
           firmando={firmando}
           errorInscripcion={errorInscripcion}
           onConfirmar={handleInscribirse}
@@ -1075,7 +1075,10 @@ const RegistroCurso = () => {
             {/* ============================================================
                 CTA DE CERTIFICADO (solo al completar)
                 ============================================================ */}
-            <CourseCertificateCTA
+            {progreso >= 100 && learnerId && !guardando && !errorProgreso && (
+              <ConstanciaCurso key={fin.vez} wallet={learnerId} cursoId={curso.id} enviada={fin.correo} />
+            )}
+            {(progreso < 100 || CONTRATOS_ACTIVOS) && <CourseCertificateCTA
               cursoId={curso.id}
               cursoTitulo={curso.titulo}
               cohorteRef={curso.cohorteRef}
@@ -1083,7 +1086,7 @@ const RegistroCurso = () => {
               progreso={progreso}
               totalLecciones={leccionesFlat.length}
               examenFinalAprobado={!hayExamenFinal || examenAprobado}
-            />
+            />}
           </div>
 
           {/* ============================================================

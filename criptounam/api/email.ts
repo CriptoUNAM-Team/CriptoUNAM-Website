@@ -38,7 +38,7 @@ import {
   type EdicionSemanal,
 } from './_lib/email/templates.js'
 
-const FUENTES = new Set(['home', 'newsletter', 'footer', 'website'])
+const FUENTES = new Set(['home', 'newsletter', 'footer', 'website', 'goya-2027', 'eventos'])
 const TABLA = 'suscripciones_newsletter'
 
 /** Hash para buckets de rate limit e idempotencia: no guardamos el correo en claro ahí. */

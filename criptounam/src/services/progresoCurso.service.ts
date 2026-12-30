@@ -44,6 +44,8 @@ export interface InscripcionResumen {
   nombre_completo?: string | null
   email?: string | null
   lecciones_completadas: number[]
+  /** Id de la constancia si el curso está completo. */
+  constancia?: string | null
 }
 
 export interface CertificadoCurso {
@@ -118,7 +120,7 @@ export async function inscripcionCurso(params: {
   cursoId: string
   nombre?: string
   email?: string
-}): Promise<boolean> {
+}): Promise<{ ok: true } | { ok: false; error: string }> {
   try {
     await apiFetch('/courses/progress', {
       method: 'POST',
@@ -131,10 +133,10 @@ export async function inscripcionCurso(params: {
       },
     })
     invalidar(params.walletAddress)
-    return true
+    return { ok: true }
   } catch (error) {
     console.error('Error guardando inscripción:', error)
-    return false
+    return { ok: false, error: error instanceof Error ? error.message : 'No se pudo completar. Intenta de nuevo.' }
   }
 }
 
@@ -180,9 +182,9 @@ export async function marcarLeccionCompletada(params: {
   cursoId: string
   leccionIndex: number
   totalLecciones: number
-}): Promise<{ ok: true } | { ok: false; error: string }> {
+}): Promise<{ ok: true; terminado: boolean; correo: boolean } | { ok: false; error: string }> {
   try {
-    await apiFetch('/courses/progress', {
+    const r = await apiFetch<{ terminado?: boolean; correo?: boolean }>('/courses/progress', {
       method: 'POST',
       body: {
         action: 'complete_lesson',
@@ -192,13 +194,24 @@ export async function marcarLeccionCompletada(params: {
       },
     })
     invalidar(params.walletAddress)
-    return { ok: true }
+    return { ok: true, terminado: !!r.terminado, correo: !!r.correo }
   } catch (error) {
     console.error('Error guardando progreso:', error)
     // El servidor puede rechazar (p. ej. 429 si se marcan lecciones demasiado
     // rápido): la página necesita el motivo para deshacer la marca y mostrarlo.
     return { ok: false, error: error instanceof Error ? error.message : 'No se pudo guardar el progreso' }
   }
+}
+
+/** Corrige el nombre en todas mis inscripciones, y con eso en mis constancias. */
+export async function guardarNombreCursos(walletAddress: string, nombre: string): Promise<void> {
+  await apiFetch('/courses/progress', { method: 'POST', body: { action: 'nombre', wallet: walletAddress.toLowerCase(), nombre } })
+  invalidar(walletAddress)
+}
+
+/** Manda la constancia al correo de mi cuenta. */
+export async function enviarConstanciaPorCorreo(walletAddress: string, cursoId: string): Promise<void> {
+  await apiFetch('/courses/progress', { method: 'POST', body: { action: 'constancia', wallet: walletAddress.toLowerCase(), curso_id: cursoId } })
 }
 
 /** Obtener puntos de un usuario (para perfil) */

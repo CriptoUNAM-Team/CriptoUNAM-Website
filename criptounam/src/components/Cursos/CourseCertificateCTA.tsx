@@ -157,7 +157,7 @@ const CourseCertificateCTA: React.FC<Props> = ({
             <p style={{ color: '#94a3b8', fontSize: '0.85rem', margin: '0.2rem 0 0' }}>
               {badgesContractConfigured
                 ? 'Completa todas las lecciones para desbloquear la credencial soulbound.'
-                : 'Completa todas las lecciones para terminar el curso.'}
+                : 'Completa todas las lecciones y recibe tu constancia por correo.'}
             </p>
           </div>
         </div>

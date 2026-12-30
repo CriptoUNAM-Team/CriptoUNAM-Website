@@ -1,14 +1,15 @@
 import React, { useRef } from 'react'
 import { motion, useScroll, useTransform, type MotionValue } from 'framer-motion'
-import { ESCUELAS } from '../../data/hub'
 import EscenaCubos, { type Encuadre } from './EscenaCubos'
-import { ICONOS, Pixel } from './Pixel'
-import { CAMPUS, CHARLA, CODIGO, COHETE } from './formas'
+import { Pixel } from './Pixel'
+import type { Forma } from './formas'
 
-const FORMAS = [CAMPUS, CODIGO, COHETE, CHARLA]
+export type Parada = { id: string; nombre: string; lema: string; texto: string; entregas: string[]; iconos: string[][] }
+
 const ANCHO: Encuadre[] = [[0.75, 0.5, 0.56], [0.72, 0.5, 0.62], [0.28, 0.5, 0.66], [0.72, 0.5, 0.64]]
 const CELULAR: Encuadre[] = [[0.5, 0.275, 0.5], [0.5, 0.28, 0.52], [0.5, 0.285, 0.52], [0.5, 0.28, 0.52]]
-const PASOS = FORMAS.length - 1
+/** La portada y tres paradas: los encuadres de arriba van en ese orden. */
+const PASOS = 3
 
 /** Placa ámbar achaflanada, la misma del manifiesto de la portada. */
 export const Placa: React.FC<{ className?: string; children: React.ReactNode }> = ({ className = '', children }) => (
@@ -30,7 +31,7 @@ const Titulo: React.FC<{ i: number; p: MotionValue<number>; texto: string }> = (
     className="m-0 overflow-hidden whitespace-nowrap font-display font-bold uppercase leading-[0.9] tracking-[-0.03em] [font-size:min(calc(88vw/var(--em)),72px)] lg:[font-size:min(calc(40vw/var(--em)),calc(600px/var(--em)))]"
     style={{ ['--em' as string]: texto.length * 0.68 }}
   >
-    {[...texto].map((l, n) => <Letra key={n} i={i} n={n} p={p}>{l}</Letra>)}
+    {[...texto].map((l, n) => <Letra key={n} i={i} n={n} p={p}>{l === ' ' ? '\u00a0' : l}</Letra>)}
   </h2>
 )
 
@@ -72,11 +73,20 @@ const Boton: React.FC<{ i: number; p: MotionValue<number>; nombre: string; ir: (
   )
 }
 
+type Props = {
+  portada: React.ReactNode
+  /** Una figura para la portada y una por parada. Constante de módulo: si cambia, la escena se rearma. */
+  formas: Forma[]
+  paradas: Parada[]
+  /** Dónde y de qué tamaño va cada figura en pantalla ancha. También constante. */
+  ancho?: Encuadre[]
+}
+
 /**
- * Portada del Hub: la escena se queda fija y los cubos pasan del campus a cada
- * escuela mientras bajas.
+ * Portada con scroll del Hub y de Goya Hack: la escena se queda fija y los
+ * cubos pasan de una figura a la siguiente mientras bajas.
  */
-const Recorrido: React.FC<{ portada: React.ReactNode }> = ({ portada }) => {
+const Recorrido: React.FC<Props> = ({ portada, formas, paradas, ancho = ANCHO }) => {
   const ref = useRef<HTMLElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
   const p = useTransform(scrollYProgress, [0, 1], [0, PASOS])
@@ -92,22 +102,22 @@ const Recorrido: React.FC<{ portada: React.ReactNode }> = ({ portada }) => {
     <section ref={ref} className="relative -mt-[70px] h-[470svh]">
       <div className="sticky top-0 h-[100svh] overflow-hidden">
         <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(55%_60%_at_60%_42%,rgba(62,118,214,.34),transparent_72%)]" />
-        <EscenaCubos formas={FORMAS} progreso={p} ancho={ANCHO} celular={CELULAR} className="absolute inset-0" />
+        <EscenaCubos formas={formas} progreso={p} ancho={ancho} celular={CELULAR} className="absolute inset-0" />
         <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-[#060d1a] via-[#060d1a]/85 to-transparent lg:hidden" />
         <div className="relative mx-auto h-full max-w-[1500px]">
           <Panel i={0} p={p} className="lg:right-[42%]">{portada}</Panel>
-          {ESCUELAS.map((e, i) => (
+          {paradas.map((e, i) => (
             <Panel key={e.id} i={i + 1} p={p} className={i === 1 ? 'lg:left-[56%]' : 'lg:right-[56%]'}>
               <Titulo i={i + 1} p={p} texto={e.nombre} />
               <Placa className="mt-4 text-[17px] lg:mt-5 lg:text-[22px]">{e.lema}</Placa>
               <p className="m-0 mt-4 max-w-xl text-[15px] leading-relaxed text-slate-100 lg:mt-6 lg:text-lg">{e.texto}</p>
               <ul className="m-0 mt-4 max-w-xl list-none p-0 lg:mt-7 max-lg:[@media(max-height:680px)]:hidden">
-                {e.entregas.map((x, n) => <Entrega key={x} i={i + 1} n={n} p={p} icono={ICONOS[e.id][n]} texto={x} />)}
+                {e.entregas.map((x, n) => <Entrega key={x} i={i + 1} n={n} p={p} icono={e.iconos[n]} texto={x} />)}
               </ul>
             </Panel>
           ))}
           <div className="absolute bottom-10 left-12 hidden gap-6 lg:flex">
-            {ESCUELAS.map((e, i) => <Boton key={e.id} i={i + 1} p={p} nombre={e.nombre} ir={() => ir(i + 1)} />)}
+            {paradas.map((e, i) => <Boton key={e.id} i={i + 1} p={p} nombre={e.nombre} ir={() => ir(i + 1)} />)}
           </div>
         </div>
       </div>

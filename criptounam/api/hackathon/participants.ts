@@ -16,6 +16,8 @@ import {
   enforceRateLimit,
   HttpError,
 } from './_auth.js'
+import { avisar } from '../_lib/email/avisos.js'
+import { registroHackathon } from '../_lib/email/templates.js'
 
 const SAFE_FIELDS = 'id, full_name, bio, avatar_url, skills, socials, experience, looking_for_team, created_at'
 
@@ -122,12 +124,24 @@ export default async function handler(req: any, res: any) {
         updated_at: new Date().toISOString(),
       }
 
+      const { data: antes } = await supabase
+        .from('hackathon_participants').select('id').eq('hackathon_id', hackathonId).eq('privy_id', privyId).maybeSingle()
       const { data, error } = await supabase
         .from('hackathon_participants')
         .upsert(row, { onConflict: 'hackathon_id,privy_id' })
         .select('*')
         .single()
       if (error) throw error
+      if (!antes) {
+        const { data: h } = await supabase.from('hackathons').select('name, ends_at').eq('id', hackathonId).maybeSingle()
+        // Una edición que ya terminó no manda "tu registro quedó listo".
+        if (h && Date.parse(h.ends_at) > Date.now()) await avisar(privyId, {
+          tipo: 'hackathon-registro',
+          remitente: 'hackathones',
+          plantilla: registroHackathon({ nombre: fullName, hackathon: h.name }),
+          idempotencyKey: `hackathon:${data.id}`,
+        })
+      }
       return res.status(200).json({ participant: data })
     }
 

@@ -1,15 +1,22 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Check, Copy } from 'lucide-react'
+import { ArrowRight, Check, Copy, Pencil } from 'lucide-react'
 import SEOHead from '../components/SEOHead'
-import PerfilHackathonPanel from '../components/hackathon/PerfilHackathonPanel'
+import EditarPerfil from '../components/perfil/EditarPerfil'
+import ProyectoHackathon from '../components/perfil/ProyectoHackathon'
+import Constancia from '../constancia/Constancia'
+import AccionesConstancia from '../constancia/AccionesConstancia'
+import type { DatosConstancia } from '../constancia/dibujo'
 import AvatarPixel from '../components/perfil/AvatarPixel'
 import FichaForm from '../components/hub/FichaForm'
 import { BOTON, BOTON_LINEA, CORTE } from '../components/hub/piezas'
 import { useWallet } from '../context/WalletContext'
 import { useMiHub } from '../hooks/useMiHub'
+import { useMiHackathon, type MiHackathon } from '../hooks/useMiHackathon'
+import { apiFetch } from '../services/apiClient'
+import { hackathonApi, type Participant } from '../services/hackathon.service'
 import { CONTRATOS_ACTIVOS } from '../config/contratos'
-import { obtenerInscripcionesUsuario, obtenerPuntos, type InscripcionResumen } from '../services/progresoCurso.service'
+import { guardarNombreCursos, obtenerInscripcionesUsuario, obtenerPuntos, type InscripcionResumen } from '../services/progresoCurso.service'
 import { hubApi, mensajeDe, type MiHub } from '../services/hub.service'
 import { cursosData, cursoBadgeRef, getLeccionesFlat, type Curso } from '../constants/cursosData'
 import { capitulo, ESCUELAS, GRUPOS, MINIMO_CAPITULO, semestreTexto, XP_BUILDER } from '../data/hub'
@@ -42,7 +49,32 @@ const Titulo: React.FC<{ children: React.ReactNode; lado?: React.ReactNode }> = 
   </div>
 )
 
-type Avance = { curso: Curso; total: number; hechas: number; siguiente: string | null }
+/** Se pide al servidor, no se arma aquí: lo que se ve es lo que se puede verificar. */
+const MiConstancia: React.FC<{ id: string; wallet: string; cursoId: string; nombre: string }> = ({ id, wallet, cursoId, nombre }) => {
+  const [datos, setDatos] = useState<DatosConstancia | null>(null)
+  const [fallo, setFallo] = useState(false)
+  useEffect(() => {
+    let vivo = true
+    setFallo(false)
+    apiFetch<{ constancia: DatosConstancia }>('/courses/progress', { query: { constancia: id }, auth: false })
+      .then((r) => vivo && setDatos(r.constancia))
+      .catch(() => vivo && setFallo(true))
+    return () => {
+      vivo = false
+    }
+  }, [id, nombre])
+  if (!datos) return <p className="m-0 text-sm !text-slate-300">{fallo ? 'No pudimos cargar esta constancia. Vuelve a cargar la página.' : 'Cargando tu constancia…'}</p>
+  return (
+    <>
+      <Link to={`/constancia/${id}`} className="mb-5 block border border-goya-amber/20 transition-colors duration-300 hover:border-goya-amber">
+        <Constancia datos={datos} />
+      </Link>
+      <AccionesConstancia id={id} correo={{ wallet, cursoId }} />
+    </>
+  )
+}
+
+type Avance = { curso: Curso; total: number; hechas: number; siguiente: string | null; constancia: string | null }
 
 export type PerfilVistaProps = {
   cuenta: string
@@ -54,19 +86,27 @@ export type PerfilVistaProps = {
   hub: { mio: MiHub | null; setMio: (m: MiHub) => void; cargando: boolean; error: string }
   /** Miembros por universidad; `null` si no se pudo leer. */
   miembros: Record<string, number> | null
+  hackathon: MiHackathon | null
+  onParticipante: (p: Participant) => void
+  /** Guarda el nombre en el Hub, los cursos y el hackathon. */
+  onNombre: (nombre: string) => Promise<void>
 }
 
 /** El perfil ya con sesión. Recibe todo por props: aquí no se pide nada. */
-export const PerfilVista: React.FC<PerfilVistaProps> = ({ cuenta, wallet, nombreCursos, puntos, avances, cargando, hub, miembros }) => {
+export const PerfilVista: React.FC<PerfilVistaProps> = ({ cuenta, wallet, nombreCursos, puntos, avances, cargando, hub, miembros, hackathon, onParticipante, onNombre }) => {
+  const [editandoPerfil, setEditandoPerfil] = useState(false)
   const [copiado, setCopiado] = useState(false)
   const [editando, setEditando] = useState(false)
   const [borrando, setBorrando] = useState(false)
   const [error, setError] = useState('')
 
   const ficha = hub.mio?.miembro ?? null
-  const nombre = (ficha?.nombre || nombreCursos).split(' ')[0]
+  const persona = hackathon?.participante ?? null
+  const nombreCompleto = ficha?.nombre || persona?.full_name || nombreCursos
+  const foto = persona?.avatar_url && /^https:\/\//i.test(persona.avatar_url) ? persona.avatar_url : null
   const completos = avances.filter((a) => a.total > 0 && a.hechas >= a.total)
   const enCurso = avances.filter((a) => a.hechas < a.total).sort((a, b) => b.hechas / b.total - a.hechas / a.total)
+  const conConstancia = completos.filter((a) => a.constancia)
   const actual = enCurso[0]
   const lecciones = avances.reduce((s, a) => s + a.hechas, 0)
 
@@ -112,27 +152,44 @@ export const PerfilVista: React.FC<PerfilVistaProps> = ({ cuenta, wallet, nombre
       <header className="goya-panel" style={{ ['--cut' as string]: '22px' }}>
         <div className="grid gap-8 p-6 sm:p-9 lg:grid-cols-[1fr_340px] lg:items-center">
           <div className="flex min-w-0 flex-col gap-6 sm:flex-row sm:items-center">
-            <AvatarPixel semilla={cuenta} className="h-28 w-28 shrink-0 sm:h-36 sm:w-36" />
+            {foto ? (
+              <img src={foto} alt="" className="h-28 w-28 shrink-0 object-cover sm:h-36 sm:w-36" />
+            ) : (
+              <AvatarPixel semilla={cuenta} className="h-28 w-28 shrink-0 sm:h-36 sm:w-36" />
+            )}
             <div className="min-w-0">
-              <h1 className="m-0 break-words font-display text-3xl font-semibold uppercase leading-none text-goya-paper sm:text-5xl">
-                {nombre ? `Hola, ${nombre}` : 'Hola'}
+              <h1 className="m-0 break-words font-display text-3xl font-semibold uppercase leading-none text-goya-paper sm:text-4xl">
+                {nombreCompleto || 'Hola'}
               </h1>
               <p className="m-0 mt-3 text-base leading-relaxed text-slate-200">
                 {ficha
                   ? `${ficha.carrera} · ${ficha.otra || capitulo(ficha.universidad)} · ${semestreTexto(ficha.semestre)}`
                   : 'Este es tu lugar en el Hub universitario de tecnología.'}
               </p>
+              {persona?.bio && <p className="m-0 mt-3 line-clamp-3 max-w-xl text-[15px] leading-relaxed !text-slate-300">{persona.bio}</p>}
+              {!!persona?.skills?.length && (
+                <ul className="m-0 mt-4 flex list-none flex-wrap gap-2 p-0">
+                  {persona.skills.slice(0, 8).map((s) => <li key={s} className="border border-goya-amber/30 px-2.5 py-1 text-[13px] !text-goya-paper">{s}</li>)}
+                </ul>
+              )}
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+              {nombreCompleto && !editandoPerfil && (
+                <button type="button" onClick={() => setEditandoPerfil(true)} className={`${BOTON_LINEA} !px-4 !py-2.5`} style={CORTE}>
+                  <Pencil size={13} aria-hidden="true" /> Editar perfil
+                </button>
+              )}
               {wallet && (
                 <button
                   type="button"
                   onClick={copiar}
-                  className="mt-4 inline-flex cursor-pointer items-center gap-2 border border-goya-amber/30 bg-transparent px-3 py-2 font-mono text-[13px] normal-case tracking-normal text-slate-300 transition-colors hover:border-goya-amber hover:text-goya-paper"
+                  className="inline-flex cursor-pointer items-center gap-2 border border-goya-amber/30 bg-transparent px-3 py-2 font-mono text-[13px] normal-case tracking-normal text-slate-300 transition-colors hover:border-goya-amber hover:text-goya-paper"
                 >
                   {wallet.slice(0, 6)}…{wallet.slice(-4)}
                   {copiado ? <Check size={14} className="text-emerald-300" aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
                   <span className="sr-only" aria-live="polite">{copiado ? 'Copiada' : 'Copiar mi dirección'}</span>
                 </button>
               )}
+              </div>
             </div>
           </div>
 
@@ -152,6 +209,16 @@ export const PerfilVista: React.FC<PerfilVistaProps> = ({ cuenta, wallet, nombre
             </p>
           </div>
         </div>
+        {editandoPerfil && (
+          <EditarPerfil
+            cuenta={cuenta}
+            nombre={nombreCompleto}
+            participante={persona}
+            onNombre={onNombre}
+            onParticipante={onParticipante}
+            onCerrar={() => setEditandoPerfil(false)}
+          />
+        )}
       </header>
 
       {/* Lo siguiente */}
@@ -275,11 +342,13 @@ export const PerfilVista: React.FC<PerfilVistaProps> = ({ cuenta, wallet, nombre
               )}
               <FichaForm
                 inicial={ficha}
-                nombreSugerido={nombreCursos}
+                nombreSugerido={nombreCompleto}
                 onCancelar={ficha ? () => setEditando(false) : undefined}
                 onListo={(miembro) => {
                   hub.setMio({ ...hub.mio!, miembro })
                   setEditando(false)
+                  // Un solo nombre: si aquí cambió, cambia también en cursos y hackathon.
+                  if (miembro.nombre !== nombreCompleto) onNombre(miembro.nombre).catch(() => {})
                 }}
               />
             </div>
@@ -323,7 +392,23 @@ export const PerfilVista: React.FC<PerfilVistaProps> = ({ cuenta, wallet, nombre
         )}
       </section>
 
-      <PerfilHackathonPanel soloParticipantes />
+      {conConstancia.length > 0 && (
+        <section id="constancias" className="goya-anchor">
+          <Titulo>Mis constancias</Titulo>
+          <ul className="m-0 grid list-none gap-8 p-0 lg:grid-cols-2">
+            {conConstancia.map((a) => (
+              <li key={a.curso.id}><MiConstancia id={a.constancia!} wallet={wallet} cursoId={a.curso.id} nombre={nombreCompleto} /></li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {hackathon && (
+        <section id="proyectos" className="goya-anchor">
+          <Titulo lado={<Link to="/hackathon/2026" className={BOTON_LINEA} style={CORTE}>Ver la edición 2026</Link>}>Mis hackathones</Titulo>
+          <ProyectoHackathon mio={hackathon} />
+        </section>
+      )}
 
       {CONTRATOS_ACTIVOS && <React.Suspense fallback={null}><PerfilOnchain /></React.Suspense>}
 
@@ -345,6 +430,7 @@ export const PerfilVista: React.FC<PerfilVistaProps> = ({ cuenta, wallet, nombre
 const Perfil: React.FC = () => {
   const { ready, isConnected, walletAddress, privyId, connectWallet } = useWallet()
   const hub = useMiHub()
+  const hackathon = useMiHackathon()
   const [lento, setLento] = useState(false)
   useEffect(() => {
     const t = setTimeout(() => setLento(true), 1500)
@@ -388,10 +474,27 @@ const Perfil: React.FC = () => {
         const lista = getLeccionesFlat(curso)
         const hechas = new Set(ins.lecciones_completadas)
         const sig = lista.findIndex((_, i) => !hechas.has(i))
-        return [{ curso, total: lista.length, hechas: hechas.size, siguiente: sig >= 0 ? lista[sig].titulo : null }]
+        return [{ curso, total: lista.length, hechas: hechas.size, siguiente: sig >= 0 ? lista[sig].titulo : null, constancia: ins.constancia ?? null }]
       }),
     [inscripciones]
   )
+
+  const guardarNombre = async (nombre: string) => {
+    const ficha = hub.mio?.miembro
+    const persona = hackathon.mio?.participante
+    await Promise.all([
+      ficha && ficha.nombre !== nombre
+        ? hubApi.guardar({ ...ficha, nombre }).then(({ miembro }) => hub.setMio({ ...hub.mio!, miembro }))
+        : null,
+      persona && persona.full_name !== nombre
+        ? hackathonApi.updateProfile({ full_name: nombre }).then(({ participant }) => ponParticipante(participant))
+        : null,
+      inscripciones.length
+        ? guardarNombreCursos(walletAddress, nombre).then(() => setInscripciones((l) => l.map((i) => ({ ...i, nombre_completo: nombre }))))
+        : null,
+    ])
+  }
+  const ponParticipante = (participante: Participant) => hackathon.setMio((m) => (m ? { ...m, participante } : m))
 
   // Si el servicio de cuentas tarda, se ve la portada en vez de una página vacía.
   if (!ready && !lento) return <>{SEO}<p className="m-0 grid min-h-[70vh] place-items-center text-sm text-slate-300">Cargando tu perfil…</p></>
@@ -436,6 +539,9 @@ const Perfil: React.FC = () => {
         cargando={cargando && !!walletAddress}
         hub={hub}
         miembros={miembros}
+        hackathon={hackathon.mio}
+        onParticipante={ponParticipante}
+        onNombre={guardarNombre}
       />
     </>
   )

@@ -153,7 +153,7 @@ const SedesSponsors: React.FC = () => {
       etiqueta: 'Patrocinador principal',
       cuerpo:
         'Pone los premios del track de Contenido y el requisito de wallet de todas las personas participantes.',
-      cta: { href: '/hackathon#tangem', label: 'Ver el requisito' },
+      cta: { href: '/hackathon/2026#tangem', label: 'Ver el requisito' },
     },
     baf: {
       etiqueta: 'Patrocinador especial',

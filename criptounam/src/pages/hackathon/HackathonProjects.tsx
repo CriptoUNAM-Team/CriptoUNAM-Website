@@ -103,7 +103,7 @@ const HackathonProjects: React.FC = () => {
             </p>
           </div>
           <Link
-            to={HACKATHON_INFO.finalizado ? '/hackathon#ganadores' : '/hackathon/dashboard'}
+            to={HACKATHON_INFO.finalizado ? '/hackathon/2026#ganadores' : '/hackathon/dashboard'}
             style={{
               background: 'linear-gradient(135deg, #d4af37 0%, #aa8c2c 100%)',
               color: '#000',

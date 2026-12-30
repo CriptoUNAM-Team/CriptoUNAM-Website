@@ -38,7 +38,7 @@ type Slot = {
   fin: Date
 }
 
-const SITIO = 'https://criptounam.xyz/hackathon'
+const SITIO = 'https://criptounam.xyz/hackathon/2026'
 
 const TIPO_CLASE: Record<AgendaTipo, string> = {
   taller: 'bg-goya-amber text-goya-void',

@@ -33,7 +33,7 @@ type Tab = {
 // El contenido informativo es público; la plataforma (dashboard, equipos,
 // proyectos, dudas) pide sesión y el panel de organización pide allowlist.
 const TABS: Tab[] = [
-  { path: '/hackathon', label: 'Overview', icon: faCompass, exact: true, scope: 'always' },
+  { path: '/hackathon/2026', label: 'Edición 2026', icon: faCompass, exact: true, scope: 'always' },
   { path: '/hackathon/guia', label: 'Guía del Hacker', icon: faBook, scope: 'always' },
   { path: '/hackathon/talleres', label: 'Talleres', icon: faChalkboardTeacher, scope: 'always' },
   { path: '/hackathon/dashboard', label: 'Mi panel', icon: faGaugeHigh, scope: 'auth' },
@@ -112,7 +112,7 @@ const HackathonLayout: React.FC<{ children: React.ReactNode; wide?: boolean }> =
           toda la información pública del evento. */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3 pt-1">
       <Link
-        to="/hackathon"
+        to="/hackathon/2026"
         className="flex flex-wrap items-center gap-x-3 gap-y-1 no-underline"
       >
         <PixelG className="w-4 shrink-0 text-goya-amber" />
@@ -299,7 +299,7 @@ const HackathonLayout: React.FC<{ children: React.ReactNode; wide?: boolean }> =
             }}
           >
             GOYA HACK ya finalizó: el registro y las entregas están cerrados.{' '}
-            <Link to="/hackathon#ganadores" style={{ color: GOLD, fontWeight: 800 }}>
+            <Link to="/hackathon/2026#ganadores" style={{ color: GOLD, fontWeight: 800 }}>
               Conoce a los ganadores
             </Link>{' '}
             o explora los{' '}

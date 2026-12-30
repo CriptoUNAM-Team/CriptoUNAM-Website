@@ -49,11 +49,11 @@ const HackerCredential: React.FC<Props> = ({
         className="flex items-center justify-between gap-3 px-5 py-2.5"
         style={{ background: '#E9AF3C', color: '#010004' }}
       >
-        <span className="flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-label">
+        <span className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-label !text-goya-void">
           <PixelG className="w-3.5 shrink-0" />
           Goya Hack · FI-UNAM
         </span>
-        <span className="font-mono text-[10px] uppercase tracking-label">{FECHAS_CARTEL.completo} 2026</span>
+        <span className="font-mono text-[11px] uppercase tracking-label !text-goya-void">{FECHAS_CARTEL.completo} 2026</span>
       </div>
 
       <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-start sm:gap-6">

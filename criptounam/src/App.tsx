@@ -22,6 +22,7 @@ const Comunidad = lazy(() => import('./pages/Comunidad'))
 const Perfil = lazy(() => import('./pages/Perfil'))
 const Hub = lazy(() => import('./pages/Hub'))
 const RegistroCurso = lazy(() => import('./pages/RegistroCurso'))
+const VerConstancia = lazy(() => import('./pages/VerConstancia'))
 const Newsletter = lazy(() => import('./pages/Newsletter'))
 const NewsletterEntry = lazy(() => import('./pages/NewsletterEntry'))
 const Eventos = lazy(() => import('./pages/Eventos'))
@@ -32,6 +33,7 @@ const AdminPuma = lazy(() => import('./pages/AdminPuma'))
 const AdminSuscripciones = lazy(() => import('./pages/AdminSuscripciones'))
 const AdminNewsletter = lazy(() => import('./pages/AdminNewsletter'))
 const Juegos = lazy(() => import('./pages/Juegos'))
+const Goya2027 = lazy(() => import('./pages/hackathon/Goya2027'))
 const HackathonLanding = lazy(() => import('./pages/hackathon/HackathonLanding'))
 const HackathonPresentacion = lazy(() => import('./pages/hackathon/HackathonPresentacion'))
 const HackathonGuia = lazy(() => import('./pages/hackathon/HackathonGuia'))
@@ -60,27 +62,21 @@ import './styles/tailwind.css'
 const AppContent = () => {
   const location = useLocation()
   const isYearInReview = location.pathname === '/year-in-review'
-  /**
-   * La landing del hackathon trae cabecera y pie propios (barra fija sobre el
-   * vídeo de fondo); con los globales encima saldrían dos navegaciones y dos
-   * pies. Las demás rutas de /hackathon sí usan los compartidos.
-   */
-  const esLandingHackathon = location.pathname === '/hackathon'
   const esPresentacionHackathon = location.pathname === '/hackathon/presentacion'
-  // El torneo de trading trae su propia barra y pie, como la landing del hackathon.
+  // El torneo de trading trae su propia barra y pie.
   const esTorneoTrading = esDominioTrading || location.pathname === '/trading'
   // La tómbola va a pantalla completa en el proyector: sin barra ni pie.
   const esTombola = location.pathname === '/rifa/tombola'
-  const sinCromoGlobal = isYearInReview || esLandingHackathon || esPresentacionHackathon || esTorneoTrading || esTombola
+  const sinCromoGlobal = isYearInReview || esPresentacionHackathon || esTorneoTrading || esTombola
 
   /**
    * El fondo del sistema visual, común a todo el sitio.
    *
-   * Las rutas de /hackathon montan el suyo en tono `noche` (el negro del cartel
-   * de Goya Hack), así que aquí se omite para no apilar dos fondos fijos. Year
+   * Las páginas de Goya Hack 2026 montan el suyo en tono `noche` (el negro del
+   * cartel), así que aquí se omite para no apilar dos fondos fijos. Year
    * in Review también trae composición propia.
    */
-  const esHackathon = location.pathname.startsWith('/hackathon')
+  const esHackathon = location.pathname.startsWith('/hackathon/')
   const esRifa = location.pathname.startsWith('/rifa') || location.pathname === '/activacion'
   const conFondoGlobal = !esHackathon && !isYearInReview && !esTorneoTrading && !esRifa
 
@@ -117,10 +113,12 @@ const AppContent = () => {
           <Route path="/claim/:kindSlug/:ref" element={<Navigate to="/recompensas" replace />} />
           <Route path="/perfil" element={<Perfil />} />
           <Route path="/registro-curso/:id" element={<RegistroCurso />} />
+          <Route path="/constancia/:id" element={<VerConstancia />} />
           <Route path="/juegos" element={<Juegos />} />
           {/* Plataforma propia: registro, equipos y entrega de BUIDLs viven aquí.
               El catch-all va al final para no tragarse las rutas de abajo. */}
-          <Route path="/hackathon" element={<HackathonLanding />} />
+          <Route path="/hackathon" element={<Goya2027 />} />
+          <Route path="/hackathon/2026" element={<HackathonLanding />} />
           <Route path="/hackathon/presentacion" element={<HackathonPresentacion />} />
           <Route path="/hackathon/guia" element={<HackathonGuia />} />
           <Route path="/hackathon/talleres" element={<HackathonTalleres />} />

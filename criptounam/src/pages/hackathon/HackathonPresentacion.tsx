@@ -90,7 +90,7 @@ const HackathonPresentacion: React.FC = () => {
             </span>
           </div>
           <Link
-            to="/hackathon"
+            to="/hackathon/2026"
             className="relative z-30 font-mono text-[10px] uppercase tracking-label text-goya-amber no-underline hover:text-goya-paper"
           >
             ← Landing

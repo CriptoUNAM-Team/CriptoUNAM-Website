@@ -23,17 +23,22 @@ import { obtenerPerfilUsuario } from '../../services/progresoCurso.service'
 type Props = {
   curso: Curso
   walletAddress?: string
+  /** Con sesión iniciada; sin ella el botón lleva a entrar. */
+  sesion: boolean
+  correoCuenta: string
+  onEntrar: () => void
   firmando: boolean
   errorInscripcion?: string | null
   /** Llamado cuando el usuario confirma */
   onConfirmar: (datos: { nombre: string; email: string }) => Promise<void> | void
 }
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-
 const CourseEnrollPreview: React.FC<Props> = ({
   curso,
   walletAddress,
+  sesion,
+  correoCuenta,
+  onEntrar,
   firmando,
   errorInscripcion,
   onConfirmar,
@@ -41,7 +46,6 @@ const CourseEnrollPreview: React.FC<Props> = ({
   const navigate = useNavigate()
   const [modalAbierto, setModalAbierto] = useState(false)
   const [nombre, setNombre] = useState('')
-  const [email, setEmail] = useState('')
   const [touched, setTouched] = useState(false)
   const [cargandoPerfil, setCargandoPerfil] = useState(false)
   const [pagoListo, setPagoListo] = useState(false)
@@ -60,7 +64,6 @@ const CourseEnrollPreview: React.FC<Props> = ({
       .then((perfil) => {
         if (cancelled || !perfil) return
         if (!nombre && perfil.nombre) setNombre(perfil.nombre)
-        if (!email && perfil.email) setEmail(perfil.email)
       })
       .finally(() => {
         if (!cancelled) setCargandoPerfil(false)
@@ -72,10 +75,21 @@ const CourseEnrollPreview: React.FC<Props> = ({
   }, [walletAddress])
 
   const nombreValido = nombre.trim().length >= 3
-  const emailValido = EMAIL_RE.test(email.trim())
-  const formularioValido = nombreValido && emailValido
+  const formularioValido = nombreValido
+
+  // Quien no tenía sesión y acaba de entrar sigue justo donde iba.
+  const [queria, setQueria] = useState(false)
+  useEffect(() => {
+    if (!sesion || !queria) return
+    setQueria(false)
+    setModalAbierto(true)
+  }, [sesion, queria])
 
   const handleAbrirModal = () => {
+    if (!sesion) {
+      setQueria(true)
+      return onEntrar()
+    }
     setModalAbierto(true)
     setTouched(false)
   }
@@ -89,11 +103,11 @@ const CourseEnrollPreview: React.FC<Props> = ({
     e.preventDefault()
     setTouched(true)
     if (!formularioValido) return
-    await onConfirmar({ nombre: nombre.trim(), email: email.trim() })
+    await onConfirmar({ nombre: nombre.trim(), email: correoCuenta })
   }
 
   // Curso con precio: primero los datos, luego el pago; al confirmarse, la inscripción.
-  const handlePagoConfirmado = () => onConfirmar({ nombre: nombre.trim(), email: email.trim() })
+  const handlePagoConfirmado = () => onConfirmar({ nombre: nombre.trim(), email: correoCuenta })
 
   // Bullets de "qué incluye" derivados de la data
   const incluye: string[] = [
@@ -102,6 +116,7 @@ const CourseEnrollPreview: React.FC<Props> = ({
     }`,
     'Cuestionarios al final de cada lección',
     ...(CONTRATOS_ACTIVOS ? ['Certificado NFT soulbound on-chain al completar'] : []),
+    'Constancia en PDF, a tu correo y a tu perfil, al completarlo',
     'Acceso de por vida — el curso queda en tu cuenta',
   ]
   if (curso.examenFinal && curso.examenFinal.length > 0) {
@@ -257,7 +272,7 @@ const CourseEnrollPreview: React.FC<Props> = ({
             >
               {esPago
                 ? `Paga ${precioPuma.toLocaleString('en-US')} $PUMA con tu wallet y empieza el curso.`
-                : 'Inscríbete en menos de un minuto con tu correo. No necesitas wallet.'}
+                : 'Entra con tu correo e inscríbete en menos de un minuto. No necesitas wallet.'}
             </p>
           </div>
           <button
@@ -458,7 +473,7 @@ const CourseEnrollPreview: React.FC<Props> = ({
                 lineHeight: 1.55,
               }}
             >
-              Solo necesitamos tu nombre y correo para guardar tu avance.
+              Escribe tu nombre completo, como quieres que aparezca en tu constancia.
             </p>
 
             <form onSubmit={esPago ? (e) => e.preventDefault() : handleConfirmar}>
@@ -490,45 +505,6 @@ const CourseEnrollPreview: React.FC<Props> = ({
                     background: 'rgba(0,0,0,0.4)',
                     border: `1.5px solid ${
                       touched && !nombreValido
-                        ? 'rgba(248,113,113,0.6)'
-                        : 'rgba(212,175,55,0.25)'
-                    }`,
-                    borderRadius: 10,
-                    color: '#fff',
-                    fontSize: '1rem',
-                    fontFamily: 'inherit',
-                    outline: 'none',
-                    transition: 'border-color 0.2s',
-                  }}
-                />
-              </label>
-
-              <label style={{ display: 'block', marginBottom: 18 }}>
-                <span
-                  style={{
-                    color: '#E0E0E0',
-                    fontSize: '0.85rem',
-                    fontWeight: 600,
-                    display: 'block',
-                    marginBottom: 6,
-                  }}
-                >
-                  Correo electrónico
-                </span>
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  onBlur={() => setTouched(true)}
-                  placeholder="tu@correo.com"
-                  disabled={firmando}
-                  style={{
-                    width: '100%',
-                    padding: '0.85rem 1rem',
-                    background: 'rgba(0,0,0,0.4)',
-                    border: `1.5px solid ${
-                      touched && !emailValido
                         ? 'rgba(248,113,113,0.6)'
                         : 'rgba(212,175,55,0.25)'
                     }`,
@@ -627,8 +603,8 @@ const CourseEnrollPreview: React.FC<Props> = ({
                 }}
               >
                 <FontAwesomeIcon icon={faShieldHalved} style={{ marginRight: 6 }} />
-                Sin firma ni wallet. Solo usamos tu nombre y correo para guardar tu avance y
-                recordar tus próximas inscripciones.
+                Te confirmamos la inscripción{correoCuenta ? ` a ${correoCuenta}` : ' al correo de tu cuenta'}, y ahí mismo
+                te llega tu constancia al terminar.
               </p>
             </form>
           </div>

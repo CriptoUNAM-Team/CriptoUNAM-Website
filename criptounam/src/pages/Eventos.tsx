@@ -1,388 +1,202 @@
-import React, { useEffect } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import React, { useMemo, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useReducedMotion, useScroll } from 'framer-motion'
+import { ArrowRight, ArrowUpRight, MapPin } from 'lucide-react'
 import SEOHead from '../components/SEOHead'
+import Avisame from '../components/Avisame'
 import ComunidadPageContent from '../components/ComunidadPageContent'
-import Seccion from '../components/goya/Seccion'
 import Reveal from '../components/Reveal'
-import LumaCheckout from '../components/goya/LumaCheckout'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import {
-  faArrowRight,
-  faExternalLinkAlt,
-  faLocationDot,
-  faCalendarAlt,
-} from '@fortawesome/free-solid-svg-icons'
-import { faTelegram, faXTwitter } from '@fortawesome/free-brands-svg-icons'
-import {
-  HACKATHON_INFO,
-  NUM_TRACKS,
-  TRACKS_EN_LINEA,
-  FECHAS_CARTEL,
-} from '../data/hackathonInfo'
-import { hackathonsData, eventosLumaPasados } from '../data/eventosData'
-import '../styles/global.css'
+import FotoPixel from '../components/goya/FotoPixel'
+import Seccion from '../components/goya/Seccion'
+import EscenaCubos, { type Encuadre } from '../components/hub/EscenaCubos'
+import { CALENDARIO, POLVO } from '../components/hub/formas'
+import { BOTON, BOTON_LINEA, CORTE } from '../components/hub/piezas'
+import { Pixel } from '../components/hub/Pixel'
+import { Placa } from '../components/hub/Recorrido'
+import { hackathonsData } from '../data/eventosData'
+import { EVENTOS_LUMA, LUMA_CRIPTOUNAM, ZONAS, type EventoLuma, type ZonaEvento } from '../data/eventosLuma'
 
-const REDES = [
-  { url: 'https://t.me/criptounam', label: 'Telegram', icon: faTelegram },
-  { url: 'https://twitter.com/criptounam', label: 'X / Twitter', icon: faXTwitter },
-]
+const FORMAS = [CALENDARIO, POLVO]
+const ANCHO: Encuadre[] = [[0.75, 0.5, 0.66], [0.6, 0.45, 0.9]]
+const CELULAR: Encuadre[] = [[0.5, 0.25, 0.5], [0.5, 0.3, 0.8]]
 
-const Eventos = () => {
-  const location = useLocation()
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
+const partes = (f: string) => f.split('-').map(Number)
 
-  useEffect(() => {
-    if (location.hash === '#comunidad') {
-      const el = document.getElementById('comunidad')
-      requestAnimationFrame(() => el?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+/** "22 al 25 de septiembre", "7 de mayo · 13:00 h" */
+const cuando = (e: EventoLuma) => {
+  const [, m, d] = partes(e.fecha)
+  if (!e.hasta) return `${d} de ${MESES[m - 1]} · ${e.hora} h`
+  const [, m2, d2] = partes(e.hasta)
+  return m === m2 ? `${d} al ${d2} de ${MESES[m - 1]}` : `${d} de ${MESES[m - 1]} al ${d2} de ${MESES[m2 - 1]}`
+}
+
+/** Los eventos llegan del más nuevo al más viejo; se agrupan sin reordenar. */
+const porMes = (lista: EventoLuma[]) => {
+  const grupos: { clave: string; mes: string; anio: number; eventos: EventoLuma[] }[] = []
+  for (const e of lista) {
+    const clave = e.fecha.slice(0, 7)
+    if (grupos[grupos.length - 1]?.clave !== clave) {
+      const [anio, m] = partes(e.fecha)
+      grupos.push({ clave, mes: MESES[m - 1], anio, eventos: [] })
     }
-  }, [location.hash])
+    grupos[grupos.length - 1].eventos.push(e)
+  }
+  return grupos
+}
 
-  // El hackathon propio va destacado arriba; el resto de convocatorias, en su
-  // propia retícula.
-  const otrosHackathones = hackathonsData.filter((h) => h.id !== 'hack-unam-2026')
-  const pasados = eventosLumaPasados
+const Tarjeta: React.FC<{ e: EventoLuma; k: number }> = ({ e, k }) => (
+  <li>
+    <a href={`https://luma.com/${e.url}`} target="_blank" rel="noopener noreferrer" className="group block no-underline">
+      <span className="goya-cut relative block aspect-square overflow-hidden bg-[#0a1424]" style={{ ['--cut' as string]: '16px' }}>
+        <FotoPixel src={`/images/eventos/${e.imagen}.webp`} alt="" delay={(k % 4) * 80} className="transition-transform duration-500 group-hover:scale-[1.04]" />
+        <span className="absolute left-0 top-0 bg-[#060d1a]/90 px-3 py-1.5 text-[13px] font-semibold !text-goya-amber">{e.tipo}</span>
+      </span>
+      <span className="mt-4 block text-[13px] font-semibold !text-goya-amber">{cuando(e)}</span>
+      <span className="mt-1.5 block font-display text-lg uppercase leading-[1.15] !text-goya-paper transition-colors duration-200 group-hover:!text-goya-amber">
+        {e.nombre} <ArrowUpRight size={15} className="inline-block align-[-1px]" aria-label="(abre Luma)" />
+      </span>
+      <span className="mt-2 flex items-start gap-2 text-sm leading-snug !text-slate-300">
+        <MapPin size={15} className="mt-0.5 shrink-0 text-goya-amber" aria-hidden="true" />
+        <span className="!text-slate-300">{e.sede ? `${e.sede}. ${e.ciudad}` : e.ciudad}</span>
+      </span>
+    </a>
+  </li>
+)
 
-  const cifras = [
-    { valor: String(NUM_TRACKS), etiqueta: 'Tracks' },
-    { valor: String(HACKATHON_INFO.horas), etiqueta: 'Horas' },
-    { valor: String(pasados.length), etiqueta: 'Eventos hechos' },
+const Eventos: React.FC = () => {
+  const quieto = useReducedMotion()
+  const portada = useRef<HTMLElement>(null)
+  const { scrollYProgress } = useScroll({ target: portada, offset: ['start start', 'end start'] })
+  const [zona, setZona] = useState<ZonaEvento | null>(null)
+
+  const grupos = useMemo(() => porMes(zona ? EVENTOS_LUMA.filter((e) => e.zona === zona) : EVENTOS_LUMA), [zona])
+  const filtros = [
+    { id: null, nombre: 'Todos', n: EVENTOS_LUMA.length },
+    ...ZONAS.map((z) => ({ ...z, n: EVENTOS_LUMA.filter((e) => e.zona === z.id).length })),
   ]
+  const otros = hackathonsData.filter((h) => h.id !== 'hack-unam-2026')
 
   return (
-    <div className="goya-scope">
+    <>
       <SEOHead
-        title="Eventos — CriptoUNAM"
-        description="Eventos, hackathones y comunidad CriptoUNAM. Construye con blockchain e inteligencia artificial."
-        image="/images/LogosCriptounam.svg"
+        title="Eventos · CriptoUNAM"
+        description="Talleres, hackathones, charlas y giras de CriptoUNAM en Ciudad Universitaria y otras universidades, con fecha y lugar."
+        image="/images/goya-hack/auditorio-1.webp"
         url="https://criptounam.xyz/eventos"
         type="website"
       />
 
-      {/* ---- Cabecera ---- */}
-      <section className="mx-auto w-full max-w-[1500px] px-5 pb-4 pt-8 sm:px-8 md:px-12 md:pt-12">
-        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
-          <div className="min-w-0">
-            <Reveal
-              inmediato
-              as="p"
-              delay={100}
-              className="font-mono text-[11px] uppercase tracking-label text-goya-amber"
-            >
-              Meetups · Hackathones · Talleres
-            </Reveal>
-
-            <Reveal
-              inmediato
-              as="h1"
-              delay={180}
-              className="goya-rule mt-3 w-fit font-display text-4xl uppercase leading-none tracking-wide text-goya-paper sm:text-5xl md:text-6xl"
-            >
-              CriptoUNAM en acción
-            </Reveal>
-
-            <Reveal
-              inmediato
-              as="p"
-              delay={260}
-              className="mt-5 max-w-xl text-sm leading-relaxed text-slate-400"
-            >
-              Nos juntamos en Ciudad Universitaria a construir. Aquí está lo que
-              viene y lo que ya hicimos.
-            </Reveal>
+      <section ref={portada} className="relative -mt-[70px] h-[100svh] min-h-[620px] overflow-hidden">
+        <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(55%_60%_at_68%_45%,rgba(62,118,214,.34),transparent_72%)]" />
+        {quieto ? (
+          <Pixel mapa={CALENDARIO} className="absolute left-1/2 top-24 w-40 -translate-x-1/2 lg:left-auto lg:right-40 lg:top-1/2 lg:w-80 lg:-translate-y-1/2 lg:translate-x-0" />
+        ) : (
+          <EscenaCubos formas={FORMAS} progreso={scrollYProgress} ancho={ANCHO} celular={CELULAR} className="absolute inset-0" />
+        )}
+        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-[#060d1a] via-[#060d1a]/85 to-transparent lg:hidden" />
+        <div className="relative mx-auto flex h-full max-w-[1500px] flex-col justify-end px-5 pb-28 sm:px-8 md:px-12 lg:justify-center lg:pb-0">
+          <h1 className="m-0 font-display text-[clamp(3.2rem,8vw,8.4rem)] font-bold uppercase leading-[0.88] tracking-[-0.04em] text-goya-paper">
+            <span className="block !text-goya-paper">Eventos</span>
+            <Placa className="mt-[0.18em] !text-[0.36em] tracking-[-0.01em]">Nos vemos en persona</Placa>
+          </h1>
+          <p className="m-0 mt-6 max-w-md text-base leading-relaxed !text-slate-100 lg:mt-8 lg:text-xl lg:leading-relaxed">
+            Talleres, hackathones, charlas y giras. En Ciudad Universitaria y en otras universidades.
+          </p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <a href="#hechos" className={BOTON} style={CORTE}>Ver los {EVENTOS_LUMA.length} eventos</a>
+            <a href="#sigue" className={BOTON_LINEA} style={CORTE}>Lo que sigue</a>
           </div>
+        </div>
+      </section>
 
-          <Reveal inmediato as="div" delay={320} className="flex flex-wrap gap-3">
-            {cifras.map((c) => (
-              <span
-                key={c.etiqueta}
-                className="goya-cut flex min-w-[6.5rem] flex-col gap-1 border border-goya-amber/30 px-4 py-3"
-                style={{ ['--cut' as string]: '9px' }}
-              >
-                <span className="font-display text-2xl leading-none text-goya-paper">
-                  {c.valor}
-                </span>
-                <span className="font-mono text-[9px] uppercase tracking-label text-slate-500">
-                  {c.etiqueta}
-                </span>
+      <section id="sigue" className="goya-anchor mx-auto w-full max-w-[1500px] px-5 py-20 sm:px-8 md:px-12 md:py-28">
+        <div className="grid gap-12 lg:grid-cols-2 lg:gap-20">
+          <Reveal>
+            <Link to="/hackathon" className="group block no-underline">
+              <span className="block text-base font-semibold !text-goya-amber">Lo que sigue</span>
+              <span className="mt-3 block font-display text-5xl font-bold uppercase leading-[0.9] tracking-[-0.03em] !text-goya-paper sm:text-7xl">Goya Hack</span>
+              <Placa className="mt-3 text-3xl sm:text-5xl">2027</Placa>
+              <span className="mt-6 block max-w-md text-base leading-relaxed !text-slate-200 lg:text-lg">
+                Fecha y sede por anunciar. Conoce cómo se vive y empieza a armar equipo.
               </span>
-            ))}
+              <span className="mt-5 inline-flex items-center gap-2 text-base font-semibold !text-goya-amber">
+                Ir a la página <ArrowRight size={17} className="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
+              </span>
+            </Link>
+          </Reveal>
+          <Reveal delay={140} className="self-end">
+            <h2 className="m-0 font-display text-2xl uppercase leading-tight text-goya-paper sm:text-3xl">Que no se te pase el próximo</h2>
+            <p className="m-0 mt-3 max-w-md text-base leading-relaxed !text-slate-200">Los talleres y charlas se avisan en el newsletter y en Luma, donde te registras.</p>
+            <Avisame fuente="eventos" className="mt-6 max-w-lg" />
+            <a href={LUMA_CRIPTOUNAM} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex items-center gap-2 text-base font-semibold text-goya-amber no-underline hover:text-goya-paper">
+              Perfil de CriptoUNAM en Luma <ArrowUpRight size={16} aria-hidden="true" />
+            </a>
           </Reveal>
         </div>
       </section>
 
-      {/* ---- Goya Hack, destacado ---- */}
-      <section className="mx-auto w-full max-w-[1500px] px-5 py-10 sm:px-8 md:px-12">
-        <div className="goya-panel goya-panel-lit" style={{ ['--cut' as string]: '28px' }}>
-          <div className="flex flex-col gap-10 p-8 sm:p-12 lg:flex-row lg:items-center lg:justify-between lg:gap-16">
-            <div className="min-w-0">
-              <Reveal
-                as="p"
-                delay={100}
-                className="font-mono text-[11px] uppercase tracking-label text-goya-amber"
+      <Seccion id="hechos" centrado rotulo="Desde abril de 2025" titulo="Lo que ya hicimos" intro="Cada evento con su cartel, su fecha y el lugar donde fue. Elige una sede para filtrar." className="!pt-10">
+        <div role="group" aria-label="Filtrar por lugar" className="mb-14 flex flex-wrap justify-center gap-2.5">
+          {filtros.map((f) => {
+            const activo = f.id === zona
+            return (
+              <button
+                key={f.nombre}
+                type="button"
+                aria-pressed={activo}
+                onClick={() => setZona(f.id as ZonaEvento | null)}
+                className={`goya-cut cursor-pointer border px-4 py-2.5 font-sans text-[15px] normal-case tracking-normal transition-colors duration-200 ${
+                  activo ? 'border-goya-amber bg-goya-amber font-semibold text-goya-void' : 'border-goya-amber/35 bg-[#0a1424]/70 text-goya-paper hover:border-goya-amber'
+                }`}
+                style={{ ['--cut' as string]: '8px' }}
               >
-                {HACKATHON_INFO.finalizado
-                  ? 'Finalizado · ganadores anunciados'
-                  : HACKATHON_INFO.registroAbierto
-                    ? 'Inscripciones abiertas'
-                    : 'Próximamente'}
-                {' · '}
-                {HACKATHON_INFO.event}
-              </Reveal>
-
-              <Reveal
-                as="h2"
-                delay={180}
-                className="mt-4 font-display text-4xl uppercase leading-[1] tracking-wide text-goya-paper sm:text-5xl"
-              >
-                {HACKATHON_INFO.brand}
-              </Reveal>
-
-              <Reveal
-                as="p"
-                delay={240}
-                className="goya-rule mt-3 w-fit font-mono text-sm uppercase tracking-label text-goya-amber"
-              >
-                {FECHAS_CARTEL.completo} · Facultad de Ingeniería
-              </Reveal>
-
-              <Reveal
-                as="p"
-                delay={300}
-                className="mt-5 max-w-lg text-sm leading-relaxed text-slate-400"
-              >
-                {HACKATHON_INFO.finalizado ? 'Fueron ' : ''}
-                {HACKATHON_INFO.horas} horas construyendo con inteligencia artificial y Web3 en{' '}
-                {NUM_TRACKS} tracks: {TRACKS_EN_LINEA}.{' '}
-                {HACKATHON_INFO.finalizado
-                  ? 'El hackathon ya cerró: conoce a los ganadores y los proyectos entregados.'
-                  : 'Gratis y abierto a estudiantes de cualquier universidad.'}
-              </Reveal>
-
-              {HACKATHON_INFO.finalizado ? (
-              <Reveal as="div" delay={380} className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                <Link
-                  to="/hackathon#ganadores"
-                  className="goya-cut inline-flex items-center justify-center gap-2 bg-goya-amber px-6 py-3 font-mono text-[11px] font-bold uppercase tracking-label text-goya-void no-underline transition-colors duration-300 hover:bg-goya-paper"
-                  style={{ ['--cut' as string]: '9px' }}
-                >
-                  Ver ganadores
-                  <FontAwesomeIcon icon={faArrowRight} className="text-[0.6rem]" />
-                </Link>
-                <Link
-                  to="/hackathon/proyectos"
-                  className="goya-cut inline-flex items-center justify-center border border-goya-amber/40 px-6 py-3 font-mono text-[11px] uppercase tracking-label text-goya-paper no-underline transition-colors duration-300 hover:border-goya-amber hover:text-goya-amber"
-                  style={{ ['--cut' as string]: '9px' }}
-                >
-                  Proyectos entregados
-                </Link>
-                <Link
-                  to="/hackathon"
-                  className="goya-cut inline-flex items-center justify-center border border-goya-amber/40 px-6 py-3 font-mono text-[11px] uppercase tracking-label text-goya-paper no-underline transition-colors duration-300 hover:border-goya-amber hover:text-goya-amber"
-                  style={{ ['--cut' as string]: '9px' }}
-                >
-                  Conoce Goya Hack
-                </Link>
-              </Reveal>
-              ) : (
-              <Reveal as="div" delay={380} className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                {/* Inscripción de asistencia en Luma; el equipo y el proyecto
-                    se arman después en la plataforma. */}
-                <LumaCheckout
-                  eventId={HACKATHON_INFO.lumaEventId}
-                  className="goya-cut inline-flex items-center justify-center gap-2 bg-goya-amber px-6 py-3 font-mono text-[11px] font-bold uppercase tracking-label text-goya-void no-underline transition-colors duration-300 hover:bg-goya-paper"
-                  style={{ ['--cut' as string]: '9px' }}
-                >
-                  Inscribirse al evento
-                  <FontAwesomeIcon icon={faArrowRight} className="text-[0.6rem]" />
-                </LumaCheckout>
-                <a
-                  href={HACKATHON_INFO.lumaCalendarUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="goya-cut inline-flex items-center justify-center border border-goya-amber/40 px-6 py-3 font-mono text-[11px] uppercase tracking-label text-goya-paper no-underline transition-colors duration-300 hover:border-goya-amber hover:text-goya-amber"
-                  style={{ ['--cut' as string]: '9px' }}
-                >
-                  Calendario Luma
-                </a>
-                <Link
-                  to="/hackathon"
-                  className="goya-cut inline-flex items-center justify-center border border-goya-amber/40 px-6 py-3 font-mono text-[11px] uppercase tracking-label text-goya-paper no-underline transition-colors duration-300 hover:border-goya-amber hover:text-goya-amber"
-                  style={{ ['--cut' as string]: '9px' }}
-                >
-                  Conoce Goya Hack
-                </Link>
-                <Link
-                  to="/hackathon/dashboard"
-                  className="goya-cut inline-flex items-center justify-center border border-goya-amber/40 px-6 py-3 font-mono text-[11px] uppercase tracking-label text-goya-paper no-underline transition-colors duration-300 hover:border-goya-amber hover:text-goya-amber"
-                  style={{ ['--cut' as string]: '9px' }}
-                >
-                  Mi panel
-                </Link>
-              </Reveal>
-              )}
-            </div>
-
-            <Reveal as="div" delay={220} className="w-full shrink-0 lg:w-[420px]">
-              <img
-                src="/images/semanadie/sponsorship/facultad-ingenieria-aereo.jpg"
-                alt="Facultad de Ingeniería, UNAM"
-                loading="lazy"
-                className="goya-cut h-56 w-full object-cover opacity-70 grayscale transition-all duration-500 hover:opacity-100 hover:grayscale-0 lg:h-64"
-                style={{ ['--cut' as string]: '16px' }}
-              />
-            </Reveal>
-          </div>
+                {f.nombre} <span className={activo ? '!text-goya-void' : '!text-goya-amber'}>{f.n}</span>
+              </button>
+            )
+          })}
         </div>
-      </section>
 
-      {/* ---- Otras convocatorias ---- */}
-      {otrosHackathones.length > 0 && (
-        <Seccion
-          rotulo="Convocatorias"
-          titulo="Otros hackathones"
-          intro="Competencias abiertas en las que participa la comunidad. Si entras, cuéntanos y te apoyamos."
-        >
-          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {otrosHackathones.map((h, i) => (
-              <Reveal
-                key={h.id}
-                as="article"
-                delay={160 + i * 100}
-                className="goya-panel goya-panel-hover h-full"
-              >
-                <div className="flex h-full flex-col p-6">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="font-mono text-[10px] uppercase tracking-label text-goya-amber">
-                      {h.date}
-                    </span>
-                    <span
-                      className={`font-mono text-[9px] uppercase tracking-label ${
-                        h.status === 'upcoming' ? 'text-emerald-300' : 'text-slate-600'
-                      }`}
-                    >
-                      {h.status === 'upcoming' ? 'Abierto' : h.status === 'live' ? 'En curso' : 'Cerrado'}
-                    </span>
-                  </div>
+        {grupos.map((g) => (
+          <section key={g.clave} className="grid gap-6 border-t border-goya-amber/25 py-10 lg:grid-cols-[13rem_1fr] lg:gap-10 lg:py-14">
+            <h3 className="m-0 flex items-baseline gap-3 self-start font-display uppercase lg:sticky lg:top-28 lg:block">
+              <span className="block text-3xl font-bold leading-none tracking-[-0.02em] !text-goya-paper">{g.mes}</span>
+              <span className="block text-xl !text-goya-amber lg:mt-2">{g.anio}</span>
+            </h3>
+            <ul className="m-0 grid list-none grid-cols-1 gap-x-6 gap-y-10 p-0 min-[430px]:grid-cols-2 xl:grid-cols-4 md:grid-cols-3">
+              {g.eventos.map((e, k) => <Tarjeta key={e.url} e={e} k={k} />)}
+            </ul>
+          </section>
+        ))}
+      </Seccion>
 
-                  <h3 className="mt-4 font-display text-lg uppercase leading-tight tracking-wide text-goya-paper">
-                    {h.name}
-                  </h3>
-                  <p className="mt-3 flex-1 text-sm leading-relaxed text-slate-400">
-                    {h.description}
-                  </p>
-
-                  <div className="mt-5 flex flex-col gap-2 border-t border-goya-amber/15 pt-4 font-mono text-[10px] uppercase tracking-label text-slate-500">
-                    <span className="inline-flex items-center gap-2">
-                      <FontAwesomeIcon icon={faLocationDot} style={{ fontSize: '0.6rem' }} />
-                      {h.location}
-                    </span>
-                    {h.prizes && <span className="text-goya-amber/80">{h.prizes}</span>}
-                  </div>
-
-                  <a
-                    href={h.url}
-                    target={h.url.startsWith('http') ? '_blank' : undefined}
-                    rel={h.url.startsWith('http') ? 'noreferrer' : undefined}
-                    className="group mt-4 inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-label text-goya-amber no-underline transition-colors duration-300 hover:text-goya-paper"
-                  >
-                    Ver convocatoria
-                    <FontAwesomeIcon
-                      icon={faArrowRight}
-                      className="text-[0.6rem] transition-transform duration-300 group-hover:translate-x-1"
-                    />
-                  </a>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </Seccion>
-      )}
-
-      {/* ---- Eventos ya realizados ---- */}
-      {pasados.length > 0 && (
-        <Seccion
-          rotulo="Histórico"
-          titulo="Lo que ya hicimos"
-          intro="Charlas, talleres y bootcamps de la comunidad. La mayoría en la Facultad de Ingeniería."
-        >
-          <ol className="m-0 list-none border-t border-goya-amber/15 p-0">
-            {pasados.map((e, i) => (
-              <Reveal
-                key={e.id}
-                as="div"
-                delay={110 + (i % 8) * 60}
-                className="flex flex-col gap-2 border-b border-goya-amber/15 py-5 md:flex-row md:items-baseline md:gap-8"
-              >
-                <span className="shrink-0 font-mono text-[10px] uppercase tracking-label text-goya-amber md:w-40">
-                  {e.date}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <h3 className="font-display text-base uppercase tracking-wide text-goya-paper">
-                    {e.title}
-                  </h3>
-                  {e.description && (
-                    <p className="mt-1.5 text-sm leading-relaxed text-slate-400">{e.description}</p>
-                  )}
-                </div>
-                <span className="shrink-0 font-mono text-[10px] uppercase tracking-label text-slate-500 md:max-w-[16rem] md:text-right">
-                  {e.location}
-                </span>
-              </Reveal>
-            ))}
-          </ol>
-        </Seccion>
-      )}
-
-      {/* ---- Lo que viene ---- */}
-      <section className="mx-auto w-full max-w-[1500px] px-5 py-10 sm:px-8 md:px-12">
-        <Reveal as="div" className="goya-panel" style={{ ['--cut' as string]: '22px' }}>
-          <div className="flex flex-col gap-6 p-8 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex gap-5">
-              <FontAwesomeIcon
-                icon={faCalendarAlt}
-                style={{ color: '#E9AF3C', fontSize: '1.4rem', marginTop: 4 }}
-              />
-              <div>
-                <h2 className="font-display text-xl uppercase tracking-wide text-goya-paper">
-                  Más eventos próximamente
-                </h2>
-                <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-400">
-                  Estamos preparando meetups, talleres y sesiones. Síguenos y activa las
-                  notificaciones para enterarte primero.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex shrink-0 flex-wrap gap-3">
-              {REDES.map((r) => (
-                <a
-                  key={r.url}
-                  href={r.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="goya-cut inline-flex items-center gap-2 border border-goya-amber/40 px-5 py-3 font-mono text-[11px] uppercase tracking-label text-goya-paper no-underline transition-colors duration-300 hover:border-goya-amber hover:text-goya-amber"
-                  style={{ ['--cut' as string]: '9px' }}
-                >
-                  <FontAwesomeIcon icon={r.icon} />
-                  {r.label}
-                  <FontAwesomeIcon icon={faExternalLinkAlt} style={{ fontSize: '0.6rem' }} />
+      {otros.length > 0 && (
+        <Seccion centrado rotulo="De otras organizaciones" titulo="Hackathones que compartimos" intro="Convocatorias de 2026 que difundimos en la comunidad. Ya cerraron." className="!pt-0">
+          <ul className="m-0 list-none p-0">
+            {otros.map((h) => (
+              <li key={h.id} className="border-t border-goya-amber/25">
+                <a href={h.url} target="_blank" rel="noopener noreferrer" className="group grid gap-1 py-5 no-underline md:grid-cols-[1.4fr_1fr_auto] md:items-baseline md:gap-8">
+                  <span className="font-display text-lg uppercase leading-tight !text-goya-paper group-hover:!text-goya-amber">{h.name}</span>
+                  <span className="text-[15px] !text-slate-300">{h.date}</span>
+                  <span className="text-[15px] !text-slate-300">{h.location}</span>
                 </a>
-              ))}
-            </div>
-          </div>
-        </Reveal>
-      </section>
+              </li>
+            ))}
+          </ul>
+        </Seccion>
+      )}
 
-      {/* ---- Comunidad ---- */}
       <Seccion
         id="comunidad"
+        centrado
         rotulo="Comunidad"
         titulo="Comunidad CriptoUNAM"
         intro="Red de estudiantes, desarrolladores y entusiastas del blockchain en la UNAM."
+        className="!pt-0"
       >
         <ComunidadPageContent />
       </Seccion>
-    </div>
+    </>
   )
 }
 

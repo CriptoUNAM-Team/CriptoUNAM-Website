@@ -45,13 +45,13 @@ const Hero: React.FC = () => {
   return (
     <section
       ref={root}
-      className="relative mx-auto flex min-h-[100svh] w-full max-w-[1500px] flex-col justify-between gap-10 px-5 pb-10 pt-24 sm:px-8 md:px-12 md:pt-28"
+      className="relative mx-auto flex min-h-[calc(100svh-118px)] w-full max-w-[1500px] flex-col justify-between gap-10 px-5 pb-10 pt-10 sm:px-8 md:px-12 md:pt-14"
     >
       <div className="pointer-events-none absolute inset-x-0 top-20 -z-0 h-px goya-scanline opacity-40" aria-hidden="true" />
 
       {HACKATHON_INFO.finalizado && (
         <Link
-          to="/hackathon#ganadores"
+          to="/hackathon/2026#ganadores"
           className="goya-cut group flex w-fit max-w-full items-center gap-3 border border-goya-amber/50 bg-goya-amber/10 px-4 py-3 no-underline transition-colors duration-300 hover:bg-goya-amber/15"
           style={{ ['--cut' as string]: '8px' }}
         >
@@ -168,7 +168,7 @@ const Hero: React.FC = () => {
 
         <div data-goya-hero className="flex flex-col gap-3 sm:flex-row lg:pb-1">
           <Link
-            to={HACKATHON_INFO.finalizado ? '/hackathon#ganadores' : '/hackathon/dashboard'}
+            to={HACKATHON_INFO.finalizado ? '/hackathon/2026#ganadores' : '/hackathon/dashboard'}
             className="goya-cut goya-cta-glow group inline-flex items-center justify-center gap-2 bg-goya-amber px-7 py-3.5 font-mono text-xs font-bold uppercase tracking-label text-[#010004] no-underline transition-colors duration-300 hover:bg-goya-paper"
             style={{ ['--cut' as string]: '10px' }}
           >

@@ -1,7 +1,6 @@
 import { useState, useMemo, useEffect } from 'react'
-import { useAccount } from 'wagmi'
 import { obtenerInscripcionesUsuario, type InscripcionResumen } from '../services/progresoCurso.service'
-import { resolveLearnerId } from '../utils/learnerIdentity'
+import { useWallet } from '../context/WalletContext'
 import { Link } from 'react-router-dom'
 import { cursosData, getLeccionesFlat, type Curso } from '../constants/cursosData'
 import Reveal from '../components/Reveal'
@@ -101,14 +100,12 @@ const Cursos = () => {
   const [busqueda, setBusqueda] = useState('')
   const [categoriaSeleccionada, setCategoriaSeleccionada] = useState<string>('todas')
 
-  const { address } = useAccount()
+  const { walletAddress } = useWallet()
   const [inscripciones, setInscripciones] = useState<Record<string, InscripcionResumen>>({})
 
   useEffect(() => {
-    // Identidad: wallet conectada o, sin wallet, el id de email guardado localmente.
-    const learnerId = resolveLearnerId(address)
-    if (learnerId) {
-      obtenerInscripcionesUsuario(learnerId).then(res => {
+    if (walletAddress) {
+      obtenerInscripcionesUsuario(walletAddress).then(res => {
         const map: Record<string, InscripcionResumen> = {}
         res.forEach(r => { map[r.curso_id] = r })
         setInscripciones(map)
@@ -116,7 +113,7 @@ const Cursos = () => {
     } else {
       setInscripciones({})
     }
-  }, [address])
+  }, [walletAddress])
 
 
   const cursosFiltrados = useMemo(() => {

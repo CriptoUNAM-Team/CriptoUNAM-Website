@@ -101,7 +101,7 @@ function avisoSeguridad(): string {
 const SEGURIDAD_TXT = 'Nunca te pediremos tu contraseña, códigos 2FA, frase semilla ni dinero. Si alguien lo hace en nombre de CriptoUNAM, es una estafa.'
 
 /** Encabezados con los monitos (marketing/redes/correo-encabezados.mjs). */
-function cabecera(nombre: 'bienvenida' | 'semanal', alt: string) {
+function cabecera(nombre: 'bienvenida' | 'semanal' | 'curso' | 'constancia' | 'hub' | 'goya', alt: string) {
   return { src: `${appUrl()}/images/correo/${nombre}.png`, alt }
 }
 
@@ -184,12 +184,12 @@ export function bienvenidaCuenta(opts: { suscribirUrl?: string }): Plantilla {
   const cuerpo = `
     ${etiqueta('CUENTA CREADA')}
     <h2 style="color:${PAPER};margin:0 0 16px;font-size:26px">Bienvenido a CriptoUNAM</h2>
-    <p>Ya tienes cuenta en la comunidad blockchain de la UNAM. Con ella guardas tu progreso y tus certificados en un solo lugar.</p>
+    <p>Ya tienes cuenta en la comunidad blockchain de la UNAM. Con ella guardas tu avance, tus constancias y tus proyectos en un solo perfil.</p>
     <p style="color:${PAPER};font-weight:bold;margin:22px 0 4px">Por dónde empezar</p>
     ${pasos([
-      `${enlace('/cursos', 'Cursos')}: aprende desde cero, a tu ritmo.`,
-      `${enlace('/eventos', 'Eventos')}: talleres, charlas y hackathones en CU y en línea.`,
-      `${enlace('/perfil', 'Tu perfil')}: revisa tu avance y tus certificados.`,
+      `${enlace('/perfil#hub', 'Únete al Hub')}: di de qué escuela eres y encuentra con quién construir.`,
+      `${enlace('/cursos', 'Toma un curso')}: desde cero, a tu ritmo y con constancia al terminar.`,
+      `${enlace('/eventos', 'Ven a un evento')}: talleres, charlas y hackathones en CU y en otras universidades.`,
     ])}
     ${
       opts.suscribirUrl
@@ -207,20 +207,146 @@ export function bienvenidaCuenta(opts: { suscribirUrl?: string }): Plantilla {
     html: layout({
       titulo: subject,
       cuerpo,
-      previa: 'Cursos, eventos y tu perfil en un solo lugar',
+      previa: 'El Hub, los cursos y los eventos, en un solo perfil',
       encabezado: cabecera('bienvenida', 'Bienvenido a CriptoUNAM'),
     }),
     text: [
       'Tu cuenta de CriptoUNAM está lista.',
       '',
       'Por dónde empezar:',
-      `1. Cursos: ${base}/cursos`,
-      `2. Eventos: ${base}/eventos`,
-      `3. Tu perfil: ${base}/perfil`,
+      `1. Únete al Hub: ${base}/perfil#hub`,
+      `2. Toma un curso: ${base}/cursos`,
+      `3. Ven a un evento: ${base}/eventos`,
       ...(opts.suscribirUrl ? ['', `Newsletter semanal (opcional): ${opts.suscribirUrl}`] : []),
       '',
       SEGURIDAD_TXT,
       'Si no creaste esta cuenta, ignora este correo.',
+    ].join('\n'),
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Avisos de la cuenta: Hub, hackathon, cursos y constancia            */
+/* ------------------------------------------------------------------ */
+
+const titular = (t: string) => `<h2 style="color:${PAPER};margin:0 0 16px;font-size:26px;line-height:1.25">${esc(t)}</h2>`
+const accion = (href: string, texto: string) => `<p style="text-align:center;margin:30px 0">${boton(href, texto)}</p>`
+const porQue = (t: string) => `<p style="font-size:12px;color:#6f819b;margin:22px 0 0">${esc(t)}</p>`
+const primerNombre = (n: string) => n.trim().split(/\s+/)[0] ?? ''
+
+/** Al llenar la ficha del Hub por primera vez. */
+export function bienvenidaHub(o: { nombre: string; universidad: string; escuelas: string[] }): Plantilla {
+  const base = appUrl()
+  const subject = 'Ya eres parte del Hub de CriptoUNAM'
+  const que = [
+    ['Propón una idea', 'un taller, un proyecto o un evento que haga falta en tu escuela.', '/hub#ideas'],
+    ['Vota las de los demás', 'los votos ayudan a decidir qué hacemos primero.', '/hub#ideas'],
+    ['Empieza un curso', 'cada lección suma puntos rumbo a Builder.', '/cursos'],
+  ]
+  const cuerpo = `
+    ${etiqueta('HUB UNIVERSITARIO DE TECNOLOGÍA')}
+    ${titular(`${primerNombre(o.nombre)}, ya estás dentro`)}
+    <p>Te sumaste al capítulo de <b style="color:${PAPER}">${esc(o.universidad)}</b>. Tus escuelas: ${o.escuelas.map((e) => `<b style="color:${GOLD}">${esc(e)}</b>`).join(', ')}.</p>
+    <p style="color:${PAPER};font-weight:bold;margin:22px 0 4px">Qué puedes hacer desde hoy</p>
+    ${pasos(que.map(([t, d, r]) => `<a href="${esc(base + r)}" style="color:${GOLD};font-weight:bold">${esc(t)}</a>: ${esc(d)}`))}
+    ${accion(`${base}/perfil#hub`, 'Ver mi lugar en el Hub')}
+    ${porQue('Recibes este correo porque te uniste al Hub con tu cuenta de criptounam.xyz. Desde tu perfil puedes cambiar tu ficha o salir cuando quieras.')}`
+  return {
+    subject,
+    html: layout({ titulo: subject, cuerpo, previa: 'Propón, vota y construye con gente de tu universidad', encabezado: cabecera('hub', 'Hub de CriptoUNAM') }),
+    text: [
+      `${primerNombre(o.nombre)}, ya estás dentro del Hub de CriptoUNAM.`,
+      `Capítulo: ${o.universidad}. Escuelas: ${o.escuelas.join(', ')}.`,
+      '',
+      ...que.map(([t, d, r], i) => `${i + 1}. ${t}: ${d} ${base}${r}`),
+      '',
+      `Tu lugar en el Hub: ${base}/perfil#hub`,
+    ].join('\n'),
+  }
+}
+
+/** Al inscribirse al hackathon activo. */
+export function registroHackathon(o: { nombre: string; hackathon: string }): Plantilla {
+  const base = appUrl()
+  const subject = `Tu registro a ${o.hackathon} quedó listo`
+  const que = [
+    ['Arma equipo', 'crea el tuyo o únete a uno con su código.', '/hackathon/equipos'],
+    ['Sube tu proyecto', 'puedes guardarlo como borrador y seguir después.', '/hackathon/dashboard'],
+    ['Resuelve tus dudas', 'pregunta lo que necesites al equipo organizador.', '/hackathon/dudas'],
+  ]
+  const cuerpo = `
+    ${etiqueta('REGISTRO CONFIRMADO')}
+    ${titular(`${primerNombre(o.nombre)}, ya tienes lugar`)}
+    <p>Quedaste registrado en <b style="color:${PAPER}">${esc(o.hackathon)}</b>. Lo que sigue:</p>
+    ${pasos(que.map(([t, d, r]) => `<a href="${esc(base + r)}" style="color:${GOLD};font-weight:bold">${esc(t)}</a>: ${esc(d)}`))}
+    ${accion(`${base}/hackathon/dashboard`, 'Ir a mi panel')}
+    ${avisoSeguridad()}
+    ${porQue('Recibes este correo porque te registraste con tu cuenta de criptounam.xyz.')}`
+  return {
+    subject,
+    html: layout({ titulo: subject, cuerpo, previa: 'Arma equipo y empieza tu proyecto', encabezado: cabecera('goya', 'Goya Hack') }),
+    text: [
+      `${primerNombre(o.nombre)}, tu registro a ${o.hackathon} quedó listo.`,
+      '',
+      ...que.map(([t, d, r], i) => `${i + 1}. ${t}: ${d} ${base}${r}`),
+      '',
+      SEGURIDAD_TXT,
+    ].join('\n'),
+  }
+}
+
+/** Al inscribirse a un curso. */
+export function inscripcionCurso(o: { nombre: string; cursoId: string; curso: string; lecciones: number; primera: string }): Plantilla {
+  const url = `${appUrl()}/registro-curso/${o.cursoId}`
+  const subject = `Ya estás en el curso: ${o.curso}`
+  const que = [
+    'Ve a tu ritmo: tu avance se guarda en tu cuenta.',
+    'Cada lección suma 10 puntos y el curso completo, 50 más.',
+    'Al terminar te llega tu constancia a este correo.',
+  ]
+  const cuerpo = `
+    ${etiqueta('INSCRIPCIÓN CONFIRMADA')}
+    ${titular(o.curso)}
+    <p>${o.nombre ? `${esc(primerNombre(o.nombre))}, ya` : 'Ya'} tienes tu lugar. Son <b style="color:${PAPER}">${o.lecciones} lecciones</b> y la primera es <b style="color:${PAPER}">${esc(o.primera)}</b>.</p>
+    ${pasos(que.map(esc))}
+    ${accion(url, 'Empezar el curso')}
+    ${porQue('Recibes este correo porque te inscribiste con tu cuenta de criptounam.xyz.')}`
+  return {
+    subject,
+    html: layout({ titulo: subject, cuerpo, previa: `${o.lecciones} lecciones a tu ritmo, con constancia al terminar`, encabezado: cabecera('curso', 'Cursos de CriptoUNAM') }),
+    text: [`Ya estás en el curso ${o.curso}. Son ${o.lecciones} lecciones y la primera es: ${o.primera}.`, '', ...que.map((q) => `- ${q}`), '', `Empezar: ${url}`].join('\n'),
+  }
+}
+
+/** Al completar un curso: la constancia va adjunta en PDF. */
+export function cursoCompletado(o: { nombre: string; curso: string; lecciones: number; folio: string; fecha: string; url: string }): Plantilla {
+  const base = appUrl()
+  const subject = `Tu constancia de ${o.curso}`
+  const cuerpo = `
+    ${etiqueta('CURSO COMPLETADO')}
+    ${titular(`${primerNombre(o.nombre)}, lo lograste`)}
+    <p>Completaste las ${o.lecciones} lecciones. Tu constancia va adjunta en PDF y también queda guardada en tu perfil.</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:24px 0;background:${FONDO};border:1px solid ${GOLD};border-radius:6px"><tr><td style="padding:24px 26px">
+      <span style="display:inline-block;background:${GOLD};color:${NAVY};font-weight:bold;font-size:12px;letter-spacing:1px;padding:5px 12px">CONSTANCIA</span>
+      <p style="margin:16px 0 4px;font-size:22px;line-height:1.25;font-weight:bold;color:${PAPER}">${esc(o.nombre)}</p>
+      <p style="margin:0 0 16px;font-size:16px;color:${GOLD};font-weight:bold">${esc(o.curso)}</p>
+      <p style="margin:0;font-size:13px">${esc(o.fecha)} · Folio ${esc(o.folio)}</p>
+    </td></tr></table>
+    ${accion(o.url, 'Ver mi constancia')}
+    <p>El QR y ese enlace sirven para comprobar que es auténtica. Quien lo tenga puede ver tu nombre y el curso, así que compártelo solo con quien quieras.</p>
+    <p>¿Qué sigue? <a href="${esc(base)}/cursos" style="color:${GOLD};font-weight:bold">Elige tu próximo curso</a> o <a href="${esc(base)}/hub#ideas" style="color:${GOLD};font-weight:bold">propón un proyecto en el Hub</a>.</p>
+    ${porQue('CriptoUNAM es una comunidad estudiantil independiente. Esta constancia no es un documento oficial de la UNAM.')}`
+  return {
+    subject,
+    html: layout({ titulo: subject, cuerpo, previa: 'Va adjunta en PDF y también está en tu perfil', encabezado: cabecera('constancia', 'Curso completado') }),
+    text: [
+      `${primerNombre(o.nombre)}, completaste ${o.curso}.`,
+      `Tu constancia va adjunta en PDF. Folio ${o.folio}, ${o.fecha}.`,
+      '',
+      `Verla o compartirla: ${o.url}`,
+      'Quien tenga ese enlace puede ver tu nombre y el curso.',
+      '',
+      'CriptoUNAM es una comunidad estudiantil independiente. Esta constancia no es un documento oficial de la UNAM.',
     ].join('\n'),
   }
 }

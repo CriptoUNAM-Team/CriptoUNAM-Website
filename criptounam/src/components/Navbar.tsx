@@ -48,7 +48,7 @@ const AVISOS_HACKATHON: Notificacion[] = [
     mensaje: 'El hackathon cerró y ya están los podios de cada track. Conoce los proyectos premiados.',
     fecha: '2026-10-16T12:00:00-06:00',
     leida: false,
-    href: '/hackathon#ganadores',
+    href: '/hackathon/2026#ganadores',
     enlace: 'Ver ganadores',
   },
 ]
@@ -284,6 +284,7 @@ const Navbar = () => {
     if (path === '/perfil') {
       return location.pathname === '/perfil' || location.pathname.startsWith('/perfil/')
     }
+    if (path === '/hackathon') return location.pathname.startsWith(path)
     return location.pathname === path
   }
 
