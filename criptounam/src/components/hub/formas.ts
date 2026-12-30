@@ -23,4 +23,6 @@ export const ANIO_2027: Forma = ['AAAA.####.AAAA.####', '...A.#..#....A....#', '
 /** Eventos y tablero de ideas. */
 export const CALENDARIO: Forma = ['..#.....#..', 'AAAAAAAAAAA', 'AAAAAAAAAAA', '#.........#', '#.BB.BB.BB#', '#.BB.BB.BB#', '#.........#', '#.BB.AA.BB#', '#.BB.AA.BB#', '#.........#', '###########']
 export const FOCO: Forma = ['...AAAAA...', '..AAAAAAA..', '.AAA###AAA.', '.AA#AAA#AA.', '.AA#AAA#AA.', '.AAA#A#AAA.', '..AA#A#AA..', '...A#A#A...', '...#####...', '...BBBBB...', '...#####...', '....BBB....']
+/** Credencial con foto, datos y barra de avance: el perfil. */
+export const CREDENCIAL: Forma = ['......AAA......', '......A.A......', '###############', '#.............#', '#..AA....BBBB.#', '#..AA.........#', '#.AAAA...BBB..#', '#.AAAA........#', '#.............#', '#.AAAAAAAA###.#', '#.............#', '###############']
 export const URNA: Forma = ['....AAAA....', '....A##A....', '....A##A....', '....AAAA....', '.#####A####.', '############', '#..........#', '#....BB....#', '#...BBBB...#', '#..BB..BB..#', '#..........#', '############']
