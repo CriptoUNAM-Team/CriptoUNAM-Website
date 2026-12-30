@@ -26,3 +26,10 @@ export const FOCO: Forma = ['...AAAAA...', '..AAAAAAA..', '.AAA###AAA.', '.AA#AA
 /** Credencial con foto, datos y barra de avance: el perfil. */
 export const CREDENCIAL: Forma = ['......AAA......', '......A.A......', '###############', '#.............#', '#..AA....BBBB.#', '#..AA.........#', '#.AAAA...BBB..#', '#.AAAA........#', '#.............#', '#.AAAAAAAA###.#', '#.............#', '###############']
 export const URNA: Forma = ['....AAAA....', '....A##A....', '....A##A....', '....AAAA....', '.#####A####.', '############', '#..........#', '#....BB....#', '#...BBBB...#', '#..BB..BB..#', '#..........#', '############']
+
+/* Figuras del newsletter: una por tema. */
+export const PERIODICO: Forma = ['##############.', '#AAA.AA.AA.AA#.', '#AAA.AA.AA.AA#.', '#............##', '#BBBBB.#####.##', '#BBBBB.......##', '#BBBBB.#####.##', '#BBBBB.......##', '#............##', '#.##########.##', '#............##', '##############.']
+export const PLANETA: Forma = ['....BBBBB....', '..BBAABBBBB..', '.BAAAAABBBAB.', '.BAAAABBBAAB.', 'BBBAABBBAAAAB', 'BBBBABBBBAAAB', 'BBBBAAABBBAAB', 'BBBBAAAABBBBB', '.BBBAAABBBAB.', '.BBBAABBBBBB.', '..BBABBBBBB..', '....BBBBB....']
+export const ESCUDO: Forma = ['.....###.....', '#############', '#BBBBBBBBBBB#', '#BBBBBBBBBAB#', '#BBBBBBBBAAB#', '#BABBBBBAABB#', '#BAABBBAABBB#', '#BBAABAABBBB#', '.#BBAAABBBB#.', '.#BBBABBBBB#.', '..#BBBBBBB#..', '...##BBB##...', '.....###.....']
+export const BITCOIN: Forma = ['....AAAAA....', '..AAA#A#AAA..', '.AA######AAA.', '.AAA##AA##AA.', 'AAAA##AA##AAA', 'AAAA#####AAAA', 'AAAA##AA##AAA', 'AAAA##AA##AAA', '.AA######AAA.', '.AAAA#A#AAAA.', '..AAAAAAAAA..', '....AAAAA....']
+export const LIBRO: Forma = ['.######.######.', '#......#......#', '#.BBBB.#.AAAA.#', '#......#......#', '#.BBBB.#.AAAA.#', '#......#......#', '#.BBB..#.AAA..#', '#......#......#', '#.######.####.#', '##.....#.....##', '.......#.......']

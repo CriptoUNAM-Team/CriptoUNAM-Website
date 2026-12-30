@@ -30,6 +30,9 @@ export interface NewsletterEntryItem {
   tags?: string[]
 }
 
+/** Versión de 800 px para tarjetas; solo las fotos de GOYA HACK la tienen. */
+export const portadaChica = (src: string) => src.replace(/^(\/images\/goya-hack\/[\w-]+?)(-m)?\.webp$/, '$1-m.webp')
+
 export const newsletterData: NewsletterEntryItem[] = [
   {
     id: 'recuento-2026-12-28',
@@ -121,7 +124,9 @@ Contenido educativo, no es asesoría financiera: invertir en criptoactivos impli
     titulo: 'Introducción a Blockchain en la UNAM: El Comienzo de una Nueva Era',
     autor: 'CriptoUNAM',
     fecha: '2024-09-15',
-    imagen: '/images/newsletter/intro-blockchain-2024.svg',
+    imagen: '/images/goya-hack/stand-1.webp',
+    imagenAlt: 'El pasillo de la Facultad de Ingeniería, lleno frente al stand',
+    imagenPie: 'El pasillo de la Facultad de Ingeniería, lleno frente al stand. Foto de GOYA HACK 2026.',
     tags: ['Blockchain', 'Educación', 'UNAM'],
     contenido: `# El Despertar de la Blockchain en la Universidad Nacional
 
@@ -156,7 +161,9 @@ Te invitamos a sumarte a nuestros próximos eventos. No importa si estudias Inge
     titulo: 'Fundamentos de Blockchain: Entendiendo la Tecnología Detrás del Hype',
     autor: 'CriptoUNAM',
     fecha: '2024-10-01',
-    imagen: '/images/newsletter/fundamentos-blockchain-2024.png',
+    imagen: '/images/goya-hack/talleres-3.webp',
+    imagenAlt: 'Taller en el salón',
+    imagenPie: 'Taller en el salón. Foto de GOYA HACK 2026.',
     tags: ['Blockchain', 'Educación', 'Tecnología'],
     contenido: `# Descifrando la Cadena de Bloques
 
@@ -195,7 +202,9 @@ No te quedes fuera de esta transformación. Aprender los fundamentos hoy te dar�
     titulo: 'Workshop DeFi: Revolucionando las Finanzas desde la UNAM',
     autor: 'CriptoUNAM',
     fecha: '2024-03-22',
-    imagen: '/images/newsletter/defi-fundamentals-workshop.svg',
+    imagen: '/images/goya-hack/auditorio-3.webp',
+    imagenAlt: 'Conferencia en el escenario',
+    imagenPie: 'Conferencia en el escenario. Foto de GOYA HACK 2026.',
     tags: ['DeFi', 'Ethereum', 'Educación'],
     contenido: `# Finanzas Sin Bancos: Resumen del Workshop DeFi
 
@@ -234,7 +243,9 @@ Si te perdiste este evento, no te preocupes. Estamos preparando una segunda edic
     titulo: 'Tu Primer Smart Contract: Programando la Confianza con Solidity',
     autor: 'DevTeam CriptoUNAM',
     fecha: '2024-10-15',
-    imagen: '/images/newsletter/intro-smart-contracts-solidity.png',
+    imagen: '/images/goya-hack/talleres-1.webp',
+    imagenAlt: 'Taller de contratos inteligentes',
+    imagenPie: 'Taller de contratos inteligentes. Foto de GOYA HACK 2026.',
     tags: ['Blockchain', 'Programación', 'Solidity', 'Ethereum'],
     contenido: `# El Código es la Ley: Introducción a Solidity
 
@@ -298,7 +309,9 @@ La curva de aprendizaje puede ser empinada, pero los recursos son abundantes. En
     titulo: 'Bitcoin Day en FES Acatlán: Innovación y Comunidad',
     autor: 'CriptoUNAM',
     fecha: '2024-05-07',
-    imagen: '/images/newsletter/bitcoin-day-2024.jpg',
+    imagen: '/images/goya-hack/auditorio-1.webp',
+    imagenAlt: 'El auditorio Javier Barros Sierra',
+    imagenPie: 'El auditorio Javier Barros Sierra. Foto de GOYA HACK 2026.',
     tags: ['Bitcoin', 'Eventos', 'Web3'],
     contenido: `# Celebrando al Rey: Relatoría del Bitcoin Day
 
@@ -336,7 +349,9 @@ Agradecemos a **Bitcoin Monks** y a todos los patrocinadores por hacer posible e
     titulo: 'Frontend para dApps: La Guía Definitiva para Conectar Web3 con React',
     autor: 'DevTeam CriptoUNAM',
     fecha: '2024-11-01',
-    imagen: '/images/newsletter/frontend-dapps-web3.png',
+    imagen: '/images/goya-hack/construir-2.webp',
+    imagenAlt: 'Un equipo programando su proyecto',
+    imagenPie: 'Un equipo programando su proyecto. Foto de GOYA HACK 2026.',
     tags: ['Web3', 'Frontend', 'React', 'Programación'],
     contenido: `# El Puente hacia la Blockchain: Desarrollo Frontend Web3
 
@@ -415,7 +430,9 @@ Esta actualización, prevista para finales de 2025 o inicios de 2026, marcará e
 *   [EIP-6800: Ethereum Improvement Proposal for Verkle Trees](https://eips.ethereum.org/EIPS/eip-6800)`,
     autor: 'Equipo Técnico CriptoUNAM',
     fecha: '15 de Septiembre, 2025',
-    imagen: '/images/newsletter/ethereum-verge-upgrade.png',
+    imagen: '/images/goya-hack/talleres-5.webp',
+    imagenAlt: 'Taller para desplegar tu propia red en Avalanche',
+    imagenPie: 'Taller para desplegar tu propia red en Avalanche. Foto de GOYA HACK 2026.',
     tags: ['Ethereum', 'Tecnología', 'Blockchain']
   },
   {
@@ -455,7 +472,9 @@ Una solución de identidad soberana (DID) para emitir títulos universitarios qu
 *   [Galería de Fotos Oficial](https://instagram.com/criptounam)`,
     autor: 'Comunidad CriptoUNAM',
     fecha: '20 de Octubre, 2025',
-    imagen: '/images/newsletter/recap-hackathon-2025.png',
+    imagen: '/images/goya-hack/construir-1.webp',
+    imagenAlt: 'Equipos trabajando en el Centro de Ingeniería Avanzada',
+    imagenPie: 'Equipos trabajando en el Centro de Ingeniería Avanzada. Foto de GOYA HACK 2026.',
     tags: ['Comunidad', 'Hackathon', 'Eventos']
   },
   {
@@ -491,7 +510,9 @@ Como comunidad universitaria, nuestra postura es clara: abogamos por una regulac
 *   [Reglamento MiCA (Unión Europea)](https://www.esma.europa.eu/esmas-activities/digital-finance-and-innovation/markets-crypto-assets-regulation-mica) (Referencia global)`,
     autor: 'Área Legal',
     fecha: '10 de Noviembre, 2025',
-    imagen: '/images/newsletter/defi-regulation-2025.png',
+    imagen: '/images/goya-hack/auditorio-5.webp',
+    imagenAlt: 'Conferencia vista desde las butacas',
+    imagenPie: 'Conferencia vista desde las butacas. Foto de GOYA HACK 2026.',
     tags: ['DeFi', 'Regulación', 'Legal']
   },
   {
@@ -525,7 +546,9 @@ El 2025 probó que la infraestructura está lista. El 2026 será sobre las aplic
 *   [TRM Labs: Crypto Illicit Finance Report 2025](https://www.trmlabs.com/)`,
     autor: 'Editorial CriptoUNAM',
     fecha: '28 de Diciembre, 2025',
-    imagen: '/images/newsletter/year-review-2025.png',
+    imagen: '/images/goya-hack/premiacion-1.webp',
+    imagenAlt: 'Equipos premiados, mentores y organización',
+    imagenPie: 'Equipos premiados, mentores y organización. Foto de GOYA HACK 2026.',
     tags: ['Análisis', 'Adopción', 'Resumen']
   },
   {
@@ -559,7 +582,9 @@ Prepárate, estudia y construye. Las herramientas nunca han sido tan poderosas c
 *   [Vitalik Buterin: The Convergence of AI and Crypto](https://vitalik.eth.limo/general/2024/01/30/cryptoai.html)`,
     autor: 'Vitalik Fan',
     fecha: '5 de Enero, 2026',
-    imagen: '/images/newsletter/trends-watch-2026.png',
+    imagen: '/images/goya-hack/auditorio-2.webp',
+    imagenAlt: 'La presentación en el escenario',
+    imagenPie: 'La presentación en el escenario. Foto de GOYA HACK 2026.',
     tags: ['Tendencias', 'Futuro', 'AI']
   },
   {
@@ -567,7 +592,9 @@ Prepárate, estudia y construye. Las herramientas nunca han sido tan poderosas c
     titulo: 'IA en 2026: OpenClau, ClauCode y las Herramientas que Todo Dev Debe Conocer',
     autor: 'CriptoUNAM',
     fecha: '2026-01-15',
-    imagen: '/images/newsletter/trends-watch-2026.png',
+    imagen: '/images/goya-hack/construir-5.webp',
+    imagenAlt: 'Resolviendo un problema entre dos',
+    imagenPie: 'Resolviendo un problema entre dos. Foto de GOYA HACK 2026.',
     tags: ['AI', 'OpenClau', 'ClauCode', 'Herramientas', '2026'],
     contenido: `# IA Generativa y Desarrollo en 2026: OpenClau, ClauCode y Más
 
@@ -600,7 +627,9 @@ Mantente al día en nuestro canal de Discord y newsletter para talleres práctic
     titulo: 'Guía Definitiva para Empezar con Solidity en 2026',
     autor: 'DevTeam CriptoUNAM',
     fecha: '2026-01-20',
-    imagen: '/images/newsletter/intro-smart-contracts-solidity.png',
+    imagen: '/images/goya-hack/talleres-2.webp',
+    imagenAlt: 'Así se declara un contrato',
+    imagenPie: 'Así se declara un contrato. Foto de GOYA HACK 2026.',
     tags: ['Solidity', 'Ethereum', 'Guía', 'Smart Contracts'],
     contenido: `# Tu Ruta de Aprendizaje en Solidity para 2026
 
@@ -636,7 +665,9 @@ En CriptoUNAM tenemos cursos con guías paso a paso y cuestionarios para afianza
     titulo: 'Guía de Stellar y Novedades de Febrero 2026',
     autor: 'CriptoUNAM',
     fecha: '2026-02-01',
-    imagen: '/images/cursos/pixel/stellar.webp',
+    imagen: '/images/goya-hack/premiacion-2.webp',
+    imagenAlt: 'Premiación del track Stellar',
+    imagenPie: 'Premiación del track Stellar. Foto de GOYA HACK 2026.',
     tags: ['Stellar', 'XLM', 'Guía', 'Febrero 2026', 'Blockchain'],
     contenido: `# Stellar (XLM): Guía Rápida y Qué Esperar en Febrero 2026
 
@@ -674,7 +705,9 @@ Si quieres profundizar en Stellar y Soroban, en CriptoUNAM preparamos talleres y
     "titulo": "Construímos un sistema de pagos para agentes de IA en Stellar y esto es lo que aprendí",
     "autor": "Edgadafi",
     "fecha": "2026-04-20",
-    "imagen": "/images/newsletter/agente-paga.webp",
+    imagen: '/images/goya-hack/construir-3.webp',
+    imagenAlt: 'Mesas de trabajo junto al muro de cristal',
+    imagenPie: 'Mesas de trabajo junto al muro de cristal. Foto de GOYA HACK 2026.',
     "tags": [
       "Stellar",
       "Web3",
