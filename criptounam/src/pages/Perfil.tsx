@@ -345,6 +345,11 @@ export const PerfilVista: React.FC<PerfilVistaProps> = ({ cuenta, wallet, nombre
 const Perfil: React.FC = () => {
   const { ready, isConnected, walletAddress, privyId, connectWallet } = useWallet()
   const hub = useMiHub()
+  const [lento, setLento] = useState(false)
+  useEffect(() => {
+    const t = setTimeout(() => setLento(true), 1500)
+    return () => clearTimeout(t)
+  }, [])
   const [puntos, setPuntos] = useState(0)
   const [inscripciones, setInscripciones] = useState<InscripcionResumen[]>([])
   const [cargando, setCargando] = useState(true)
@@ -388,7 +393,8 @@ const Perfil: React.FC = () => {
     [inscripciones]
   )
 
-  if (!ready) return <>{SEO}<p className="m-0 grid min-h-[70vh] place-items-center text-sm text-slate-300">Cargando tu perfil…</p></>
+  // Si el servicio de cuentas tarda, se ve la portada en vez de una página vacía.
+  if (!ready && !lento) return <>{SEO}<p className="m-0 grid min-h-[70vh] place-items-center text-sm text-slate-300">Cargando tu perfil…</p></>
 
   if (!isConnected)
     return (
@@ -406,7 +412,9 @@ const Perfil: React.FC = () => {
                   Sigue tus cursos, mira tu avance y encuentra gente de tu universidad para construir algo. Entras con tu correo.
                 </p>
                 <div className="mt-6 flex flex-wrap gap-3">
-                  <button type="button" className={BOTON} style={CORTE} onClick={() => connectWallet()}>Entrar o crear mi cuenta</button>
+                  <button type="button" className={BOTON} style={CORTE} disabled={!ready} onClick={() => connectWallet()}>
+                    {ready ? 'Entrar o crear mi cuenta' : 'Conectando…'}
+                  </button>
                   <Link to="/hub" className={BOTON_LINEA} style={CORTE}>Conocer el Hub</Link>
                 </div>
               </div>
